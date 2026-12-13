@@ -228,7 +228,7 @@
 .tide-case .board-cell .room-name,
 .tide-case .board-cell .reserve-tag { position: relative; z-index: 2; }
 .tide-case .board-cell.x-mark::after { z-index: 2; }
-.tide-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.tide-bar { grid-column: 1 / -1; width: 0; min-width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .tide-bar .btn[aria-pressed="true"] { background: #14749f; color: #fff; }
 .tide-case.tides-finale { animation: eruption 1.4s ease-in 3.4s both; }
 @keyframes eruption {

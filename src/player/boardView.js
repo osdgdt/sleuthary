@@ -255,6 +255,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
     known.handlers = handlers;
     updateBoard(container, known, puzzle, state, selectedId);
     lightUp(container, puzzle, state);
+    paintMechanics(container, puzzle, state);
     return;
   }
 
@@ -309,6 +310,11 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   watchBoardHover(container);
   shadeTakenLines(board, state);
   lightUp(container, puzzle, state);
+  paintMechanics(container, puzzle, state);
+}
+
+// The layers of the special cases: repainted after every change, as a redrawn cell loses them.
+function paintMechanics(container, puzzle, state) {
   paintRings(container, puzzle.grid);
   paintTides(container, puzzle.grid);
   paintMate(container, puzzle, placedCells(puzzle, state));
