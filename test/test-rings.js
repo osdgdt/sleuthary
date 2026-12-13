@@ -94,7 +94,10 @@ export const tests = [
     fn: async () => {
       const { puzzle, ids } = scene();
       assert(typeIdsFor(ids[0], puzzle).includes("onRing"), "offerto");
-      assert(caseMechanics(puzzle).some((m) => m.id === "rings"), "spiegata");
+      assert(
+        caseMechanics(puzzle).some((m) => m.id === "rings"),
+        "spiegata"
+      );
       assertEqual(validatePuzzleShape(puzzle).valid, true);
       assertEqual(resizeGrid(puzzle.grid, 6, 6).rings, true);
       puzzle.solution = { placements: [] };

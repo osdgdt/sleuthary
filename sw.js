@@ -284,7 +284,7 @@ const PRECACHE = [
   "icons/og-image.png",
   "examples/library.json",
   "fonts/fonts.css",
-  "fonts/nunito-variable.woff2"
+  "fonts/nunito-variable.woff2",
 ];
 // END GENERATED
 

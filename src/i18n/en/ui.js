@@ -796,6 +796,8 @@ export default {
   "A strati": "In layers",
   "In quale anello della mappa si trova.": "Which ring of the map they are in.",
   "A strati, come una cipolla": "In layers, like an onion",
-  "La mappa è fatta di anelli, uno dentro l'altro: lo strato più esterno è il bordo, il cuore sta al centro.": "The map is made of rings, one inside the other: the outermost layer is the edge, the heart is in the middle.",
-  "«Più dentro» vuol dire più vicino al cuore. Gli strati non sono le stanze: li attraversano.": "“Deeper in” means closer to the heart. Layers are not rooms: they run across them.",
+  "La mappa è fatta di anelli, uno dentro l'altro: lo strato più esterno è il bordo, il cuore sta al centro.":
+    "The map is made of rings, one inside the other: the outermost layer is the edge, the heart is in the middle.",
+  "«Più dentro» vuol dire più vicino al cuore. Gli strati non sono le stanze: li attraversano.":
+    "“Deeper in” means closer to the heart. Layers are not rooms: they run across them.",
 };

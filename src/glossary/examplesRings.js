@@ -12,7 +12,9 @@ export const RING_ENTRIES = [
     owner: "a",
     params: { ring: 2 },
     explain: () =>
-      t("La mappa è fatta di anelli, uno dentro l'altro: il bordo è lo strato 1, poi si scende verso il cuore. Gli strati non sono le stanze."),
+      t(
+        "La mappa è fatta di anelli, uno dentro l'altro: il bordo è lo strato 1, poi si scende verso il cuore. Gli strati non sono le stanze."
+      ),
     world: { map: HALVES, rooms: ROOM_NAMES, rings: true, cast: { b: { at: [0, 4] }, c: { at: [4, 2] } } },
   },
   {
