@@ -3,6 +3,7 @@
 import { t } from "../i18n/i18n.js";
 import { sealedCells } from "../model/grid.js";
 import { hasLights } from "../model/lights.js";
+import { hasRings } from "../model/rings.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -15,6 +16,15 @@ export function caseMechanics(puzzle) {
       id: "theft",
       title: t("Un furto"),
       lines: [t("Nessun delitto: chi resta nella stanza con la persona derubata, da sola con lei, ha preso quello che manca.")],
+    });
+  if (hasRings(grid))
+    found.push({
+      id: "rings",
+      title: t("A strati, come una cipolla"),
+      lines: [
+        t("La mappa è fatta di anelli, uno dentro l'altro: lo strato più esterno è il bordo, il cuore sta al centro."),
+        t("«Più dentro» vuol dire più vicino al cuore. Gli strati non sono le stanze: li attraversano."),
+      ],
     });
   if (hasLights(grid))
     found.push({

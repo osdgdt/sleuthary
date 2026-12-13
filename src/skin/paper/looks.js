@@ -6,6 +6,7 @@ import { isSafeColor } from "../../util/safe.js";
 import { frame } from "./characters.js";
 
 const HAIR = {
+  bald: () => ["", ""],
   short: (c) => ["", `<path d="M19.5 25C19 13 27 9 32 9s13 4 12.5 16c-2-6-6-8-12.5-8s-10.5 2-12.5 8Z" fill="${c}"/>`],
   fringe: (c) => ["", `<path d="M19 28C17 12 26 9 32 9s15 3 13 19l-3-7-3 3-3-4-4 4-4-4-3 4-2-3Z" fill="${c}"/>`],
   parted: (c) => ["", `<path d="M19 28C18 13 26 9 32 10c6-1 14 3 13 18-2-8-7-14-13-13-6-1-11 5-13 13Z" fill="${c}"/>`],
@@ -21,6 +22,18 @@ const HAIR = {
 };
 
 const ACCESSORY = {
+  // the two little trumpet ears of an ogre, in the colour of the accessory (the skin's, usually)
+  trumpetEars: (c) =>
+    `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M20 19l-8-7 1.5-4 5 3 6 4Z"/><ellipse cx="13" cy="9.5" rx="4" ry="2.6" transform="rotate(35 13 9.5)"/><path d="M44 19l8-7-1.5-4-5 3-6 4Z"/><ellipse cx="51" cy="9.5" rx="4" ry="2.6" transform="rotate(-35 51 9.5)"/></g>`,
+  longEars: (c) =>
+    `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M22 18C14 14 12 4 14 1c6 1 11 8 12 15Z"/><path d="M42 18c8-4 10-14 8-17-6 1-11 8-12 15Z"/></g>`,
+  catEars: (c) => `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M20 20l-1-13 10 7Z"/><path d="M44 20l1-13-10 7Z"/></g>`,
+  crown: (c) => `<path d="M21 16l-2-12 7 6 6-8 6 8 7-6-2 12Z" fill="${c}" stroke="rgba(0,0,0,.3)"/>`,
+  featherHat: (c) =>
+    `<path d="M22 16C23 8 27 5 32 5s10 3 10 11Z" fill="${c}"/><ellipse cx="32" cy="17" rx="19" ry="3.5" fill="${c}" stroke="rgba(0,0,0,.25)"/><path d="M38 13C42 3 52 3 55 6c-6 0-11 4-13 10Z" fill="#f2c14e" stroke="rgba(0,0,0,.2)"/>`,
+  longNose: (c) => `<path d="M31 27.5L48 29.5 31 31.5Z" fill="${c}" stroke="rgba(0,0,0,.35)"/>`,
+  icing: (c) =>
+    `<g fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><path d="M22 20q2.5-4 5 0t5 0t5 0t5 0"/></g><g fill="${c}"><circle cx="32" cy="46" r="2"/><circle cx="32" cy="53" r="2"/></g>`,
   glasses: () =>
     `<g fill="none" stroke="#3b3028" stroke-width="1.5"><circle cx="27.5" cy="27" r="4.4"/><circle cx="36.5" cy="27" r="4.4"/></g>`,
   beanie: (c) =>

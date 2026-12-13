@@ -403,4 +403,7 @@ export default {
     "Where two lights meet it turns purple: the character sees the light of at least one other person.",
   "Conta le luci degli altri che arrivano sulla casella del personaggio: la sua non conta.":
     "Count the lights of the others that reach the character's cell: their own does not count.",
+  "La mappa è fatta di anelli, uno dentro l'altro: il bordo è lo strato 1, poi si scende verso il cuore. Gli strati non sono le stanze.": "The map is made of rings, one inside the other: the edge is layer 1, then you go down towards the heart. Layers are not rooms.",
+  "Si confrontano gli strati: «più dentro» vuol dire più vicino al cuore della mappa.": "Layers are compared: “deeper in” means closer to the heart of the map.",
+  "Conta le altre persone che stanno nello stesso anello del personaggio.": "Counts the other people who are in the same ring as the character.",
 };

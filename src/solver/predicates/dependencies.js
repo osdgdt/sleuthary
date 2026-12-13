@@ -54,6 +54,8 @@ const LOCAL_TYPES = new Set([
   "sameFloor",
   "floorOrder",
   "litBy",
+  "onRing",
+  "ringOrder",
   "onFloor",
 ]);
 

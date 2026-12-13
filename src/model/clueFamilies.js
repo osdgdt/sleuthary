@@ -101,6 +101,12 @@ export const CLUE_FAMILIES = [
     types: ["litBy", "inPurple", "lightsSeen"],
   },
   {
+    id: "rings",
+    title: () => t("A strati"),
+    blurb: () => t("In quale anello della mappa si trova."),
+    types: ["onRing", "ringOrder", "ringMates"],
+  },
+  {
     id: "floors",
     title: () => t("Treno e grattacielo"),
     blurb: () => t("Su quale vagone o piano si trova, rispetto agli altri."),

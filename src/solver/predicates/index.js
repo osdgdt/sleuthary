@@ -10,6 +10,7 @@ import { builders as placeNames } from "./placeNames.js";
 import { builders as floors } from "./floors.js";
 import { builders as sight } from "./sight.js";
 import { builders as lights } from "./lights.js";
+import { builders as rings } from "./rings.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -22,7 +23,7 @@ export { resolveTargetPositions, victimId } from "./helpers.js";
 // module it belongs to; nothing here needs to change.
 // The builders of the narrower types that were merged into general ones (inRooms, seated, sameDiagonal…) stay here: a merged clue
 // is built by the one that does its job (see narrowClue), and an old clue met outside a document is brought up to date first.
-const BUILDERS = { ...placement, ...rooms, ...scene, ...logic, ...roles, ...terrain, ...placeNames, ...floors, ...sight, ...lights };
+const BUILDERS = { ...placement, ...rooms, ...scene, ...logic, ...roles, ...terrain, ...placeNames, ...floors, ...sight, ...lights, ...rings };
 
 // «Almeno N» is «esattamente N, o N+1, o…» up to what the map can hold, «al massimo N» is «esattamente il minimo, …, o N», «un numero
 // qualsiasi» is any of them (or no number at all, when the number may be left out): each one the exact clue the builders know, so
@@ -42,7 +43,8 @@ function nativeCountClue(clue, loose) {
     clue.type === "roomsWithStateCount" ||
     clue.type === "peoplePerRoom" ||
     clue.type === "countAndSelf" ||
-    clue.type === "lightsSeen";
+    clue.type === "lightsSeen" ||
+    clue.type === "ringMates";
   if (!native) return null;
   const narrow = narrowClue(clue);
   return { ...narrow, params: { ...narrow.params, countCompare: cmp } };

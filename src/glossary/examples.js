@@ -24,7 +24,9 @@ import { placeElevator, placeStairs } from "../model/floors.js";
 import { PIECE_ENTRIES } from "./examplesPieces.js";
 import { ROLE_ENTRIES } from "./examplesRoles.js";
 import { LIGHT_ENTRIES } from "./examplesLights.js";
+import { RING_ENTRIES } from "./examplesRings.js";
 import { setLights } from "../model/lights.js";
+import { setRings } from "../model/rings.js";
 
 // --- the little worlds ---------------------------------------------------------
 
@@ -93,6 +95,7 @@ export const FAMILIES = [
     blurb: () => t("Pirati: chi è in mare (su una nave o nell'Acqua) e chi è a terra."),
   },
   { id: "lights", title: () => t("Al buio"), blurb: () => t("Chi è illuminato da chi, e quante luci vede.") },
+  { id: "rings", title: () => t("A strati"), blurb: () => t("In quale anello della mappa si trova.") },
   {
     id: "floors",
     title: () => t("Treno e grattacielo"),
@@ -1427,6 +1430,7 @@ export const ENTRIES = [
   },
   ...PIECE_ENTRIES,
   ...LIGHT_ENTRIES,
+  ...RING_ENTRIES,
 ];
 
 // --- building a world and judging a clue -------------------------------------------
@@ -1474,6 +1478,7 @@ export function buildWorld(world, ownerKey = null) {
   });
 
   if (world.lights) setLights(grid, world.lights);
+  if (world.rings) setRings(grid, true);
   // A skyscraper: { sizes: [2, 2, 2], names: () => [...] } cuts the grid into floors (see model/sectors.js).
   if (world.floors) setSectors(grid, world.floors.sizes, world.floors.names(), "row");
   // A train: { sizes: [3, 3], names } cuts the grid into wagons side by side.
