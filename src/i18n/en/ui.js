@@ -810,4 +810,12 @@ export default {
     "The sea rises twice: the buttons under the map show which areas go under. Nobody moves.",
   "Un isolotto è un gruppo di caselle asciutte che si toccano di lato, anche di zone diverse.":
     "An islet is a group of dry cells touching side to side, even across areas.",
+  "Scacco matto": "Checkmate",
+  "Chi tiene sotto tiro chi, come i pezzi degli scacchi.": "Who has whom in their sights, like chess pieces.",
+  "La vittima è il re, e gli altri sono pezzi degli scacchi: chi dà scacco è l'assassino, ed è uno solo.":
+    "The victim is the king and the others are chess pieces: whoever gives check is the murderer, and only one does.",
+  "È matto: ogni casella attorno al re è occupata da un mobile o è sotto il tiro di qualcuno. Anche chi gli sta accanto è difeso.":
+    "It is mate: every cell around the king holds furniture or is in somebody's sights. Whoever stands next to him is defended too.",
+  "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L.":
+    "Rook along rows and columns, bishop along diagonals, queen both ways: the sight stops at the first obstacle. The knight jumps in an L.",
 };

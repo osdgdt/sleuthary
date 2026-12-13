@@ -417,4 +417,9 @@ export default {
     "Counts the other people who, at that tide, are on the same islet.",
   Giungla: "Jungle",
   Montagna: "Mountain",
+  "Ogni personaggio è un pezzo degli scacchi e tiene sotto tiro le caselle dove potrebbe muovere.":
+    "Each character is a chess piece and has in their sights the cells they could move to.",
+  "Conta le persone che il pezzo può raggiungere: la vittima non conta.":
+    "Counts the people the piece can reach: the victim does not count.",
+  "Conta i pezzi che possono raggiungere il personaggio.": "Counts the pieces that can reach the character.",
 };

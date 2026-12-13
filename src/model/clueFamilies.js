@@ -101,6 +101,12 @@ export const CLUE_FAMILIES = [
     types: ["litBy", "inPurple", "lightsSeen"],
   },
   {
+    id: "mate",
+    title: () => t("Scacco matto"),
+    blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi."),
+    types: ["attacks", "attacksCount", "attackedBy"],
+  },
+  {
     id: "tides",
     title: () => t("Maree"),
     blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto."),

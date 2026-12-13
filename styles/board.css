@@ -240,3 +240,18 @@
   .tide-case.tides-finale { animation: none; }
 }
 .board-grid.tide-case.tides-finale .board-cell { opacity: 1 !important; filter: none !important; }
+
+/* Cases that end in checkmate (player/mateView.js): a red mark on the cells the placed pieces attack. */
+.board-grid.mate-case .board-cell { position: relative; }
+.attack-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.attack-layer.attacked { background: radial-gradient(circle at 82% 18%, rgba(200, 20, 30, 0.95) 0 9%, rgba(200, 20, 30, 0.2) 10% 100%); }
+.mate-case .board-cell .char-token,
+.mate-case .board-cell .room-name,
+.mate-case .board-cell .reserve-tag { position: relative; z-index: 2; }
+.mate-case .board-cell.x-mark::after { z-index: 2; }
+.mate-case.mate-finale .attack-layer.attacked { animation: strike 0.7s ease-out calc(var(--order) * 450ms) both; }
+@keyframes strike { 0% { background: transparent; } 45% { background: rgba(255, 40, 30, 0.85); } 100% { background: rgba(190, 20, 30, 0.42); } }
+@media (prefers-reduced-motion: reduce) {
+  .mate-case.mate-finale .attack-layer.attacked { animation: none; }
+}
+.board-grid.mate-case.mate-finale .board-cell { opacity: 1 !important; filter: none !important; }

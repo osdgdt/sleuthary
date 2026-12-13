@@ -6,6 +6,7 @@ import { renderBoard } from "../util/boardRender.js";
 import { paintLights } from "./lightsView.js";
 import { paintRings } from "./ringsView.js";
 import { paintTides } from "./tidesView.js";
+import { paintMate } from "./mateView.js";
 import { characterColor } from "../model/puzzle.js";
 import { key, occupiedBy, lineSummaries, freeCounts } from "./board.js";
 import { shadeTakenLines, watchBoardHover } from "./boardAids.js";
@@ -310,6 +311,18 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   lightUp(container, puzzle, state);
   paintRings(container, puzzle.grid);
   paintTides(container, puzzle.grid);
+  paintMate(container, puzzle, placedCells(puzzle, state));
+}
+
+// Who stands where on the board: characterId -> { row, col }.
+function placedCells(puzzle, state) {
+  const placed = new Map();
+  for (let row = 0; row < puzzle.grid.size.rows; row++)
+    for (let col = 0; col < puzzle.grid.size.cols; col++) {
+      const id = occupiedBy(state, row, col);
+      if (id) placed.set(id, { row, col });
+    }
+  return placed;
 }
 
 // In the dark, everyone on the board lights the cells around them.

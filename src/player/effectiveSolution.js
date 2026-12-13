@@ -13,6 +13,7 @@
 // Computed lazily and memoized as an in-flight PROMISE (not the resolved
 // value) so a submit and a hint request arriving close together share one
 // call instead of racing into two.
+import { hasMate, checkers } from "../model/mate.js";
 import { zoneOfCell } from "../model/grid.js";
 import { isCollectionPuzzleId } from "../storage/collectionStore.js";
 import { validateSolution } from "../solver/validator.js";
@@ -153,6 +154,12 @@ export function murdererName(puzzle, effective) {
   if (!victim) return null;
   const vPlacement = effective.placements.find((p) => p.characterId === victim.id);
   if (!vPlacement) return null;
+  // in checkmate the murderer is whoever gives check
+  if (hasMate(puzzle.grid)) {
+    const placed = new Map(effective.placements.map((q) => [q.characterId, { row: q.row, col: q.col }]));
+    const [id, ...rest] = checkers(puzzle, placed);
+    return id && !rest.length ? (puzzle.characters.find((c) => c.id === id)?.name ?? null) : null;
+  }
   const vZone = zoneOfCell(puzzle.grid, vPlacement.row, vPlacement.col);
   if (vZone === null) return null;
   const sameZoneChars = effective.placements.filter((p) => p.characterId !== victim.id && zoneOfCell(puzzle.grid, p.row, p.col) === vZone);

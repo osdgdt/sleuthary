@@ -12,6 +12,8 @@ import { builders as sight } from "./sight.js";
 import { builders as lights } from "./lights.js";
 import { builders as rings } from "./rings.js";
 import { builders as tides } from "./tides.js";
+import { builders as mate, mateRulePredicate } from "./mate.js";
+import { hasMate } from "../../model/mate.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -37,6 +39,7 @@ const BUILDERS = {
   ...lights,
   ...rings,
   ...tides,
+  ...mate,
 };
 
 // «Almeno N» is «esattamente N, o N+1, o…» up to what the map can hold, «al massimo N» is «esattamente il minimo, …, o N», «un numero
@@ -150,8 +153,10 @@ function victimRoomRulePredicate(puzzle) {
 
 export function buildPredicates(puzzle) {
   const clueChecks = puzzle.clues.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) }));
-  const baseRuleClue = { id: null, type: "victimRoomRule", characterId: null, params: {}, negate: false };
-  const rules = [...clueChecks, { clue: baseRuleClue, predicate: victimRoomRulePredicate(puzzle) }];
+  // a case that ends in checkmate has its own rule in place of the victim's room
+  const mate = hasMate(puzzle.grid);
+  const baseRuleClue = { id: null, type: mate ? "mateRule" : "victimRoomRule", characterId: null, params: {}, negate: false };
+  const rules = [...clueChecks, { clue: baseRuleClue, predicate: mate ? mateRulePredicate(puzzle) : victimRoomRulePredicate(puzzle) }];
   // Only a map with seals pays for the seal rule: every other puzzle keeps exactly the predicates it always had.
   if (hasSeals(puzzle.grid)) {
     rules.push({

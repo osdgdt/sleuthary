@@ -12,6 +12,7 @@ import { PIECE_CLUES } from "./clues/pieces.js";
 import { LIGHT_CLUES } from "./clues/lights.js";
 import { RING_CLUES } from "./clues/rings.js";
 import { TIDE_CLUES } from "./clues/tides.js";
+import { MATE_CLUES } from "./clues/mate.js";
 import { compareName } from "./clues/shared.js";
 import { t, getLanguage, withTense, getTense } from "../i18n/i18n.js";
 
@@ -48,6 +49,7 @@ export const CLUE_TYPES = {
   ...LIGHT_CLUES,
   ...RING_CLUES,
   ...TIDE_CLUES,
+  ...MATE_CLUES,
 };
 
 export function characterClueTypeIds() {

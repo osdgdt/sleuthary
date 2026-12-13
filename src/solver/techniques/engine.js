@@ -36,6 +36,7 @@ import { looseNumbers } from "../../model/clueTypes.js";
 import { buildPredicates } from "../predicates/index.js";
 import { dependenciesOf } from "../predicates/dependencies.js";
 import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
+import { hasMate } from "../../model/mate.js";
 import { countByProperty, probeFinished } from "./wholeScene.js";
 import { buildPredicate } from "../predicates/index.js";
 import { applyNakedSubsets, createOpsBudget, PROPAGATION_MAX_SUBSET_OPS } from "../propagation.js";
@@ -736,7 +737,7 @@ const RUNNERS = {
   // be in that room next to them (no person already there, and no other open character with a free cell there).
   roomCapacity(ctx, state, rec) {
     const { victim } = ctx;
-    if (!victim || state.confirmed.has(victim)) return 0;
+    if (!victim || state.confirmed.has(victim) || hasMate(ctx.puzzle.grid)) return 0;
     const others = unplacedCharacters(ctx, state).filter((c) => c.id !== victim);
     const removed = [];
     for (const cell of state.domains.get(victim)) {

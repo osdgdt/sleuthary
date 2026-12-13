@@ -5,6 +5,7 @@ import { sealedCells } from "../model/grid.js";
 import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
+import { hasMate } from "../model/mate.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -17,6 +18,18 @@ export function caseMechanics(puzzle) {
       id: "theft",
       title: t("Un furto"),
       lines: [t("Nessun delitto: chi resta nella stanza con la persona derubata, da sola con lei, ha preso quello che manca.")],
+    });
+  if (hasMate(grid))
+    found.push({
+      id: "mate",
+      title: t("Scacco matto"),
+      lines: [
+        t("La vittima è il re, e gli altri sono pezzi degli scacchi: chi dà scacco è l'assassino, ed è uno solo."),
+        t("È matto: ogni casella attorno al re è occupata da un mobile o è sotto il tiro di qualcuno. Anche chi gli sta accanto è difeso."),
+        t(
+          "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L."
+        ),
+      ],
     });
   if (hasTides(grid))
     found.push({

@@ -842,4 +842,16 @@ export default {
   "È all'asciutto e senza nessun altro sul suo isolotto {tide}.": "Is dry and with nobody else on their islet {tide}.",
   "Ha esattamente un'altra persona sul suo isolotto {tide}.": "Has exactly one other person on their islet {tide}.",
   "Ha esattamente {count} altre persone sul suo isolotto {tide}.": "Has exactly {count} other people on their islet {tide}.",
+  "Tiene sotto tiro": "Has in their sights",
+  "Tiene sotto tiro {v}.": "Has {v} in their sights.",
+  "Tiene sotto tiro N persone": "Has N people in their sights",
+  "Non tiene sotto tiro nessuno.": "Has nobody in their sights.",
+  "Tiene sotto tiro esattamente una persona.": "Has exactly one person in their sights.",
+  "Tiene sotto tiro esattamente {count} persone.": "Has exactly {count} people in their sights.",
+  "È sotto il tiro di N pezzi": "Is in the sights of N pieces",
+  "Nessuno lo tiene sotto tiro.": "Nobody has them in their sights.",
+  "È sotto il tiro di esattamente un pezzo.": "Is in the sights of exactly one piece.",
+  "È sotto il tiro di esattamente {count} pezzi.": "Is in the sights of exactly {count} pieces.",
+  "Il re è in scacco matto: uno solo dà scacco e lui non ha dove andare.":
+    "The king is checkmated: one piece gives check and he has nowhere to go.",
 };

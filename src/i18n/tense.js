@@ -23,6 +23,7 @@ const IT = [
   ["si trova", "si trovava", "si troverà"],
   ["condivide", "condivideva", "condividerà"],
   ["verifica", "verificava", "verificherà"],
+  ["tiene", "teneva", "terrà"],
   ["vede", "vedeva", "vedrà"],
   ["sta", "stava", "starà"],
   ["hanno", "avevano", "avranno"],

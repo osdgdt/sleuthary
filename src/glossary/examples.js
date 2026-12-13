@@ -26,9 +26,11 @@ import { ROLE_ENTRIES } from "./examplesRoles.js";
 import { LIGHT_ENTRIES } from "./examplesLights.js";
 import { RING_ENTRIES } from "./examplesRings.js";
 import { TIDE_ENTRIES } from "./examplesTides.js";
+import { MATE_ENTRIES } from "./examplesMate.js";
 import { setLights } from "../model/lights.js";
 import { setRings } from "../model/rings.js";
 import { setZoneSinks } from "../model/tides.js";
+import { setMate } from "../model/mate.js";
 
 // --- the little worlds ---------------------------------------------------------
 
@@ -97,6 +99,7 @@ export const FAMILIES = [
     blurb: () => t("Pirati: chi è in mare (su una nave o nell'Acqua) e chi è a terra."),
   },
   { id: "lights", title: () => t("Al buio"), blurb: () => t("Chi è illuminato da chi, e quante luci vede.") },
+  { id: "mate", title: () => t("Scacco matto"), blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi.") },
   { id: "tides", title: () => t("Maree"), blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto.") },
   { id: "rings", title: () => t("A strati"), blurb: () => t("In quale anello della mappa si trova.") },
   {
@@ -1435,6 +1438,7 @@ export const ENTRIES = [
   ...LIGHT_ENTRIES,
   ...RING_ENTRIES,
   ...TIDE_ENTRIES,
+  ...MATE_ENTRIES,
 ];
 
 // --- building a world and judging a clue -------------------------------------------
@@ -1510,6 +1514,9 @@ export function buildWorld(world, ownerKey = null) {
     if (cast[key]?.gender) character.gender = cast[key].gender;
     characters[key] = character;
   }
+  // Checkmate: { a: "rook" } makes the cast chess pieces.
+  if (world.mate) setMate(grid, true);
+  for (const [key, piece] of Object.entries(world.pieces || {})) if (characters[key]) characters[key].piece = piece;
   // Places whose name is to be deduced: ["A", "D"] by room letter.
   for (const letter of world.hiddenNames || []) setZoneNameHidden(grid, zones[letter].id, true);
   // Sea and land: { A: "water", B: "ship" } by room letter.

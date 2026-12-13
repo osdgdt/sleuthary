@@ -325,6 +325,12 @@ export const ROOMS_CLUES = {
   // always-on base-rule entry (predicates.js) has a describe() to show in
   // "Valida soluzione" violation messages, without a whole separate
   // description path just for one hardcoded string.
+  mateRule: {
+    internal: true,
+    label: t("Scacco matto"),
+    params: [],
+    describe: () => t("Il re è in scacco matto: uno solo dà scacco e lui non ha dove andare."),
+  },
   victimRoomRule: {
     internal: true,
     scope: "generic",
