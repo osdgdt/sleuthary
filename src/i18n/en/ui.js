@@ -823,4 +823,11 @@ export default {
   "Chi è nella sua stessa riga o colonna lo vede e impazzisce: TUTTI i suoi indizi sono FALSI. Gli altri dicono il vero.":
     "Whoever is in its row or column sees it and goes mad: ALL their clues are FALSE. The others tell the truth.",
   "La vittima non ha indizi, ma può vedere l'Idolo anche lei.": "The victim has no clues, but may see the Idol too.",
+  "📓 Le pagine strappate": "📓 The torn pages",
+  "Gli indizi sono pagine senza nome: di chi è ognuna, lo devi scoprire tu.":
+    "The clues are pages with no name: whose is whose, you have to find out.",
+  "Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha.":
+    "Each suspect wrote one page, and what it says is true of its writer. The victim has none.",
+  "Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua.":
+    "Nobody speaks of themselves in the third person: a page that names someone is not theirs.",
 };

@@ -856,4 +856,7 @@ export default {
     "The king is checkmated: one piece gives check and he has nowhere to go.",
   Follia: "Madness",
   "Chi vede l'Idolo è folle: tutti i suoi indizi sono falsi.": "Whoever sees the Idol is mad: all their clues are false.",
+  "Il taccuino strappato": "The torn notebook",
+  "Ogni sospettato ha scritto una sola pagina, e ogni pagina dice il vero di chi l'ha scritta.":
+    "Each suspect wrote one page, and each page tells the truth about its writer.",
 };

@@ -5,6 +5,8 @@ import { describeClue } from "../model/clueTypes.js";
 import { cluesForCharacter, genericClues, lockedCluesFor, characterColor } from "../model/puzzle.js";
 import { genderMarks } from "./genderMark.js";
 import { t } from "../i18n/i18n.js";
+import { hasNotebook } from "../model/notebook.js";
+import { notebookCard } from "./notebookView.js";
 
 // `state`, when passed, dims a character's card once the player has confirmed
 // them on the board — a quick visual "handled" cue, like a suspect crossed
@@ -52,19 +54,24 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
     );
   }
 
+  const notebook = hasNotebook(puzzle.grid);
+  if (notebook) container.appendChild(notebookCard(puzzle));
+
   for (const character of puzzle.characters) {
     const iconWrap = el("span", { style: `color:${character.isVictim ? "var(--danger)" : characterColor(character)}` });
     iconWrap.innerHTML = portraitOf(character);
 
     const clues = cluesForCharacter(puzzle, character.id);
     const locked = lockedCluesFor(puzzle, character.id);
-    const list = el(
-      "ul",
-      {},
-      clues.length || locked.length
-        ? [...clues.map(clueLi), ...locked.map(lockedLine)]
-        : [el("li", { class: "muted" }, t("Nessun indizio."))]
-    );
+    const list = notebook
+      ? null
+      : el(
+          "ul",
+          {},
+          clues.length || locked.length
+            ? [...clues.map(clueLi), ...locked.map(lockedLine)]
+            : [el("li", { class: "muted" }, t("Nessun indizio."))]
+        );
 
     const placed = state?.placements.has(character.id);
     const active = state?.selectedTool?.kind === "character" && state.selectedTool.id === character.id;

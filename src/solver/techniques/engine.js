@@ -38,6 +38,7 @@ import { dependenciesOf } from "../predicates/dependencies.js";
 import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
 import { hasMate } from "../../model/mate.js";
 import { hasIdol } from "../../model/idol.js";
+import { hasNotebook, isPage } from "../../model/notebook.js";
 import { countByProperty, probeFinished } from "./wholeScene.js";
 import { buildPredicate } from "../predicates/index.js";
 import { applyNakedSubsets, createOpsBudget, PROPAGATION_MAX_SUBSET_OPS } from "../propagation.js";
@@ -130,7 +131,10 @@ function buildContext(source, { maxWork, deadline, shouldStop }) {
 }
 
 // The clues that may be reasoned on as true one by one: none where a hidden idol makes some of them false.
-const trueClues = (puzzle) => (hasIdol(puzzle.grid) ? [] : puzzle.clues);
+function trueClues(puzzle) {
+  if (hasIdol(puzzle.grid)) return [];
+  return hasNotebook(puzzle.grid) ? puzzle.clues.filter((clue) => !isPage(clue)) : puzzle.clues;
+}
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 

@@ -7,6 +7,7 @@ import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
 import { hasIdol } from "../model/idol.js";
+import { hasNotebook } from "../model/notebook.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -19,6 +20,16 @@ export function caseMechanics(puzzle) {
       id: "theft",
       title: t("Un furto"),
       lines: [t("Nessun delitto: chi resta nella stanza con la persona derubata, da sola con lei, ha preso quello che manca.")],
+    });
+  if (hasNotebook(grid))
+    found.push({
+      id: "notebook",
+      title: t("Il taccuino strappato"),
+      lines: [
+        t("Gli indizi sono pagine senza nome: di chi è ognuna, lo devi scoprire tu."),
+        t("Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha."),
+        t("Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua."),
+      ],
     });
   if (hasIdol(grid))
     found.push({

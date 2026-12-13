@@ -25,6 +25,7 @@ const SKIP_TYPES = new Set([
   "victimRoomRule",
   "mateRule",
   "madnessRule",
+  "notebookRule",
   "sealRule",
   "roleRule",
   "splitRooms",

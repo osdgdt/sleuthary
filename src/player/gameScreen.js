@@ -4,6 +4,8 @@ import { ringsFinale } from "./ringsView.js";
 import { tidesFinale } from "./tidesView.js";
 import { mateFinale } from "./mateView.js";
 import { idolFinale } from "./idolView.js";
+import { notebookFinale } from "./notebookView.js";
+import { hasNotebook } from "../model/notebook.js";
 import { el, clear, qs, attachHoldToConfirm } from "../util/dom.js";
 import { renderRoomPanel } from "./roomPanel.js";
 import { walkthroughSteps } from "./walkthrough.js";
@@ -164,7 +166,8 @@ export function createGameScreen({
     if (tool?.kind === "character") {
       const character = puzzle.characters.find((c) => c.id === tool.id);
       if (character) {
-        const texts = puzzle.clues.filter((c) => c.characterId === character.id).map((c) => describeClue(c, puzzle));
+        const own = hasNotebook(puzzle.grid) ? [] : puzzle.clues.filter((c) => c.characterId === character.id);
+        const texts = own.map((c) => describeClue(c, puzzle));
         announce(describeSelection(puzzle, character, texts));
       }
     } else if (tool?.kind === "x") announce(t("Strumento: segna X"));
@@ -649,6 +652,7 @@ export function createGameScreen({
         tidesFinale(boardEl, puzzle.grid);
         mateFinale(boardEl);
         idolFinale(boardEl, qs("#clues"), puzzle, state.placements);
+        notebookFinale(qs("#clues"), puzzle, state.placements);
       } else {
         // Deliberately doesn't say how many are right — that would let you brute
         // force it by trial and error instead of reasoning from the clues.

@@ -16,6 +16,8 @@ import { builders as mate, mateRulePredicate } from "./mate.js";
 import { hasMate } from "../../model/mate.js";
 import { madnessPredicate } from "./idol.js";
 import { hasIdol } from "../../model/idol.js";
+import { notebookPredicate } from "./notebook.js";
+import { hasNotebook, isPage, pagesOf, suspectsOf, names } from "../../model/notebook.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -153,6 +155,16 @@ function victimRoomRulePredicate(puzzle) {
   };
 }
 
+// The pages of a torn notebook are judged together; what is nobody's stays a clue of its own.
+function notebookChecks(puzzle, clueChecks) {
+  const suspects = suspectsOf(puzzle);
+  const pages = pagesOf(puzzle).map((clue) =>
+    suspects.map((id) => (names(clue, id) ? null : buildPredicate({ ...clue, characterId: id }, puzzle)))
+  );
+  const clue = { id: null, type: "notebookRule", characterId: null, params: {}, negate: false };
+  return [...clueChecks.filter((check) => !isPage(check.clue)), { clue, predicate: notebookPredicate(pages) }];
+}
+
 export function buildPredicates(puzzle) {
   const clueChecks = puzzle.clues.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) }));
   // a case that ends in checkmate has its own rule in place of the victim's room
@@ -166,7 +178,9 @@ export function buildPredicates(puzzle) {
           predicate: madnessPredicate(puzzle, clueChecks),
         },
       ]
-    : clueChecks;
+    : hasNotebook(puzzle.grid)
+      ? notebookChecks(puzzle, clueChecks)
+      : clueChecks;
   const rules = [...checks, { clue: baseRuleClue, predicate: mate ? mateRulePredicate(puzzle) : victimRoomRulePredicate(puzzle) }];
   // Only a map with seals pays for the seal rule: every other puzzle keeps exactly the predicates it always had.
   if (hasSeals(puzzle.grid)) {
