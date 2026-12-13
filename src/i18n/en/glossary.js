@@ -416,6 +416,5 @@ export default {
   "Conta le altre persone che, con quella marea, stanno sullo stesso isolotto.":
     "Counts the other people who, at that tide, are on the same islet.",
   Giungla: "Jungle",
-  Spiaggia: "Beach",
   Montagna: "Mountain",
 };
