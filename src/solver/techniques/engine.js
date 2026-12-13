@@ -37,6 +37,7 @@ import { buildPredicates } from "../predicates/index.js";
 import { dependenciesOf } from "../predicates/dependencies.js";
 import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
 import { hasMate } from "../../model/mate.js";
+import { hasIdol } from "../../model/idol.js";
 import { countByProperty, probeFinished } from "./wholeScene.js";
 import { buildPredicate } from "../predicates/index.js";
 import { applyNakedSubsets, createOpsBudget, PROPAGATION_MAX_SUBSET_OPS } from "../propagation.js";
@@ -127,6 +128,9 @@ function buildContext(source, { maxWork, deadline, shouldStop }) {
   };
   return ctx;
 }
+
+// The clues that may be reasoned on as true one by one: none where a hidden idol makes some of them false.
+const trueClues = (puzzle) => (hasIdol(puzzle.grid) ? [] : puzzle.clues);
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -603,7 +607,7 @@ function addFact(state, cell, clueIds) {
 const EXISTENTIAL_TYPES = new Set(["noOneWithProperty"]);
 const isNobodyCount = (clue) => (clue.type === "peopleIn" || clue.type === "peopleNear") && clue.params?.count === 0;
 function existentialsOf(ctx) {
-  return (ctx.existentials ??= ctx.puzzle.clues
+  return (ctx.existentials ??= trueClues(ctx.puzzle)
     .filter((clue) => looseNumbers(currentClue(clue)).length === 0) // «almeno / al massimo N»: not a «nobody»
     .map((clue) => narrowClue(currentClue(clue)))
     .filter((clue) => clue.negate && !clue.characterId && (EXISTENTIAL_TYPES.has(clue.type) || isNobodyCount(clue)))
@@ -619,7 +623,7 @@ function countsOf(ctx) {
     const targets = resolveTargetPositions(new Map(), puzzle, targetId);
     return targets && targets.length > 0 ? cells.filter((cell) => targets.some((t) => isNextTo(puzzle, cell, t))) : null;
   };
-  for (const original of puzzle.clues) {
+  for (const original of trueClues(puzzle)) {
     if (looseNumbers(currentClue(original)).length > 0) continue; // only «esattamente N»
     const clue = narrowClue(currentClue(original));
     if (clue.negate || clue.characterId) continue;

@@ -14,6 +14,8 @@ import { builders as rings } from "./rings.js";
 import { builders as tides } from "./tides.js";
 import { builders as mate, mateRulePredicate } from "./mate.js";
 import { hasMate } from "../../model/mate.js";
+import { madnessPredicate } from "./idol.js";
+import { hasIdol } from "../../model/idol.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -156,7 +158,16 @@ export function buildPredicates(puzzle) {
   // a case that ends in checkmate has its own rule in place of the victim's room
   const mate = hasMate(puzzle.grid);
   const baseRuleClue = { id: null, type: mate ? "mateRule" : "victimRoomRule", characterId: null, params: {}, negate: false };
-  const rules = [...clueChecks, { clue: baseRuleClue, predicate: mate ? mateRulePredicate(puzzle) : victimRoomRulePredicate(puzzle) }];
+  // with a hidden idol no clue holds by itself: they are judged together, by the madness rule
+  const checks = hasIdol(puzzle.grid)
+    ? [
+        {
+          clue: { id: null, type: "madnessRule", characterId: null, params: {}, negate: false },
+          predicate: madnessPredicate(puzzle, clueChecks),
+        },
+      ]
+    : clueChecks;
+  const rules = [...checks, { clue: baseRuleClue, predicate: mate ? mateRulePredicate(puzzle) : victimRoomRulePredicate(puzzle) }];
   // Only a map with seals pays for the seal rule: every other puzzle keeps exactly the predicates it always had.
   if (hasSeals(puzzle.grid)) {
     rules.push({

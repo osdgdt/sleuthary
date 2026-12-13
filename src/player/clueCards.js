@@ -73,6 +73,7 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
       {
         class: "clue-card" + (character.isVictim ? " victim" : "") + (placed ? " placed" : "") + (active ? " active" : ""),
         style: character.isVictim ? "" : `--clue-accent: ${characterColor(character)}`,
+        "data-character": character.id,
       },
       [
         el("div", { class: "row" }, [

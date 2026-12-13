@@ -6,6 +6,7 @@ import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
+import { hasIdol } from "../model/idol.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -18,6 +19,16 @@ export function caseMechanics(puzzle) {
       id: "theft",
       title: t("Un furto"),
       lines: [t("Nessun delitto: chi resta nella stanza con la persona derubata, da sola con lei, ha preso quello che manca.")],
+    });
+  if (hasIdol(grid))
+    found.push({
+      id: "idol",
+      title: t("Follia"),
+      lines: [
+        t("Da qualche parte, in una casella dove non sta nessuno, c'è un Idolo. Dove, lo devi scoprire tu."),
+        t("Chi è nella sua stessa riga o colonna lo vede e impazzisce: TUTTI i suoi indizi sono FALSI. Gli altri dicono il vero."),
+        t("La vittima non ha indizi, ma può vedere l'Idolo anche lei."),
+      ],
     });
   if (hasMate(grid))
     found.push({

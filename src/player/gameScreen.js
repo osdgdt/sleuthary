@@ -3,6 +3,7 @@ import { lightsFinale } from "./lightsView.js";
 import { ringsFinale } from "./ringsView.js";
 import { tidesFinale } from "./tidesView.js";
 import { mateFinale } from "./mateView.js";
+import { idolFinale } from "./idolView.js";
 import { el, clear, qs, attachHoldToConfirm } from "../util/dom.js";
 import { renderRoomPanel } from "./roomPanel.js";
 import { walkthroughSteps } from "./walkthrough.js";
@@ -647,6 +648,7 @@ export function createGameScreen({
         ringsFinale(boardEl);
         tidesFinale(boardEl, puzzle.grid);
         mateFinale(boardEl);
+        idolFinale(boardEl, qs("#clues"), puzzle, state.placements);
       } else {
         // Deliberately doesn't say how many are right — that would let you brute
         // force it by trial and error instead of reasoning from the clues.

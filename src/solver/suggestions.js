@@ -19,7 +19,17 @@ import { placeNameLabels, isNameHidden } from "../model/placeNames.js";
 import { hasFloors, longestFloor, enumValuesFor } from "../model/sectors.js";
 
 // orClue needs two sub-clues (not enumerable here); victimRoomRule is the built-in base rule.
-const SKIP_TYPES = new Set(["orClue", "orGeneral", "victimRoomRule", "mateRule", "sealRule", "roleRule", "splitRooms", "sameRole"]);
+const SKIP_TYPES = new Set([
+  "orClue",
+  "orGeneral",
+  "victimRoomRule",
+  "mateRule",
+  "madnessRule",
+  "sealRule",
+  "roleRule",
+  "splitRooms",
+  "sameRole",
+]);
 
 // Every parameter combination of a clue type that makes sense on this map, for one owner.
 export function enumerateParams(def, puzzle, ownerId) {

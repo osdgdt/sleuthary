@@ -854,4 +854,6 @@ export default {
   "È sotto il tiro di esattamente {count} pezzi.": "Is in the sights of exactly {count} pieces.",
   "Il re è in scacco matto: uno solo dà scacco e lui non ha dove andare.":
     "The king is checkmated: one piece gives check and he has nowhere to go.",
+  Follia: "Madness",
+  "Chi vede l'Idolo è folle: tutti i suoi indizi sono falsi.": "Whoever sees the Idol is mad: all their clues are false.",
 };
