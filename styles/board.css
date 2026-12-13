@@ -21,68 +21,36 @@
 
 /* The cells touch each other, so that the two sides of a wall make one solid line; the thin grid is their own border. */
 /* (the margin holds the half of a window or door that sticks out of the outer cells) */
-.board-grid {
-  gap: 0;
-  --cell-gap: 0px;
-  padding: calc(6px + var(--cell-size, 56px) * 0.12);
-}
-.board-cell {
-  border: 1px solid var(--thin-line, rgba(74, 56, 38, 0.28));
-  border-radius: 0;
-  box-sizing: border-box;
-}
-.board-grid .board-label {
-  margin: 1px;
-}
+.board-grid { gap: 0; --cell-gap: 0px; padding: calc(6px + var(--cell-size, 56px) * 0.12); }
+.board-cell { border: 1px solid var(--thin-line, rgba(74, 56, 38, 0.28)); border-radius: 0; box-sizing: border-box; }
+.board-grid .board-label { margin: 1px; }
 
 /* One plain colour for every room: no hatching, no floor pattern (the editor still shows the floor one picks there). */
 :root:not([data-theme]) .board-cell.zoned,
 :root[data-theme] .board-cell.zoned {
   background-color: var(--room);
 }
-.board-cell.zoned {
-  box-shadow: none;
-}
-.board-cell.zoned.terrain-water {
-  --room: #a9d3ee;
-}
-.board-grid .board-cell.zoned {
-  background-image: none;
-}
+.board-cell.zoned { box-shadow: none; }
+.board-cell.zoned.terrain-water { --room: #a9d3ee; }
+.board-grid .board-cell.zoned { background-image: none; }
 .editor-layout .board-grid .board-cell.zoned {
   /* (a light wash over the floor: its sizes and places move one layer down with it) */
   background-image: linear-gradient(rgba(255, 250, 240, 0.35), rgba(255, 250, 240, 0.35)), var(--zone-texture, none);
   background-size: auto, var(--zone-texture-size, auto);
-  background-position:
-    0 0,
-    var(--zone-texture-pos, 0 0);
+  background-position: 0 0, var(--zone-texture-pos, 0 0);
 }
 
-.board-cell.wall-t {
-  border-top: 3px solid var(--grid-ink);
-}
-.board-cell.wall-r {
-  border-right: 3px solid var(--grid-ink);
-}
-.board-cell.wall-b {
-  border-bottom: 3px solid var(--grid-ink);
-}
-.board-cell.wall-l {
-  border-left: 3px solid var(--grid-ink);
-}
+.board-cell.wall-t { border-top: 3px solid var(--grid-ink); }
+.board-cell.wall-r { border-right: 3px solid var(--grid-ink); }
+.board-cell.wall-b { border-bottom: 3px solid var(--grid-ink); }
+.board-cell.wall-l { border-left: 3px solid var(--grid-ink); }
 
 /* What one can stand on (a chair, a rug...) is part of the floor: soft. What fills the cell (a table, a plant...) is an
    obstacle: full colour on a darker plate. */
-.board-cell .obj-icon.walkable {
-  opacity: 0.85;
-}
-.board-cell .obj-icon.walkable svg {
-  filter: drop-shadow(0 0 1px rgba(43, 28, 16, 0.75));
-}
+.board-cell .obj-icon.walkable { opacity: 0.85; }
+.board-cell .obj-icon.walkable svg { filter: drop-shadow(0 0 1px rgba(43, 28, 16, 0.75)); }
 /* Seats are what clues speak of most: full strength, darker and with a firm outline. */
-.board-cell .obj-icon.seat {
-  opacity: 1;
-}
+.board-cell .obj-icon.seat { opacity: 1; }
 .board-cell .obj-icon.seat svg {
   filter: saturate(1.35) brightness(0.8) drop-shadow(0 0 1px #2b1c10) drop-shadow(0 0 1px #2b1c10);
 }
@@ -93,14 +61,10 @@
   background: rgba(74, 56, 38, 0.2);
   box-shadow: inset 0 0 0 2px rgba(74, 56, 38, 0.55);
 }
-.board-cell .obj-icon.car-part.blocking {
-  padding: 0;
-}
+.board-cell .obj-icon.car-part.blocking { padding: 0; }
 
 /* Doors and windows: longer, thicker and outlined, so that they are not mistaken for a piece of the wall. */
-.board-cell .edge-obj {
-  --edge-w: calc(var(--cell-size, 56px) * 0.94);
-}
+.board-cell .edge-obj { --edge-w: calc(var(--cell-size, 56px) * 0.94); }
 .board-cell .edge-obj svg {
   transform: scaleY(1.45);
   filter: saturate(1.7) drop-shadow(0 0 1px #14100c) drop-shadow(0 0 1px #14100c);
@@ -120,9 +84,7 @@
 }
 
 /* Notes: as large as the cell allows. In a cell with an object the drawing steps aside into a corner. */
-.candidate-grid:not(.compact):not(.notes-4) {
-  --note-size: max(12px, calc(var(--cell-size, 56px) * 0.31));
-}
+.candidate-grid:not(.compact):not(.notes-4) { --note-size: max(12px, calc(var(--cell-size, 56px) * 0.31)); }
 .board-cell.notes-corner .obj-icon {
   position: absolute;
   right: 1px;
@@ -131,19 +93,11 @@
   width: calc(var(--cell-size, 56px) * 0.38);
   height: calc(var(--cell-size, 56px) * 0.38);
 }
-.board-cell.notes-corner .obj-icon.blocking {
-  padding: 1px;
-}
+.board-cell.notes-corner .obj-icon.blocking { padding: 1px; }
 
 /* ---- The game screen on a computer: the map as large as the window allows, all of it in view ------------------------------ */
-.play-help summary {
-  cursor: pointer;
-  font-weight: 800;
-  width: max-content;
-}
-.play-help p {
-  max-width: 46rem;
-}
+.play-help summary { cursor: pointer; font-weight: 800; width: max-content; }
+.play-help p { max-width: 46rem; }
 
 @media (min-width: 861px) {
   #game #board.board-grid {
@@ -153,36 +107,20 @@
 
 /* Wide enough for three columns: what one presses on the left, the map in the middle, the clues on the right. */
 @media (min-width: 1200px) {
-  #game:not(.hidden) {
-    display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
-    align-items: start;
-  }
-  #game > .shared-panel {
-    grid-column: 1 / -1;
-  }
-  #game > .game-toolstrip {
-    padding: 1.25rem 0 1rem 1.25rem;
-  }
+  #game:not(.hidden) { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: start; }
+  #game > .shared-panel { grid-column: 1 / -1; }
+  #game > .game-toolstrip { padding: 1.25rem 0 1rem 1.25rem; }
   /* the column beside the map widens with the window, so that the clues and the rooms are comfortable to read */
-  #game {
-    --side: clamp(360px, 28vw, 520px);
-  }
-  #game .player-layout {
-    grid-template-columns: 1fr var(--side);
-  }
+  #game { --side: clamp(360px, 28vw, 520px); }
+  #game .player-layout { grid-template-columns: 1fr var(--side); }
   #game #board.board-grid {
     --cell-size: clamp(40px, min(calc((100vw - 450px - var(--side)) / var(--cols, 6)), calc((100vh - 190px) / var(--rows, 6))), 92px);
   }
 }
 
 /* ---- Helps while playing (player/boardAids.js) --------------------------------------------------------------------------- */
-.board-grid .board-cell.line-taken {
-  background-image: linear-gradient(rgba(70, 52, 34, 0.2), rgba(70, 52, 34, 0.2));
-}
-.board-grid .board-cell.line-hover {
-  background-image: linear-gradient(rgba(255, 186, 20, 0.34), rgba(255, 186, 20, 0.34));
-}
+.board-grid .board-cell.line-taken { background-image: linear-gradient(rgba(70, 52, 34, 0.2), rgba(70, 52, 34, 0.2)); }
+.board-grid .board-cell.line-hover { background-image: linear-gradient(rgba(255, 186, 20, 0.34), rgba(255, 186, 20, 0.34)); }
 .cell-info {
   grid-column: 1 / -1;
   width: 0;
@@ -195,9 +133,7 @@
   color: var(--ink);
 }
 
-:root:not([data-theme="contrast"]) .board-grid .board-label {
-  color: var(--ink-soft);
-}
+:root:not([data-theme="contrast"]) .board-grid .board-label { color: var(--ink-soft); }
 
 /* An object on the crossing of four cells (the Egyptian cats): small, centred on the corner they share. */
 .board-cell .corner-obj {
@@ -208,200 +144,70 @@
   z-index: 2;
   pointer-events: none;
 }
-.board-cell .corner-obj svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.board-cell .corner-br {
-  top: 100%;
-  left: 100%;
-}
-.board-cell .corner-bl {
-  top: 100%;
-  left: 0;
-}
-.board-cell .corner-tr {
-  top: 0;
-  left: 100%;
-}
-.board-cell .corner-tl {
-  top: 0;
-  left: 0;
-}
+.board-cell .corner-obj svg { display: block; width: 100%; height: 100%; }
+.board-cell .corner-br { top: 100%; left: 100%; }
+.board-cell .corner-bl { top: 100%; left: 0; }
+.board-cell .corner-tr { top: 0; left: 100%; }
+.board-cell .corner-tl { top: 0; left: 0; }
 
 /* A cell reserved to a role: a dashed frame in the role's colour with its initial in a corner, and a legend under the map. */
-.role-cell-mark {
-  position: absolute;
-  inset: 2px;
-  border: 3px dashed var(--role-color);
-  border-radius: 5px;
-  pointer-events: none;
-  z-index: 1;
-}
+.role-cell-mark { position: absolute; inset: 2px; border: 3px dashed var(--role-color); border-radius: 5px; pointer-events: none; z-index: 1; }
 .role-cell-initial,
-.role-legend-swatch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--role-color);
-  color: #fff;
-  font-weight: 700;
-  line-height: 1;
-}
-.role-cell-initial {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 36%;
-  height: 36%;
-  font-size: clamp(9px, 1.9vmin, 15px);
-  border-radius: 0 4px 0 6px;
-}
-.role-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem 1rem;
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-}
-.role-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.role-legend-swatch {
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: 4px;
-}
-.seal-mark {
-  position: absolute;
-  left: 2px;
-  bottom: 2px;
-  width: 40%;
-  height: 40%;
-  pointer-events: none;
-  z-index: 1;
-}
-.seal-mark svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+.role-legend-swatch { display: inline-flex; align-items: center; justify-content: center; background: var(--role-color); color: #fff; font-weight: 700; line-height: 1; }
+.role-cell-initial { position: absolute; top: -2px; right: -2px; min-width: 36%; height: 36%; font-size: clamp(9px, 1.9vmin, 15px); border-radius: 0 4px 0 6px; }
+.role-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; }
+.role-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.role-legend-swatch { width: 1.4em; height: 1.4em; border-radius: 4px; }
+.seal-mark { position: absolute; left: 2px; bottom: 2px; width: 40%; height: 40%; pointer-events: none; z-index: 1; }
+.seal-mark svg { display: block; width: 100%; height: 100%; }
 
 /* Cases in the dark (player/lightsView.js). The layer lies over the floor and the furniture, under people and notes. */
-.board-grid.dark-case .board-cell {
-  position: relative;
-}
+.board-grid.dark-case .board-cell { position: relative; }
 .light-layer {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background: rgba(16, 10, 42, 0.62);
-  transition:
-    background-color 0.45s ease,
-    box-shadow 0.45s ease;
+  transition: background-color 0.45s ease, box-shadow 0.45s ease;
 }
 .light-layer.lit {
   background: color-mix(in srgb, var(--light) 34%, transparent);
   box-shadow: inset 0 0 14px color-mix(in srgb, var(--light) 70%, transparent);
 }
-.light-layer.purple {
-  background: rgba(142, 45, 226, 0.5);
-  box-shadow: inset 0 0 16px rgba(190, 110, 255, 0.95);
-}
+.light-layer.purple { background: rgba(142, 45, 226, 0.5); box-shadow: inset 0 0 16px rgba(190, 110, 255, 0.95); }
 .dark-case .board-cell .char-token,
 .dark-case .board-cell .room-name,
-.dark-case .board-cell .reserve-tag {
-  position: relative;
-  z-index: 2;
-}
-.dark-case .board-cell.x-mark::after {
-  z-index: 2;
-}
+.dark-case .board-cell .reserve-tag { position: relative; z-index: 2; }
+.dark-case .board-cell.x-mark::after { z-index: 2; }
 .dark-case.lights-finale .light-layer {
   background: rgba(142, 45, 226, 0.52);
   box-shadow: inset 0 0 18px rgba(205, 135, 255, 0.95);
   transition-delay: calc(var(--wave) * 120ms);
   animation: purple-glow 2.4s ease-in-out calc(var(--wave) * 120ms + 1s) infinite alternate;
 }
-@keyframes purple-glow {
-  to {
-    box-shadow: inset 0 0 28px rgba(235, 190, 255, 1);
-  }
-}
+@keyframes purple-glow { to { box-shadow: inset 0 0 28px rgba(235, 190, 255, 1); } }
 @media (prefers-reduced-motion: reduce) {
-  .light-layer,
-  .dark-case.lights-finale .light-layer {
-    transition: none;
-    animation: none;
-  }
+  .light-layer, .dark-case.lights-finale .light-layer { transition: none; animation: none; }
 }
 /* the purple wave must stay in full view, whatever the board was showing (a selected person, a hint) */
-.board-grid.dark-case.lights-finale .board-cell {
-  opacity: 1 !important;
-  filter: none !important;
-}
+.board-grid.dark-case.lights-finale .board-cell { opacity: 1 !important; filter: none !important; }
 
 /* Cases in layers (player/ringsView.js): every ring a shade of its own, a thick line where the next ring in starts. */
-.board-grid.ring-case .board-cell {
-  position: relative;
-}
-.ring-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  border: 0 dashed rgba(92, 45, 110, 0.85);
-  background: rgba(150, 90, 40, 0.07);
-}
-.ring-layer.even {
-  background: rgba(120, 60, 150, 0.2);
-}
-.ring-layer.edge-n {
-  border-top-width: 3px;
-}
-.ring-layer.edge-s {
-  border-bottom-width: 3px;
-}
-.ring-layer.edge-w {
-  border-left-width: 3px;
-}
-.ring-layer.edge-e {
-  border-right-width: 3px;
-}
+.board-grid.ring-case .board-cell { position: relative; }
+.ring-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 0 dashed rgba(92, 45, 110, 0.85); background: rgba(150, 90, 40, 0.07); }
+.ring-layer.even { background: rgba(120, 60, 150, 0.2); }
+.ring-layer.edge-n { border-top-width: 3px; }
+.ring-layer.edge-s { border-bottom-width: 3px; }
+.ring-layer.edge-w { border-left-width: 3px; }
+.ring-layer.edge-e { border-right-width: 3px; }
 .ring-case .board-cell .char-token,
 .ring-case .board-cell .room-name,
-.ring-case .board-cell .reserve-tag {
-  position: relative;
-  z-index: 2;
-}
-.ring-case .board-cell.x-mark::after {
-  z-index: 2;
-}
-.ring-case.rings-finale .ring-layer {
-  animation: peel 1.1s ease-in calc(var(--ring) * 700ms) both;
-}
-@keyframes peel {
-  40% {
-    background: rgba(255, 215, 90, 0.75);
-  }
-  to {
-    background: transparent;
-    border-color: transparent;
-    transform: scale(1.18);
-    opacity: 0;
-  }
-}
+.ring-case .board-cell .reserve-tag { position: relative; z-index: 2; }
+.ring-case .board-cell.x-mark::after { z-index: 2; }
+.ring-case.rings-finale .ring-layer { animation: peel 1.1s ease-in calc(var(--ring) * 700ms) both; }
+@keyframes peel { 40% { background: rgba(255, 215, 90, 0.75); } to { background: transparent; border-color: transparent; transform: scale(1.18); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .ring-case.rings-finale .ring-layer {
-    animation: none;
-  }
+  .ring-case.rings-finale .ring-layer { animation: none; }
 }
-.board-grid.ring-case.rings-finale .board-cell {
-  opacity: 1 !important;
-  filter: none !important;
-}
+.board-grid.ring-case.rings-finale .board-cell { opacity: 1 !important; filter: none !important; }
