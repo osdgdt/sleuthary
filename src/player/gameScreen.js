@@ -1,6 +1,7 @@
 import { culpritLine } from "./storyWords.js";
 import { lightsFinale } from "./lightsView.js";
 import { ringsFinale } from "./ringsView.js";
+import { tidesFinale } from "./tidesView.js";
 import { el, clear, qs, attachHoldToConfirm } from "../util/dom.js";
 import { renderRoomPanel } from "./roomPanel.js";
 import { walkthroughSteps } from "./walkthrough.js";
@@ -643,6 +644,7 @@ export function createGameScreen({
         notifyInTitle(t("Caso risolto"));
         lightsFinale(boardEl);
         ringsFinale(boardEl);
+        tidesFinale(boardEl, puzzle.grid);
       } else {
         // Deliberately doesn't say how many are right — that would let you brute
         // force it by trial and error instead of reasoning from the clues.

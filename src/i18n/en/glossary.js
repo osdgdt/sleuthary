@@ -409,4 +409,13 @@ export default {
     "Layers are compared: “deeper in” means closer to the heart of the map.",
   "Conta le altre persone che stanno nello stesso anello del personaggio.":
     "Counts the other people who are in the same ring as the character.",
+  "Con le maree alcune zone finiscono sott'acqua, ma nessuno si muove: chi era lì si ritrova in mare.":
+    "With the tides some areas go under, but nobody moves: whoever was there ends up in the sea.",
+  "Un isolotto è un gruppo di caselle asciutte che si toccano di lato, anche di zone diverse. L'acqua li separa.":
+    "An islet is a group of dry cells touching side to side, even across areas. Water keeps them apart.",
+  "Conta le altre persone che, con quella marea, stanno sullo stesso isolotto.":
+    "Counts the other people who, at that tide, are on the same islet.",
+  Giungla: "Jungle",
+  Spiaggia: "Beach",
+  Montagna: "Mountain",
 };

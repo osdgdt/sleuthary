@@ -5,6 +5,7 @@ import { portraitOf } from "../skin/paper/looks.js";
 import { renderBoard } from "../util/boardRender.js";
 import { paintLights } from "./lightsView.js";
 import { paintRings } from "./ringsView.js";
+import { paintTides } from "./tidesView.js";
 import { characterColor } from "../model/puzzle.js";
 import { key, occupiedBy, lineSummaries, freeCounts } from "./board.js";
 import { shadeTakenLines, watchBoardHover } from "./boardAids.js";
@@ -308,6 +309,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   shadeTakenLines(board, state);
   lightUp(container, puzzle, state);
   paintRings(container, puzzle.grid);
+  paintTides(container, puzzle.grid);
 }
 
 // In the dark, everyone on the board lights the cells around them.

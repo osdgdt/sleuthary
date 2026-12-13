@@ -11,6 +11,7 @@ import { FLOOR_CLUES } from "./clues/floors.js";
 import { PIECE_CLUES } from "./clues/pieces.js";
 import { LIGHT_CLUES } from "./clues/lights.js";
 import { RING_CLUES } from "./clues/rings.js";
+import { TIDE_CLUES } from "./clues/tides.js";
 import { compareName } from "./clues/shared.js";
 import { t, getLanguage, withTense, getTense } from "../i18n/i18n.js";
 
@@ -46,6 +47,7 @@ export const CLUE_TYPES = {
   ...FLOOR_CLUES,
   ...LIGHT_CLUES,
   ...RING_CLUES,
+  ...TIDE_CLUES,
 };
 
 export function characterClueTypeIds() {

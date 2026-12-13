@@ -800,4 +800,14 @@ export default {
     "The map is made of rings, one inside the other: the outermost layer is the edge, the heart is in the middle.",
   "«Più dentro» vuol dire più vicino al cuore. Gli strati non sono le stanze: li attraversano.":
     "“Deeper in” means closer to the heart. Layers are not rooms: they run across them.",
+  "Isola intera": "Whole island",
+  "Prima marea": "First tide",
+  "Seconda marea": "Second tide",
+  Maree: "Tides",
+  "Chi finisce in acqua e chi resta sullo stesso isolotto.": "Who ends up in the water and who stays on the same islet.",
+  "Le maree": "The tides",
+  "Il mare sale due volte: con i tasti sotto la mappa vedi quali zone finiscono sott'acqua. Nessuno si muove.":
+    "The sea rises twice: the buttons under the map show which areas go under. Nobody moves.",
+  "Un isolotto è un gruppo di caselle asciutte che si toccano di lato, anche di zone diverse.":
+    "An islet is a group of dry cells touching side to side, even across areas.",
 };

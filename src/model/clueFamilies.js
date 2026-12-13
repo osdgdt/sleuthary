@@ -101,6 +101,12 @@ export const CLUE_FAMILIES = [
     types: ["litBy", "inPurple", "lightsSeen"],
   },
   {
+    id: "tides",
+    title: () => t("Maree"),
+    blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto."),
+    types: ["underAt", "sameIslet", "isletMates"],
+  },
+  {
     id: "rings",
     title: () => t("A strati"),
     blurb: () => t("In quale anello della mappa si trova."),

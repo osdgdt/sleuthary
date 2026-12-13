@@ -11,6 +11,7 @@ import { builders as floors } from "./floors.js";
 import { builders as sight } from "./sight.js";
 import { builders as lights } from "./lights.js";
 import { builders as rings } from "./rings.js";
+import { builders as tides } from "./tides.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -35,6 +36,7 @@ const BUILDERS = {
   ...sight,
   ...lights,
   ...rings,
+  ...tides,
 };
 
 // «Almeno N» is «esattamente N, o N+1, o…» up to what the map can hold, «al massimo N» is «esattamente il minimo, …, o N», «un numero
@@ -56,7 +58,8 @@ function nativeCountClue(clue, loose) {
     clue.type === "peoplePerRoom" ||
     clue.type === "countAndSelf" ||
     clue.type === "lightsSeen" ||
-    clue.type === "ringMates";
+    clue.type === "ringMates" ||
+    clue.type === "isletMates";
   if (!native) return null;
   const narrow = narrowClue(clue);
   return { ...narrow, params: { ...narrow.params, countCompare: cmp } };

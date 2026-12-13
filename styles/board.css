@@ -211,3 +211,32 @@
   .ring-case.rings-finale .ring-layer { animation: none; }
 }
 .board-grid.ring-case.rings-finale .board-cell { opacity: 1 !important; filter: none !important; }
+
+/* Cases where the sea rises (player/tidesView.js): sunk cells go under a moving sheet of water, people stay where they are. */
+.board-grid.tide-case .board-cell { position: relative; }
+.tide-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(115deg, rgba(20, 116, 170, 0.82) 0 7px, rgba(36, 140, 196, 0.82) 7px 14px);
+  transition: opacity 0.5s ease calc(var(--wave) * 45ms);
+}
+.tide-layer.sunk { opacity: 0.9; }
+.tide-case .board-cell .char-token,
+.tide-case .board-cell .room-name,
+.tide-case .board-cell .reserve-tag { position: relative; z-index: 2; }
+.tide-case .board-cell.x-mark::after { z-index: 2; }
+.tide-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.tide-bar .btn[aria-pressed="true"] { background: #14749f; color: #fff; }
+.tide-case.tides-finale { animation: eruption 1.4s ease-in 3.4s both; }
+@keyframes eruption {
+  35% { box-shadow: 0 0 60px 18px rgba(255, 96, 20, 0.9); filter: sepia(0.5) saturate(2.2) hue-rotate(-18deg); }
+  to { box-shadow: 0 0 26px 6px rgba(255, 120, 30, 0.55); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tide-layer { transition: none; }
+  .tide-case.tides-finale { animation: none; }
+}
+.board-grid.tide-case.tides-finale .board-cell { opacity: 1 !important; filter: none !important; }

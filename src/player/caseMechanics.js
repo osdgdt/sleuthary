@@ -4,6 +4,7 @@ import { t } from "../i18n/i18n.js";
 import { sealedCells } from "../model/grid.js";
 import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
+import { hasTides } from "../model/tides.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -16,6 +17,15 @@ export function caseMechanics(puzzle) {
       id: "theft",
       title: t("Un furto"),
       lines: [t("Nessun delitto: chi resta nella stanza con la persona derubata, da sola con lei, ha preso quello che manca.")],
+    });
+  if (hasTides(grid))
+    found.push({
+      id: "tides",
+      title: t("Le maree"),
+      lines: [
+        t("Il mare sale due volte: con i tasti sotto la mappa vedi quali zone finiscono sott'acqua. Nessuno si muove."),
+        t("Un isolotto è un gruppo di caselle asciutte che si toccano di lato, anche di zone diverse."),
+      ],
     });
   if (hasRings(grid))
     found.push({
