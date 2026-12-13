@@ -426,7 +426,7 @@
 
 .briefing-panel { margin-bottom: 1rem; }
 .briefing-panel h3 { margin-bottom: 0.4rem; }
-.briefing-panel p { font-family: var(--font-display); font-style: italic; line-height: 1.5; color: var(--ink); margin: 0; }
+.briefing-panel p { font-family: var(--font-display); font-style: italic; line-height: 1.5; color: var(--ink); margin: 0; white-space: pre-line; }
 .clue-card li { margin: 0.15em 0; }
 
 #notes-hint { font-style: italic; }

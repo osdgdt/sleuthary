@@ -46,6 +46,7 @@ export function resizeGrid(grid, rows, cols) {
   if (grid.lights) resized.lights = { ...grid.lights };
   if (grid.rings) resized.rings = true;
   if (grid.mate) resized.mate = true;
+  if (grid.clay) resized.clay = grid.clay;
   if (grid.idol) resized.idol = true;
   if (grid.notebook) resized.notebook = true;
   pruneWays(resized); // the stairs and the lift that lost an end go

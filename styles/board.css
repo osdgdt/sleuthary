@@ -275,3 +275,43 @@
 @media (prefers-reduced-motion: reduce) {
   .page-owner { animation: none; }
 }
+
+/* Cases on a clay court (player/clayView.js): the footprints, the wet ground and the buttons that pick a trail. */
+.board-grid.clay-case .board-cell { position: relative; }
+.clay-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.clay-layer svg { display: block; width: 100%; height: 100%; }
+.clay-layer.wet {
+  background:
+    radial-gradient(circle at 22% 24%, rgba(235, 248, 255, 0.95) 0 4%, transparent 6%),
+    radial-gradient(circle at 74% 70%, rgba(235, 248, 255, 0.95) 0 5%, transparent 7%),
+    radial-gradient(circle at 68% 22%, rgba(235, 248, 255, 0.8) 0 3%, transparent 5%),
+    rgba(38, 110, 190, 0.42);
+}
+.clay-layer.puddle {
+  background: radial-gradient(ellipse 46% 36% at center, #9fd8ff 0 70%, #e8f7ff 78%, #2a6fb5 92%, transparent 100%), rgba(38, 110, 190, 0.42);
+}
+.clay-layer .trail.faded { opacity: 0.14; }
+.clay-case .board-cell .obj-icon,
+.clay-case .board-cell .room-name,
+.clay-case .board-cell .char-token,
+.clay-case .board-cell .candidate-grid,
+.clay-case .board-cell .reserve-tag { position: relative; z-index: 2; }
+.clay-case .board-cell.x-mark::before,
+.clay-case .board-cell.x-mark::after { z-index: 2; opacity: 0.45; height: 4px; }
+/* the footprints are the case: a faded cell must still show them */
+.board-grid.clay-case.spot-pick:not(.spot-hover) .board-cell:not(.char-target):not(.clue-pin),
+.board-grid.clay-case.spot-hover .board-cell:not(.hover-target) { opacity: 0.68; filter: saturate(0.6); }
+.trail-bar { grid-column: 1 / -1; margin-top: 0.6rem; text-align: center; }
+.trail-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.3rem; }
+.trail-bar .btn { min-width: 2.4rem; min-height: 2.4rem; padding: 0.2rem; border-bottom: 0.4rem solid var(--trail); font-weight: 700; }
+.trail-bar .btn[aria-pressed="true"] { outline: 3px solid var(--trail); box-shadow: inset 0 0 0 2px #2b2420; }
+.trail-note { max-width: 22rem; margin: 0.4rem auto 0; font-size: 0.85rem; line-height: 1.3; }
+.clay-finale .clay-layer .trail.picked line,
+.clay-finale .clay-layer .trail.picked ellipse,
+.clay-finale .clay-layer .trail.picked > circle { fill: #e11d1d; stroke: #e11d1d; animation: trail-beat 0.8s ease-in-out 6 alternate; }
+@keyframes trail-beat { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .clay-finale .clay-layer .trail.picked * { animation: none; }
+}
+.board-grid.clay-case.clay-finale .board-cell { opacity: 1 !important; filter: none !important; }
+.clay-layer:not(.wet) { background: rgba(196, 84, 38, 0.26); }

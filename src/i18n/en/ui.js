@@ -830,4 +830,28 @@ export default {
     "Each suspect wrote one page, and what it says is true of its writer. The victim has none.",
   "Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua.":
     "Nobody speaks of themselves in the third person: a page that names someone is not theirs.",
+  "La terra rossa": "Red clay",
+  "Restano solo le orme. Ogni sospettato è entrato da un bordo e si è fermato: sta in fondo alla sua scia, una scia a testa.":
+    "Only footprints are left. Every suspect walked in from an edge and stopped: they stand at the end of their trail, one trail each.",
+  "Una scia asciutta finisce sul cerchio. Sul bagnato le orme sono sparite: chi ci è entrato ha tirato dritto e sta più avanti, nella stessa fila.":
+    "A dry trail ends on the ring. On the wet ground the footprints are gone: whoever walked into it went straight on and is further ahead, in the same line.",
+  "Dove due corsie bagnate si incrociano c'è una pozzanghera: lì non si ferma nessuno.":
+    "Where two wet lanes cross there is a puddle: nobody stands there.",
+  "Due scie si incrociano in ogni casella che hanno in comune, anche sul bagnato.":
+    "Two trails cross in every cell they share, on the wet ground too.",
+  "La vittima non ha scia: chi è passato sopra la sua casella è l'assassino, ed è uno solo. Non conta chi è nella sua stanza.":
+    "The victim has no trail: whoever walked over their cell is the murderer, and only one did. Who is in their room does not matter.",
+  nord: "north",
+  sud: "south",
+  est: "east",
+  ovest: "west",
+  "Scia {n}: dal bordo {side}, {length} caselle a vista, svolte {turns}, poi prosegue dritta sul bagnato.":
+    "Trail {n}: from the {side} edge, {length} cells in sight, turns {turns}, then goes straight on over the wet ground.",
+  "Scia {n}: dal bordo {side}, lunga {length} caselle, svolte {turns}, finisce sul cerchio.":
+    "Trail {n}: from the {side} edge, {length} cells long, turns {turns}, ends on the ring.",
+  "la {n} (volte: {times})": "number {n} (times: {times})",
+  "A vista incrocia {list}.": "In sight it crosses {list}.",
+  "A vista non ne incrocia nessuna.": "In sight it crosses none.",
+  Scie: "Trails",
+  "Tocca un numero per seguire una scia.": "Tap a number to follow a trail.",
 };

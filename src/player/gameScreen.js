@@ -3,6 +3,7 @@ import { lightsFinale } from "./lightsView.js";
 import { ringsFinale } from "./ringsView.js";
 import { tidesFinale } from "./tidesView.js";
 import { mateFinale } from "./mateView.js";
+import { clayFinale } from "./clayView.js";
 import { idolFinale } from "./idolView.js";
 import { notebookFinale } from "./notebookView.js";
 import { hasNotebook } from "../model/notebook.js";
@@ -651,6 +652,7 @@ export function createGameScreen({
         ringsFinale(boardEl);
         tidesFinale(boardEl, puzzle.grid);
         mateFinale(boardEl);
+        clayFinale(boardEl, puzzle, effective.placements);
         idolFinale(boardEl, qs("#clues"), puzzle, state.placements);
         notebookFinale(qs("#clues"), puzzle, state.placements);
       } else {

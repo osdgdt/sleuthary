@@ -1,6 +1,7 @@
 // The cards of the glossary (one clue type: its words and a little example map), for the glossary page and for the window of the
 // case being played (player/caseGlossary.js).
 
+import { paintClay } from "../player/clayView.js";
 import { portraitOf } from "../skin/paper/looks.js";
 import { el } from "../util/dom.js";
 import { renderBoard } from "../util/boardRender.js";
@@ -37,6 +38,7 @@ export function miniBoard(built, { statusByCell, fixed, targets, labels }) {
       if (who) cell.appendChild(characterToken(who));
     },
   });
+  paintClay(holder, built.puzzle, fixed, { bar: false }); // the footprints, in a clay court example
   return holder;
 }
 

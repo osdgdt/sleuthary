@@ -1,5 +1,6 @@
 import { solvePuzzle } from "./solver.js";
 import { hasSeals } from "../model/grid.js";
+import { hasClay } from "../model/clay.js";
 import { localRow } from "../model/sectors.js";
 import { describeClue } from "../model/clueTypes.js";
 import { INVOLVED_CLUE_TEST_MAX_NODES, INVOLVED_CLUE_TEST_MAX_SOLUTIONS } from "./hintBudget.js";
@@ -15,7 +16,8 @@ export function resolveWitnessClues(puzzle, ids) {
     if (seen.has(id)) continue;
     seen.add(id);
     if (id === null) {
-      const baseRuleClue = { id: null, type: "victimRoomRule", characterId: null, params: {}, negate: false };
+      const type = hasClay(puzzle.grid) ? "clayRule" : "victimRoomRule";
+      const baseRuleClue = { id: null, type, characterId: null, params: {}, negate: false };
       out.push({ id: null, description: describeClue(baseRuleClue, puzzle), isBaseRule: true, ownerName: null });
       if (hasSeals(puzzle.grid)) {
         const sealClue = { id: null, type: "sealRule", characterId: null, params: {}, negate: false };

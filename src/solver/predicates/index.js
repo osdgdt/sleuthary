@@ -14,6 +14,8 @@ import { builders as rings } from "./rings.js";
 import { builders as tides } from "./tides.js";
 import { builders as mate, mateRulePredicate } from "./mate.js";
 import { hasMate } from "../../model/mate.js";
+import { builders as clay, clayRulePredicate } from "./clay.js";
+import { hasClay } from "../../model/clay.js";
 import { madnessPredicate } from "./idol.js";
 import { hasIdol } from "../../model/idol.js";
 import { notebookPredicate } from "./notebook.js";
@@ -44,6 +46,7 @@ const BUILDERS = {
   ...rings,
   ...tides,
   ...mate,
+  ...clay,
 };
 
 // «Almeno N» is «esattamente N, o N+1, o…» up to what the map can hold, «al massimo N» is «esattamente il minimo, …, o N», «un numero
@@ -167,9 +170,13 @@ function notebookChecks(puzzle, clueChecks) {
 
 export function buildPredicates(puzzle) {
   const clueChecks = puzzle.clues.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) }));
-  // a case that ends in checkmate has its own rule in place of the victim's room
-  const mate = hasMate(puzzle.grid);
-  const baseRuleClue = { id: null, type: mate ? "mateRule" : "victimRoomRule", characterId: null, params: {}, negate: false };
+  // a case that ends in checkmate, and one on a clay court, have their own rule in place of the victim's room
+  const [type, rule] = hasMate(puzzle.grid)
+    ? ["mateRule", mateRulePredicate]
+    : hasClay(puzzle.grid)
+      ? ["clayRule", clayRulePredicate]
+      : ["victimRoomRule", victimRoomRulePredicate];
+  const baseRuleClue = { id: null, type, characterId: null, params: {}, negate: false };
   // with a hidden idol no clue holds by itself: they are judged together, by the madness rule
   const checks = hasIdol(puzzle.grid)
     ? [
@@ -181,7 +188,7 @@ export function buildPredicates(puzzle) {
     : hasNotebook(puzzle.grid)
       ? notebookChecks(puzzle, clueChecks)
       : clueChecks;
-  const rules = [...checks, { clue: baseRuleClue, predicate: mate ? mateRulePredicate(puzzle) : victimRoomRulePredicate(puzzle) }];
+  const rules = [...checks, { clue: baseRuleClue, predicate: rule(puzzle) }];
   // Only a map with seals pays for the seal rule: every other puzzle keeps exactly the predicates it always had.
   if (hasSeals(puzzle.grid)) {
     rules.push({

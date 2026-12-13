@@ -13,6 +13,7 @@ import { LIGHT_CLUES } from "./clues/lights.js";
 import { RING_CLUES } from "./clues/rings.js";
 import { TIDE_CLUES } from "./clues/tides.js";
 import { MATE_CLUES } from "./clues/mate.js";
+import { CLAY_CLUES } from "./clues/clay.js";
 import { IDOL_CLUES } from "./clues/idol.js";
 import { NOTEBOOK_CLUES } from "./clues/notebook.js";
 import { compareName } from "./clues/shared.js";
@@ -52,6 +53,7 @@ export const CLUE_TYPES = {
   ...RING_CLUES,
   ...TIDE_CLUES,
   ...MATE_CLUES,
+  ...CLAY_CLUES,
   ...IDOL_CLUES,
   ...NOTEBOOK_CLUES,
 };
