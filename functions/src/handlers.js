@@ -150,10 +150,11 @@ export function createHandlers(deps) {
           tx.create(hashPath(hash), { code, authorUid: uid });
           tx.create(publishedPath(uid, code), { code, title: meta.title, puzzleId: String(data.puzzleId).slice(0, 80), createdAt: when });
           tx.set(authorPath(uid), {
+            // the whole record is written again: the bio, the followers and the first date stay
+            ...(author.exists ? author.data : { createdAt: when }),
             nick: nickname,
             nickLower: nickname.toLowerCase(),
             caseCount: active + 1,
-            ...(author.exists ? {} : { createdAt: when }),
           });
           tx.set(logPath(uid, day), { ...(log.exists ? log.data : {}), publishes: published + 1 });
           return { code, revision: 1 };

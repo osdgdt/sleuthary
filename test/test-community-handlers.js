@@ -107,6 +107,21 @@ export const tests = [
     },
   },
   {
+    name: "pubblicare un secondo caso non cancella presentazione, follower e data dell'autore",
+    fn: async () => {
+      const env = await environment();
+      await env.publish();
+      const before = (await env.store.get("authors/u1")).data;
+      await env.store.runTransaction(async (tx) => tx.update("authors/u1", { bio: "scrivo gialli", followers: 4 }));
+      await env.publish({ puzzle: variant(env.base, "2") });
+      const after = (await env.store.get("authors/u1")).data;
+      assertEqual(after.bio, "scrivo gialli");
+      assertEqual(after.followers, 4);
+      assertEqual(after.caseCount, 2);
+      assertEqual(String(after.createdAt), String(before.createdAt));
+    },
+  },
+  {
     name: "pubblicare: senza login, senza nickname, senza aver risolto il caso, con metadati o caso non validi, o troppo grande si rifiuta e non si scrive niente",
     fn: async () => {
       const env = await environment();
