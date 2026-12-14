@@ -9,6 +9,7 @@ import { resolveWitnessClues } from "../src/solver/hintExplain.js";
 import { clueOwnerLabel } from "../src/solver/hintMessages.js";
 import { resolveCharacterTargetCells } from "../src/solver/hoverTargets.js";
 import { caseMechanics } from "../src/player/caseMechanics.js";
+import { describeClue } from "../src/model/clueTypes.js";
 import { encodePuzzleToFragment, decodePuzzleFromFragment } from "../src/storage/shareLink.js";
 import { assert, assertEqual } from "./assert.js";
 
@@ -199,7 +200,36 @@ export const tests = [
       const back = await decodePuzzleFromFragment(await encodePuzzleToFragment(puzzle));
       assertEqual(back.grid.forged, true);
       assert(resizeGrid(puzzle.grid, 5, 5).forged);
-      assertEqual(caseMechanics(puzzle).find((m) => m.id === "notebook").lines.length, 5);
+      assertEqual(caseMechanics(puzzle).find((m) => m.id === "notebook").lines.length, 6);
+    },
+  },
+  {
+    name: "taccuino: una pagina con tre frasi si legge senza parentesi",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      const part = (type, params, negate = false) => ({ type, params, negate });
+      const both = (a, b) => part("orClue", { joiner: "and", a, b });
+      const text = describeClue(
+        {
+          id: "p",
+          characterId: ids[0],
+          negate: false,
+          ...both(part("inCorner", {}), both(part("nextToWall", {}, true), part("inCorner", {}, true))),
+        },
+        puzzle
+      );
+      assert(!text.includes("("), text);
+      // un «oppure» dentro resta fra parentesi
+      const or = describeClue(
+        {
+          id: "p",
+          characterId: ids[0],
+          negate: false,
+          ...both(part("inCorner", {}), part("orClue", { a: part("nextToWall", {}), b: part("inCorner", {}) })),
+        },
+        puzzle
+      );
+      assert(or.includes("("), or);
     },
   },
   {

@@ -834,6 +834,8 @@ export default {
   "L'assassino ha riscritto la sua: in quella pagina è TUTTO FALSO. Le altre dicono il vero di chi le ha scritte.":
     "The murderer wrote theirs anew: EVERYTHING on that page is false. The others tell the truth about whoever wrote them.",
   "Quale pagina mente, lo devi scoprire tu.": "Which page lies, you have to find out.",
+  "Chi ha scritto la pagina falsa è l'assassino, cioè l'unica persona nella stanza della vittima: trovi l'uno e hai trovato l'altro.":
+    "Whoever wrote the false page is the murderer, the only person in the victim's room: find one and you have found the other.",
   "pagina falsificata": "forged page",
   "Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua.":
     "Nobody speaks of themselves in the third person: a page that names someone is not theirs.",

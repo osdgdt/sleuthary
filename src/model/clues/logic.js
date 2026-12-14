@@ -41,9 +41,18 @@ const notOrSentence = (params, puzzle) => {
   const descB = partText(params.b, puzzle, false);
   return t("Non è vero che {descA}, oppure {descB}.", { descA, descB });
 };
+// «A, e inoltre (B, e inoltre C)» reads as «A, B, e inoltre C»: an «and» inside an «and» needs no brackets.
+const andParts = (spec) =>
+  spec?.type && CLUE_TYPES_COMBINATORS.has(spec.type) && isAnd(spec.params) && !spec.negate
+    ? [...andParts(spec.params.a), ...andParts(spec.params.b)]
+    : [spec];
 const andSentence = (params, puzzle) => {
-  const descA = partText(params.a, puzzle, true);
-  const descB = partText(params.b, puzzle, false);
+  const parts = [...andParts(params.a), ...andParts(params.b)];
+  const descA = parts
+    .slice(0, -1)
+    .map((part, i) => partText(part, puzzle, i === 0))
+    .join(", ");
+  const descB = partText(parts.at(-1), puzzle, false);
   return t("{descA}, e inoltre {descB}.", { descA, descB });
 };
 const notAndSentence = (params, puzzle) => {

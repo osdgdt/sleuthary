@@ -859,4 +859,6 @@ export default {
   "Il taccuino strappato": "The torn notebook",
   "Ogni sospettato ha scritto una sola pagina, e ogni pagina dice il vero di chi l'ha scritta.":
     "Each suspect wrote one page, and each page tells the truth about its writer.",
+  "Ogni sospettato ha scritto una sola pagina: quella dell'assassino è tutta falsa, le altre dicono il vero.":
+    "Each suspect wrote one page: the murderer's is false from top to bottom, the others tell the truth.",
 };
