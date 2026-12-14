@@ -7,6 +7,7 @@ import { buildPredicate, buildPredicates } from "../src/solver/predicates/index.
 import { dependenciesOf } from "../src/solver/predicates/dependencies.js";
 import { validateSolution, checkUniqueness } from "../src/solver/validator.js";
 import { describeClue } from "../src/model/clueTypes.js";
+import { humanSolve } from "../src/solver/techniques/engine.js";
 import { resolveCharacterHoverDomain } from "../src/solver/hoverTargets.js";
 import { caseMechanics } from "../src/player/caseMechanics.js";
 import { encodePuzzleToFragment, decodePuzzleFromFragment } from "../src/storage/shareLink.js";
@@ -178,6 +179,23 @@ export const tests = [
         new Map([[recordOf(puzzle, a.id, 2).id, story.get(recordOf(puzzle, a.id, 2).id)]])
       );
       assert(lit.length > 0 && lit.every((cell) => isOneStep(puzzle.grid, cell, story.get(recordOf(puzzle, a.id, 2).id))));
+    },
+  },
+  {
+    name: "il risolutore: «colonna 2» di un minuto prima non toglie niente agli altri (ogni momento numera le sue colonne)",
+    fn: () => {
+      const { puzzle, a } = scene();
+      const before = puzzle.characters.find((c) => c.moment === 1 && c.personId === a.id);
+      const clue = {
+        id: "col",
+        characterId: before.id,
+        type: "inRowOrCol",
+        params: { axis: "col", parity: "index", index: 2 },
+        negate: false,
+      };
+      const { steps } = humanSolve({ ...puzzle, clues: [clue] }, { maxLevel: "expert" });
+      const spread = steps.filter((s) => (s.clueIds ?? []).includes("col") && s.characterId !== before.id);
+      assertEqual(spread.length, 0);
     },
   },
 ];

@@ -44,6 +44,7 @@ import { countByProperty, probeFinished } from "./wholeScene.js";
 import { buildPredicate } from "../predicates/index.js";
 import { applyNakedSubsets, createOpsBudget, PROPAGATION_MAX_SUBSET_OPS } from "../propagation.js";
 import { lineKeyFns, makeLineTracker, sharedAxes, hasFloors, localRow } from "../../model/sectors.js";
+import { hasTimeline } from "../../model/timeline.js";
 import { solvePuzzle } from "../solver.js";
 import { isOccupiable } from "../../model/grid.js";
 import { hasRoles, roleAllowsCell, withRoles } from "../../model/roles.js";
@@ -559,6 +560,8 @@ function readOwnClues(ctx, state, rec) {
       // only a line of the shared numbering is taken whole: «column 1» of a skyscraper is one in each floor, so it says nothing
       // about the others' cells in the other floors (nor does «row 1»: every floor numbers its own, nor «row 1» in a train)
       if (!ctx.lineAxes.includes(axis) || (axis === "row" && hasFloors(ctx.puzzle.grid))) continue;
+      // past moments stand side by side and each numbers its own columns: «column 1» says nothing about the other ones
+      if (axis === "col" && hasTimeline(ctx.puzzle.grid)) continue;
       outside = (cell) => cell[axis] === clue.params.index - 1;
     } else continue;
     for (const other of unplacedCharacters(ctx, state)) {
