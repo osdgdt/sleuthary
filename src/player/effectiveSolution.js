@@ -14,6 +14,7 @@
 // value) so a submit and a hint request arriving close together share one
 // call instead of racing into two.
 import { hasMate, checkers } from "../model/mate.js";
+import { hasClay, walkers } from "../model/clay.js";
 import { zoneOfCell } from "../model/grid.js";
 import { isCollectionPuzzleId } from "../storage/collectionStore.js";
 import { validateSolution } from "../solver/validator.js";
@@ -154,10 +155,11 @@ export function murdererName(puzzle, effective) {
   if (!victim) return null;
   const vPlacement = effective.placements.find((p) => p.characterId === victim.id);
   if (!vPlacement) return null;
-  // in checkmate the murderer is whoever gives check
-  if (hasMate(puzzle.grid)) {
+  // in checkmate the murderer is whoever gives check; on a clay court, whoever's trail goes over the victim
+  const special = hasMate(puzzle.grid) ? checkers : hasClay(puzzle.grid) ? walkers : null;
+  if (special) {
     const placed = new Map(effective.placements.map((q) => [q.characterId, { row: q.row, col: q.col }]));
-    const [id, ...rest] = checkers(puzzle, placed);
+    const [id, ...rest] = special(puzzle, placed);
     return id && !rest.length ? (puzzle.characters.find((c) => c.id === id)?.name ?? null) : null;
   }
   const vZone = zoneOfCell(puzzle.grid, vPlacement.row, vPlacement.col);

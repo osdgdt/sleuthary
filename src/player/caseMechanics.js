@@ -6,6 +6,7 @@ import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
+import { hasClay } from "../model/clay.js";
 import { hasIdol } from "../model/idol.js";
 import { hasNotebook } from "../model/notebook.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
@@ -51,6 +52,20 @@ export function caseMechanics(puzzle) {
         t(
           "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L."
         ),
+      ],
+    });
+  if (hasClay(grid))
+    found.push({
+      id: "clay",
+      title: t("La terra rossa"),
+      lines: [
+        t("Restano solo le orme. Ogni sospettato è entrato da un bordo e si è fermato: sta in fondo alla sua scia, una scia a testa."),
+        t(
+          "Una scia asciutta finisce sul cerchio. Sul bagnato le orme sono sparite: chi ci è entrato ha tirato dritto e sta più avanti, nella stessa fila."
+        ),
+        t("Dove due corsie bagnate si incrociano c'è una pozzanghera: lì non si ferma nessuno."),
+        t("Due scie si incrociano in ogni casella che hanno in comune, anche sul bagnato."),
+        t("La vittima non ha scia: chi è passato sopra la sua casella è l'assassino, ed è uno solo. Non conta chi è nella sua stanza."),
       ],
     });
   if (hasTides(grid))

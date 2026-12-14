@@ -331,6 +331,12 @@ export const ROOMS_CLUES = {
     params: [],
     describe: () => t("Il re è in scacco matto: uno solo dà scacco e lui non ha dove andare."),
   },
+  clayRule: {
+    internal: true,
+    label: t("Le orme"),
+    params: [],
+    describe: () => t("Ognuno è in fondo a una scia, e sulla casella della vittima passa solo la scia dell'assassino."),
+  },
   victimRoomRule: {
     internal: true,
     scope: "generic",

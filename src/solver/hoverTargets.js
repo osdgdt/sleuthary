@@ -3,6 +3,7 @@ import { CLUE_TYPES } from "../model/clueTypes.js";
 import { lineTracker, localRow, floorBox } from "../model/sectors.js";
 import { isObjectTypeSeat } from "../model/icons.js";
 import { isUsable, isOccupiable, sealedCells } from "../model/grid.js";
+import { hasClay, clayAllows } from "../model/clay.js";
 import { resolveTargetPositions, buildPredicates } from "./predicates/index.js";
 import { objectPositions, isRoomCorner } from "./predicates/helpers.js";
 import { isSeaZone, isShipZone } from "../model/terrain.js";
@@ -317,7 +318,7 @@ function ownDomain(puzzle, characterId, currentPlacements, notes) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (taken.has(r, c)) continue;
-      if (!isOccupiable(puzzle.grid, r, c)) continue;
+      if (!isOccupiable(puzzle.grid, r, c) || !footprintsAllow(puzzle, characterId, r, c)) continue;
       if (isRuledOut(notes, characterId, currentPlacements, r, c)) continue;
       const tentative = new Map(confirmed);
       tentative.set(characterId, { row: r, col: c });
@@ -331,6 +332,16 @@ function ownDomain(puzzle, characterId, currentPlacements, notes) {
   }
   return cells;
 }
+
+// On a clay court people stand only where a trail ends (the victim, only where one goes).
+const footprintsAllow = (puzzle, characterId, row, col) =>
+  !hasClay(puzzle.grid) ||
+  clayAllows(
+    puzzle.grid,
+    puzzle.characters.find((c) => c.id === characterId),
+    row,
+    col
+  );
 
 function isRuledOut({ xMarks, reservations, roomReservations }, characterId, placements, row, col) {
   const here = placements.get(characterId);
@@ -384,7 +395,13 @@ function notedOrFree(puzzle, id, placed, taken, notes) {
   const { rows, cols } = puzzle.grid.size;
   for (let row = 0; row < rows; row++)
     for (let col = 0; col < cols; col++)
-      if (!taken.has(row, col) && isOccupiable(puzzle.grid, row, col) && !isRuledOut(notes, id, placed, row, col)) free.push({ row, col });
+      if (
+        !taken.has(row, col) &&
+        isOccupiable(puzzle.grid, row, col) &&
+        footprintsAllow(puzzle, id, row, col) &&
+        !isRuledOut(notes, id, placed, row, col)
+      )
+        free.push({ row, col });
   const noted = free.filter(({ row, col }) => notes.candidates?.get(`${row},${col}`)?.has(id));
   return noted.length ? noted : free;
 }

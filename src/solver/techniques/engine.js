@@ -37,6 +37,7 @@ import { buildPredicates } from "../predicates/index.js";
 import { dependenciesOf } from "../predicates/dependencies.js";
 import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
 import { hasMate } from "../../model/mate.js";
+import { hasClay, clayAllows } from "../../model/clay.js";
 import { hasIdol } from "../../model/idol.js";
 import { hasNotebook, isPage } from "../../model/notebook.js";
 import { countByProperty, probeFinished } from "./wholeScene.js";
@@ -141,7 +142,10 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : Date
 // ---- state: what changes while solving ------------------------------------------------------------------------------
 function initialState(ctx) {
   const domains = new Map();
-  for (const character of ctx.puzzle.characters) domains.set(character.id, ctx.cells.slice());
+  // on a clay court the footprints already say where anybody can have stopped
+  const { grid } = ctx.puzzle;
+  for (const character of ctx.puzzle.characters)
+    domains.set(character.id, hasClay(grid) ? ctx.cells.filter((c) => clayAllows(grid, character, c.row, c.col)) : ctx.cells.slice());
   // `occupied`: cells where somebody certainly stands though nobody knows who ("row:col" key -> { row, col, clueIds })
   return {
     confirmed: new Map(),
@@ -745,7 +749,7 @@ const RUNNERS = {
   // be in that room next to them (no person already there, and no other open character with a free cell there).
   roomCapacity(ctx, state, rec) {
     const { victim } = ctx;
-    if (!victim || state.confirmed.has(victim) || hasMate(ctx.puzzle.grid)) return 0;
+    if (!victim || state.confirmed.has(victim) || hasMate(ctx.puzzle.grid) || hasClay(ctx.puzzle.grid)) return 0;
     const others = unplacedCharacters(ctx, state).filter((c) => c.id !== victim);
     const removed = [];
     for (const cell of state.domains.get(victim)) {

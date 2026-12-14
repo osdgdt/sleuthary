@@ -422,4 +422,14 @@ export default {
   "Conta le persone che il pezzo può raggiungere: la vittima non conta.":
     "Counts the people the piece can reach: the victim does not count.",
   "Conta i pezzi che possono raggiungere il personaggio.": "Counts the pieces that can reach the character.",
+  "Due scie si incrociano in ogni casella che hanno in comune.": "Two trails cross in every cell they share.",
+  "Conta le persone la cui scia tocca la sua, non quante volte.": "It counts the people whose trail meets theirs, not how many times.",
+  "Il bordo da cui è entrato: il numero della scia sta su quel lato.":
+    "The edge they came in from: the number of the trail sits on that side.",
+  "Una svolta è un cambio di direzione. Sul bagnato si va dritti.": "A turn is a change of direction. On the wet ground one goes straight.",
+  "La lunghezza si conta in caselle, dall'ingresso a dove si è fermato, bagnato compreso.":
+    "Length is counted in cells, from the entrance to where they stopped, wet ground included.",
+  "Chi è entrato nel bagnato ha tirato dritto ed è ancora lì: le sue orme non si vedono più.":
+    "Whoever walked into the wet ground went straight on and is still there: their footprints are gone.",
+  Campo: "Court",
 };

@@ -7,6 +7,7 @@ import { paintLights } from "./lightsView.js";
 import { paintRings } from "./ringsView.js";
 import { paintTides } from "./tidesView.js";
 import { paintMate } from "./mateView.js";
+import { paintClay } from "./clayView.js";
 import { characterColor } from "../model/puzzle.js";
 import { key, occupiedBy, lineSummaries, freeCounts } from "./board.js";
 import { shadeTakenLines, watchBoardHover } from "./boardAids.js";
@@ -317,7 +318,14 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
 function paintMechanics(container, puzzle, state) {
   paintRings(container, puzzle.grid);
   paintTides(container, puzzle.grid);
-  paintMate(container, puzzle, placedCells(puzzle, state));
+  paintPositions(container, puzzle, state);
+}
+
+// The marks that follow who stands where: the lines of attack of a checkmate, the trails of a clay court.
+function paintPositions(container, puzzle, state) {
+  const placed = placedCells(puzzle, state);
+  paintMate(container, puzzle, placed);
+  paintClay(container, puzzle, placed);
 }
 
 // Who stands where on the board: characterId -> { row, col }.

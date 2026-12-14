@@ -107,6 +107,12 @@ export const CLUE_FAMILIES = [
     types: ["attacks", "attacksCount", "attackedBy"],
   },
   {
+    id: "clay",
+    title: () => t("Le orme"),
+    blurb: () => t("Da dove parte la scia di ognuno, quanto è lunga e quali incrocia."),
+    types: ["trailMeets", "trailMeetsCount", "trailSide", "trailTurns", "trailLonger", "trailWet"],
+  },
+  {
     id: "tides",
     title: () => t("Maree"),
     blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto."),

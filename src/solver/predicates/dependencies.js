@@ -59,6 +59,11 @@ const LOCAL_TYPES = new Set([
   "sameIslet",
   "ringOrder",
   "onFloor",
+  "trailMeets",
+  "trailSide",
+  "trailTurns",
+  "trailLonger",
+  "trailWet",
 ]);
 
 const ALL = Object.freeze({ all: true });

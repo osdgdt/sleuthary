@@ -27,6 +27,8 @@ import { LIGHT_ENTRIES } from "./examplesLights.js";
 import { RING_ENTRIES } from "./examplesRings.js";
 import { TIDE_ENTRIES } from "./examplesTides.js";
 import { MATE_ENTRIES } from "./examplesMate.js";
+import { CLAY_ENTRIES } from "./examplesClay.js";
+import { setClay } from "../model/clay.js";
 import { setLights } from "../model/lights.js";
 import { setRings } from "../model/rings.js";
 import { setZoneSinks } from "../model/tides.js";
@@ -100,6 +102,7 @@ export const FAMILIES = [
   },
   { id: "lights", title: () => t("Al buio"), blurb: () => t("Chi è illuminato da chi, e quante luci vede.") },
   { id: "mate", title: () => t("Scacco matto"), blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi.") },
+  { id: "clay", title: () => t("Le orme"), blurb: () => t("Da dove parte la scia di ognuno, quanto è lunga e quali incrocia.") },
   { id: "tides", title: () => t("Maree"), blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto.") },
   { id: "rings", title: () => t("A strati"), blurb: () => t("In quale anello della mappa si trova.") },
   {
@@ -1439,6 +1442,7 @@ export const ENTRIES = [
   ...RING_ENTRIES,
   ...TIDE_ENTRIES,
   ...MATE_ENTRIES,
+  ...CLAY_ENTRIES,
 ];
 
 // --- building a world and judging a clue -------------------------------------------
@@ -1487,6 +1491,7 @@ export function buildWorld(world, ownerKey = null) {
 
   if (world.lights) setLights(grid, world.lights);
   if (world.rings) setRings(grid, true);
+  if (world.clay) setClay(grid, world.clay);
   for (const [letter, sinks] of Object.entries(world.sinks ?? {})) setZoneSinks(grid, zones[letter].id, sinks);
   // A skyscraper: { sizes: [2, 2, 2], names: () => [...] } cuts the grid into floors (see model/sectors.js).
   if (world.floors) setSectors(grid, world.floors.sizes, world.floors.names(), "row");
