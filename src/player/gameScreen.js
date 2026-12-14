@@ -651,8 +651,8 @@ export function createGameScreen({
         ringsFinale(boardEl);
         tidesFinale(boardEl, puzzle.grid);
         mateFinale(boardEl);
-        idolFinale(boardEl, qs("#clues"), puzzle, state.placements);
-        notebookFinale(qs("#clues"), puzzle, state.placements);
+        idolFinale(boardEl, cluesEl, puzzle, state.placements);
+        notebookFinale(cluesEl, puzzle, state.placements);
       } else {
         // Deliberately doesn't say how many are right — that would let you brute
         // force it by trial and error instead of reasoning from the clues.
