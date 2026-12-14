@@ -9,7 +9,7 @@ import { hasMate } from "../model/mate.js";
 import { hasClay } from "../model/clay.js";
 import { hasIdol } from "../model/idol.js";
 import { hasTimeline } from "../model/timeline.js";
-import { hasNotebook } from "../model/notebook.js";
+import { hasNotebook, hasForged } from "../model/notebook.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
 import { floatingShipZones, isSeaZone } from "../model/terrain.js";
@@ -29,7 +29,16 @@ export function caseMechanics(puzzle) {
       title: t("Il taccuino strappato"),
       lines: [
         t("Gli indizi sono pagine senza nome: di chi è ognuna, lo devi scoprire tu."),
-        t("Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha."),
+        ...(hasForged(grid)
+          ? [
+              t("Ogni sospettato ha scritto una sola pagina. La vittima non ne ha."),
+              t("L'assassino ha riscritto la sua: in quella pagina è TUTTO FALSO. Le altre dicono il vero di chi le ha scritte."),
+              t("Quale pagina mente, lo devi scoprire tu."),
+              t(
+                "Chi ha scritto la pagina falsa è l'assassino, cioè l'unica persona nella stanza della vittima: trovi l'uno e hai trovato l'altro."
+              ),
+            ]
+          : [t("Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha.")]),
         t("Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua."),
       ],
     });

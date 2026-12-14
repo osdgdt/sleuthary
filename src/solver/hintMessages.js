@@ -1,6 +1,7 @@
 import { zoneOfCell } from "../model/grid.js";
 import { describeClue } from "../model/clueTypes.js";
 import { t } from "../i18n/i18n.js";
+import { shownOwnerId } from "../model/notebook.js";
 import { zoneDisplayName } from "../model/placeNames.js";
 
 export const CLUES_CONTRADICTORY_MSG = t("Gli indizi di questo caso non ammettono nessuna soluzione: controlla il puzzle nell'editor.");
@@ -47,7 +48,7 @@ export function buildCulpritMessage(puzzle, culpritIds) {
 }
 
 export function clueOwnerLabel(puzzle, clue) {
-  const owner = clue.characterId ? puzzle.characters.find((c) => c.id === clue.characterId) : null;
+  const owner = puzzle.characters.find((c) => c.id === shownOwnerId(puzzle, clue));
   return owner ? `${owner.name}: ${describeClue(clue, puzzle)}` : describeClue(clue, puzzle);
 }
 

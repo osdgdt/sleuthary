@@ -1,10 +1,15 @@
 // Il taccuino strappato: le pagine non hanno nome, valgono se si possono dare una a testa.
 import { createPuzzle, addCharacter } from "../src/model/puzzle.js";
 import { resizeGrid, addZone, paintCellZone } from "../src/model/grid.js";
-import { setNotebook } from "../src/model/notebook.js";
-import { buildPredicates } from "../src/solver/predicates/index.js";
+import { setNotebook, setForged } from "../src/model/notebook.js";
+import { buildPredicates, notebookOwners } from "../src/solver/predicates/index.js";
 import { matchPages } from "../src/solver/predicates/notebook.js";
+import { solvePuzzle } from "../src/solver/solver.js";
+import { resolveWitnessClues } from "../src/solver/hintExplain.js";
+import { clueOwnerLabel } from "../src/solver/hintMessages.js";
+import { resolveCharacterTargetCells } from "../src/solver/hoverTargets.js";
 import { caseMechanics } from "../src/player/caseMechanics.js";
+import { describeClue } from "../src/model/clueTypes.js";
 import { encodePuzzleToFragment, decodePuzzleFromFragment } from "../src/storage/shareLink.js";
 import { assert, assertEqual } from "./assert.js";
 
@@ -88,6 +93,152 @@ export const tests = [
       assertEqual(back.grid.notebook, true);
       setNotebook(puzzle.grid, false);
       assert(buildPredicates(puzzle).some((r) => r.clue.characterId));
+    },
+  },
+  {
+    name: "taccuino: la ricerca dedicata trova le stesse soluzioni di una prova di tutte le disposizioni",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      const [a, b] = ids;
+      const towards = (characterId, id, direction) => ({
+        id,
+        characterId,
+        type: "orClue",
+        params: {
+          joiner: "and",
+          a: { type: "directionDistance", params: { direction, targetId: a } },
+          b: { type: "inCorner", params: {}, negate: true },
+        },
+        negate: false,
+      });
+      const cases = [puzzle.clues, [puzzle.clues[0], towards(b, "c2", "south"), puzzle.clues[2]], [towards(b, "c1", "north")]];
+      const key = (places) => ids.map((id) => `${places.get(id).row}${places.get(id).col}`).join();
+      for (const clues of cases) {
+        const variant = { ...puzzle, clues };
+        const rules = buildPredicates(variant);
+        const expected = [];
+        const walk = (map, used) => {
+          if (map.size === ids.length) {
+            if (rules.every(({ predicate }) => predicate(map, true) !== false)) expected.push(key(map));
+            return;
+          }
+          const row = map.size;
+          for (let col = 0; col < 4; col++)
+            if (!used.has(col)) walk(new Map(map).set(ids[order[row]], { row, col }), new Set([...used, col]));
+        };
+        let order = [];
+        for (const first of [0, 1, 2, 3])
+          for (const second of [0, 1, 2, 3])
+            for (const third of [0, 1, 2, 3]) {
+              const fourth = 6 - first - second - third;
+              if (new Set([first, second, third, fourth]).size !== 4) continue;
+              order = [first, second, third, fourth];
+              walk(new Map(), new Set());
+            }
+        const found = solvePuzzle(variant, { maxSolutions: Infinity }).map((s) => key(new Map(s.map((p) => [p.characterId, p]))));
+        assertEqual(found.sort().join(" "), expected.sort().join(" "));
+      }
+    },
+  },
+  {
+    name: "pagina falsificata: l'assassino è chi ha scritto la pagina tutta falsa, anche per la ricerca e a mappa incompleta",
+    fn: async () => {
+      const { puzzle, ids } = scene();
+      setForged(puzzle.grid, true);
+      const studio = puzzle.grid.zones[0].id;
+      const cucina = addZone(puzzle.grid, "Cucina", "#ddd").id;
+      for (let r = 2; r < 4; r++) for (let c = 0; c < 4; c++) paintCellZone(puzzle.grid, r, c, cucina);
+      assert(studio !== cucina);
+      const [a, b, c] = ids;
+      const page = (id, characterId, type, params, negate = false) => ({ id, characterId, type, params, negate });
+      const both = (id, characterId, first, second) => page(id, characterId, "orClue", { joiner: "and", a: first, b: second });
+      const cases = [
+        puzzle.clues,
+        [
+          puzzle.clues[0],
+          both(
+            "c2",
+            b,
+            { type: "directionDistance", params: { direction: "south", targetId: a } },
+            { type: "inCorner", params: {}, negate: true }
+          ),
+          page("c3", c, "inRoom", { zoneId: cucina }),
+        ],
+        [page("c1", a, "inCorner", {}), page("c2", b, "nextToWall", {}, true), page("c3", c, "inRoom", { zoneId: studio })],
+      ];
+      const key = (places) => ids.map((id) => `${places.get(id).row}${places.get(id).col}`).join();
+      let seen = 0;
+      for (const clues of cases) {
+        const variant = { ...puzzle, clues };
+        const rules = buildPredicates(variant);
+        const expected = [];
+        const orders = [0, 1, 2, 3].flatMap((x) => [0, 1, 2, 3].flatMap((y) => [0, 1, 2, 3].flatMap((z) => [[x, y, z, 6 - x - y - z]])));
+        for (const rows of orders.filter((o) => new Set(o).size === 4 && o[3] >= 0 && o[3] < 4))
+          for (const cols of orders.filter((o) => new Set(o).size === 4 && o[3] >= 0 && o[3] < 4)) {
+            const map = at(
+              ids,
+              rows.map((row, i) => [row, cols[i]])
+            );
+            if (!rules.every(({ predicate }) => predicate(map, true) !== false)) continue;
+            expected.push(key(map));
+            // no part of a right board may be ruled out
+            for (let mask = 0; mask < 16; mask++) {
+              const some = new Map([...map].filter((_, i) => mask & (1 << i)));
+              assert(rules.every(({ predicate }) => predicate(some, false) !== false));
+            }
+            const shared = notebookOwners(variant, map);
+            assert(shared.forged >= 0);
+            const room = (id) => (map.get(id).row < 2 ? studio : cucina);
+            assertEqual(room(ids[shared.owners[shared.forged]]), room(ids[3]));
+          }
+        const found = solvePuzzle(variant, { maxSolutions: Infinity }).map((s) => key(new Map(s.map((p) => [p.characterId, p]))));
+        assertEqual(found.sort().join(" "), expected.sort().join(" "));
+        seen += expected.length;
+      }
+      assert(seen > 0);
+      puzzle.solution = { placements: [] };
+      const back = await decodePuzzleFromFragment(await encodePuzzleToFragment(puzzle));
+      assertEqual(back.grid.forged, true);
+      assert(resizeGrid(puzzle.grid, 5, 5).forged);
+      assertEqual(caseMechanics(puzzle).find((m) => m.id === "notebook").lines.length, 6);
+    },
+  },
+  {
+    name: "taccuino: una pagina con tre frasi si legge senza parentesi",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      const part = (type, params, negate = false) => ({ type, params, negate });
+      const both = (a, b) => part("orClue", { joiner: "and", a, b });
+      const text = describeClue(
+        {
+          id: "p",
+          characterId: ids[0],
+          negate: false,
+          ...both(part("inCorner", {}), both(part("nextToWall", {}, true), part("inCorner", {}, true))),
+        },
+        puzzle
+      );
+      assert(!text.includes("("), text);
+      // un «oppure» dentro resta fra parentesi
+      const or = describeClue(
+        {
+          id: "p",
+          characterId: ids[0],
+          negate: false,
+          ...both(part("inCorner", {}), part("orClue", { a: part("nextToWall", {}), b: part("inCorner", {}) })),
+        },
+        puzzle
+      );
+      assert(or.includes("("), or);
+    },
+  },
+  {
+    name: "taccuino: suggerimenti ed evidenziazioni non dicono di chi è una pagina",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      assertEqual(resolveWitnessClues(puzzle, ["c1"])[0].ownerName, null);
+      assert(!clueOwnerLabel(puzzle, puzzle.clues[0]).startsWith("A:"));
+      assertEqual(resolveCharacterTargetCells(puzzle, ids[0], new Map()).length, 0);
     },
   },
 ];

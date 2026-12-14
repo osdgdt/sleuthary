@@ -167,7 +167,9 @@ function buildSelectedClue(container, puzzle, state, onClueHover, onClueHoverEnd
   const icon = el("span", { class: "selected-clue-icon", style: `color:${color}` });
   icon.innerHTML = portraitOf(character);
   const records = recordsOf(puzzle, character);
-  const clues = records.flatMap((c) => cluesForCharacter(puzzle, c.id));
+  // with a torn notebook nobody's page is known: saying which one it is would solve half the case
+  const torn = hasNotebook(puzzle.grid) && !character.isVictim;
+  const clues = torn ? [] : records.flatMap((c) => cluesForCharacter(puzzle, c.id));
   const locked = records.flatMap((c) => lockedCluesFor(puzzle, c.id));
   const placed = state.placements.has(character.id);
   container.appendChild(
@@ -188,7 +190,13 @@ function buildSelectedClue(container, puzzle, state, onClueHover, onClueHoverEnd
       { class: "selected-clue-list" },
       clues.length || locked.length
         ? [...clues.map((clue) => clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin)), ...locked.map(lockedLine)]
-        : [el("li", { class: "muted" }, t("Nessun indizio."))]
+        : [
+            el(
+              "li",
+              { class: "muted" },
+              torn ? t("La sua pagina è fra quelle strappate: quale, lo devi scoprire tu.") : t("Nessun indizio.")
+            ),
+          ]
     )
   );
 }

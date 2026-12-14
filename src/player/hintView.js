@@ -3,6 +3,7 @@
 import { el } from "../util/dom.js";
 import { describeClue } from "../model/clueTypes.js";
 import { t } from "../i18n/i18n.js";
+import { shownOwnerId } from "../model/notebook.js";
 import { techniqueName, techniqueText } from "../solver/techniques/names.js";
 import { HINT_LEVELS, isGradedStep, gradedHintMessage } from "./hintLogic.js";
 
@@ -29,7 +30,7 @@ export function renderHintExplanation(puzzle, result) {
         result.clueIds.map((id) => {
           const clue = puzzle.clues.find((c) => c.id === id);
           if (!clue) return null;
-          const owner = clue.characterId && puzzle.characters.find((c) => c.id === clue.characterId);
+          const owner = puzzle.characters.find((c) => c.id === shownOwnerId(puzzle, clue));
           return el("li", {}, (owner ? owner.name + ": " : "") + describeClue(clue, puzzle));
         })
       ),

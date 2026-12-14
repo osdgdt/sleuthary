@@ -915,4 +915,6 @@ export default {
   "È nella casella appena lasciata da {v}.": "Is on the cell just left by {v}.",
   "Non è nella casella appena lasciata da {v}.": "Is not on the cell just left by {v}.",
   "{moment}, {clue}": "{moment}, {clue}",
+  "Ogni sospettato ha scritto una sola pagina: quella dell'assassino è tutta falsa, le altre dicono il vero.":
+    "Each suspect wrote one page: the murderer's is false from top to bottom, the others tell the truth.",
 };

@@ -18,10 +18,30 @@ export function matchPages(allowed) {
   return owners;
 }
 
-export function notebookPredicate(pages) {
+// The pages shared out: who owns each, and which one is forged (-1: no page can be). `truths` and `lies` are rows of booleans
+// by page and suspect; `culprits` are the suspects who can be the murderer, null when no page is forged.
+export function sharePages(truths, lies = null, culprits = null) {
+  if (!culprits) {
+    const owners = matchPages(truths);
+    return owners && { owners, forged: -1 };
+  }
+  for (const who of culprits) {
+    for (let page = 0; page < truths.length; page++) {
+      if (!lies[page][who]) continue;
+      const allowed = truths.map((row, p) => row.map((fits, s) => (p === page ? s === who : fits && s !== who)));
+      const owners = matchPages(allowed);
+      if (owners) return { owners, forged: page };
+    }
+  }
+  return null;
+}
+
+// `forgery` (cases with a forged page): the page rows of the negated statements and who can be the murderer on a board.
+export function notebookPredicate(pages, forgery = null) {
   return (pm, isComplete) => {
     const allowed = pages.map((row) => row.map((predicate) => !!predicate && predicate(pm, isComplete) !== false));
-    if (!matchPages(allowed)) return false;
+    const lies = forgery?.lies.map((row) => row.map((parts) => !!parts && parts.every((part) => part(pm, isComplete) !== false)));
+    if (!sharePages(allowed, lies, forgery?.culprits(pm))) return false;
     return isComplete ? true : undefined;
   };
 }
