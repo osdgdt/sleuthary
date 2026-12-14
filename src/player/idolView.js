@@ -10,6 +10,7 @@ export function idolFinale(boardEl, cluesEl, puzzle, placements) {
   const checks = puzzle.clues.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) }));
   const [idol] = idolCellsFor(puzzle, checks, placements);
   if (!idol) return;
+  boardEl.classList.add("idol-finale"); // the idol and the mad ones show in full colour, whoever is selected
   boardEl.querySelector(`.board-cell[data-row="${idol.row}"][data-col="${idol.col}"]`)?.append(el("span", { class: "idol" }, "🐙"));
   for (const [id, pos] of placements) {
     if (!seesIdol(pos, idol)) continue;

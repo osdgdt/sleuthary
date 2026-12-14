@@ -40,6 +40,15 @@ const ruleOf = (puzzle) => buildPredicates(puzzle).find((r) => r.clue.type === "
 
 export const tests = [
   {
+    name: "i finali scrivono sugli indizi: la partita cerca solo elementi che la pagina ha",
+    fn: async () => {
+      const { readFile } = await import("node:fs/promises");
+      const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
+      const page = await read("player.html");
+      for (const [, id] of (await read("src/player/gameScreen.js")).matchAll(/qs\("#([\w-]+)"\)/g)) assert(page.includes(`id="${id}"`), `#${id}`);
+    },
+  },
+  {
     name: "idolo: vero se c'è una casella per cui mente proprio chi lo vede (confronto con la forza bruta)",
     fn: () => {
       const { puzzle, ids } = scene();
