@@ -295,6 +295,14 @@ try {
     /privato/.test(await stranger.innerText("[data-key=private-gate]")) && (await stranger.locator(".board-cell").count()) === 0
   );
 
+  await adm.click("[data-key=private-delete-all]");
+  await adm.waitForSelector("[data-key=private-list] .case-card", { state: "detached" });
+  db = await database(adm);
+  check(
+    "private: «delete all» empties the list and the database",
+    !Object.keys(db).some((k) => k.startsWith("privateCases/")) && (await adm.locator("[data-key=private-delete-all]").isHidden())
+  );
+
   // ===== deleting an account, keeping the cases =====
   const au = await person("uid-author", db);
   await au.goto(`${base}/privacy.html`);

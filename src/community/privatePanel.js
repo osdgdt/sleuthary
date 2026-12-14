@@ -15,11 +15,14 @@ export function createPrivatePanel(root, say) {
     "data-key": "private-files",
     id: "private-files",
   });
+  const removeAll = el("button", { type: "button", class: "danger", "data-key": "private-delete-all" }, t("Cancella tutti i casi"));
+  removeAll.hidden = true;
   const section = el("section", { class: "private-cases", "data-key": "private-cases" }, [
     el("h2", {}, t("Casi privati")),
     el("p", { class: "muted" }, t("Non compaiono nella community. Li apri tu e chi inviti con la sua email di Google.")),
     el("p", {}, [el("label", { for: "private-files" }, t("Carica i file dei casi (.json):")), " ", files]),
     status,
+    el("p", {}, [removeAll]),
     list,
   ]);
   section.hidden = true;
@@ -107,12 +110,32 @@ export function createPrivatePanel(root, say) {
       cases = await api.listPrivateCases();
       clear(list);
       for (const item of cases) list.appendChild(renderCase(item));
+      removeAll.hidden = cases.length === 0;
       status.textContent = cases.length === 0 ? t("Nessun caso privato.") : "";
     } catch (error) {
       status.textContent = "";
       fail(error);
     }
   }
+
+  // One by one, so that a failure in the middle leaves the list telling what is still there.
+  removeAll.addEventListener("click", async () => {
+    if (!confirm(t("Cancellare tutti i {n} casi privati? I link smettono di funzionare e gli inviti si perdono.", { n: cases.length })))
+      return;
+    removeAll.disabled = true;
+    let done = 0;
+    try {
+      for (const item of cases) {
+        await api.deletePrivateCase(item.code, item.emails);
+        done++;
+      }
+      say(t("Casi cancellati: {n}", { n: done }));
+    } catch (error) {
+      fail(error);
+    }
+    removeAll.disabled = false;
+    await load();
+  });
 
   // A file whose title is already there is a new version of that case (the link and the invitations stay).
   files.addEventListener("change", async () => {
@@ -147,6 +170,7 @@ export function createPrivatePanel(root, say) {
     },
     hide() {
       section.hidden = true;
+      removeAll.hidden = true;
       clear(list);
     },
   };

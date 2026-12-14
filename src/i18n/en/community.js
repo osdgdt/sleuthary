@@ -283,6 +283,10 @@ export default {
   "Moderazione — Murdoku": "Moderation — Murdoku",
   Moderazione: "Moderation",
   "Casi privati": "Private cases",
+  "Cancella tutti i casi": "Delete all cases",
+  "Cancellare tutti i {n} casi privati? I link smettono di funzionare e gli inviti si perdono.":
+    "Delete all {n} private cases? The links stop working and the invitations are lost.",
+  "Casi cancellati: {n}": "Cases deleted: {n}",
   "Non compaiono nella community. Li apri tu e chi inviti con la sua email di Google.":
     "They are not listed in the community. You open them, and so does whoever you invite by their Google email.",
   "Carica i file dei casi (.json):": "Load case files (.json):",
