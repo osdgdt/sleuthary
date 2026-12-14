@@ -456,3 +456,50 @@ test("shared cases: authors are public (listed 30 at a time), the author's own l
     await assertFails(getDoc(doc(anon(), ...path)));
   }
 });
+
+// ============================================================================================ privateCases
+
+const OWNER = "say3jOf6WkaXDmjyn3kmAKNYbCh1";
+const person = (email, verified = true) => env.authenticatedContext(`uid_${email}`, { email, email_verified: verified }).firestore();
+const aCase = () => ({ title: "Segreto", json: "{}", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+const invite = (db, email) => setDoc(doc(db, "privateCases", "ABCD2345", "access", email), { addedAt: serverTimestamp() });
+
+test("privateCases: the owner writes, lists, invites and reads", async () => {
+  const db = as(OWNER);
+  await assertSucceeds(setDoc(doc(db, "privateCases", "ABCD2345"), aCase()));
+  await assertSucceeds(invite(db, "friend@example.com"));
+  await assertSucceeds(getDoc(doc(db, "privateCases", "ABCD2345")));
+  await assertSucceeds(getDocs(collection(db, "privateCases")));
+  await assertSucceeds(getDocs(collection(db, "privateCases", "ABCD2345", "access")));
+  await assertSucceeds(deleteDoc(doc(db, "privateCases", "ABCD2345", "access", "friend@example.com")));
+  await assertSucceeds(deleteDoc(doc(db, "privateCases", "ABCD2345")));
+});
+
+test("privateCases: only an invited, verified address reads one, and nobody else does anything", async () => {
+  await seed(async (db) => {
+    await setDoc(doc(db, "privateCases", "ABCD2345"), aCase());
+    await invite(db, "friend@example.com");
+  });
+  await assertSucceeds(getDoc(doc(person("friend@example.com"), "privateCases", "ABCD2345")));
+  await assertSucceeds(getDoc(doc(person("Friend@Example.com"), "privateCases", "ABCD2345")));
+  await assertFails(getDoc(doc(person("friend@example.com", false), "privateCases", "ABCD2345")));
+  await assertFails(getDoc(doc(person("other@example.com"), "privateCases", "ABCD2345")));
+  await assertFails(getDoc(doc(as("u1"), "privateCases", "ABCD2345")));
+  await assertFails(getDoc(doc(anon(), "privateCases", "ABCD2345")));
+  const friend = person("friend@example.com");
+  await assertFails(getDocs(collection(friend, "privateCases")));
+  await assertFails(getDocs(collection(friend, "privateCases", "ABCD2345", "access")));
+  await assertFails(invite(friend, "other@example.com"));
+  await assertFails(setDoc(doc(friend, "privateCases", "ABCD2345"), aCase()));
+  await assertFails(deleteDoc(doc(friend, "privateCases", "ABCD2345")));
+  await assertFails(setDoc(doc(person("other@example.com"), "privateCases", "WXYZ2345"), aCase()));
+});
+
+test("privateCases: a revoked address reads no more", async () => {
+  await seed(async (db) => {
+    await setDoc(doc(db, "privateCases", "ABCD2345"), aCase());
+    await invite(db, "friend@example.com");
+  });
+  await assertSucceeds(deleteDoc(doc(as(OWNER), "privateCases", "ABCD2345", "access", "friend@example.com")));
+  await assertFails(getDoc(doc(person("friend@example.com"), "privateCases", "ABCD2345")));
+});

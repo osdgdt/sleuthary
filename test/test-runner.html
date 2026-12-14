@@ -29,6 +29,7 @@
 
     <script type="module">
       import { tests as modelTests } from "./test-model.js";
+      import { tests as privateTests } from "./test-private-cases.js";
       import { tests as solverTests } from "./test-solver.js";
       import { tests as playerTests } from "./test-player.js";
       import { tests as hintTests } from "./test-hints.js";
@@ -94,6 +95,7 @@
 
       const allTests = [
         ...modelTests,
+        ...privateTests,
         ...solverTests,
         ...playerTests,
         ...hintTests,

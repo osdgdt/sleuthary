@@ -9,6 +9,7 @@ import { isAdmin, fetchReportedCases, fetchReports } from "./galleryStore.js";
 import * as community from "./communityStore.js";
 import { formatCode, isCaseCode } from "./casePolicy.js";
 import { describeReason, reportReasonLabel } from "./messages.js";
+import { createPrivatePanel } from "./privatePanel.js";
 
 wireThemeToggle();
 
@@ -20,7 +21,9 @@ const authBar = qs("#auth-bar");
 const status = el("p", { class: "community-status", role: "status", "aria-live": "polite", "data-key": "mod-status" });
 const list = el("ul", { class: "case-grid mod-list", "data-key": "mod-list" });
 const notice = el("div", { class: "community-notice", "data-key": "mod-notice" });
-app.append(notice, status, list);
+app.append(notice);
+const privatePanel = createPrivatePanel(app, (text, bad) => say(text, bad));
+app.append(status, list);
 let user = null;
 
 const str = (value, max = 200) => (typeof value === "string" ? value.slice(0, max) : "");
@@ -150,6 +153,7 @@ onAuthChange(async (next) => {
   renderAuthBar();
   clear(list);
   clear(notice);
+  privatePanel.hide();
   if (!user) {
     status.textContent = t("Accedi con un account amministratore per vedere le segnalazioni.");
     return;
@@ -159,6 +163,7 @@ onAuthChange(async (next) => {
     say(t("Questa pagina è riservata agli amministratori."), true);
     return;
   }
+  privatePanel.show();
   load();
 });
 

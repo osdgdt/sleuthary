@@ -220,6 +220,30 @@ service cloud.firestore {
       allow read: if isSignedIn() && request.auth.uid == userId;
       allow write: if false;
     }
+    // ---- Private cases (see src/community/privateCases.js) --------------------------------------------------------------
+    // Cases that are NOT part of the gallery: only the administrators write and list them, and one is read only by an
+    // administrator or by somebody signed in with an invited email address (`access/{email, lower case}`). They are kept
+    // apart from `cases` on purpose, so that nothing about the public database can ever show one.
+    match /privateCases/{code} {
+      function invited() {
+        return isSignedIn() && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/privateCases/$(code)/access/$(request.auth.token.email.lower()));
+      }
+      allow get: if isOwner() || invited();
+      allow list: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['title', 'json', 'createdAt', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.json is string && request.resource.data.json.size() <= 500000;
+      allow delete: if isOwner();
+      // who is invited: the administrators' business only (an invited person cannot see who else is)
+      match /access/{email} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && email == email.lower()
+          && request.resource.data.keys().hasOnly(['addedAt']);
+      }
+    }
+
     // Server only: the per-day counters of the limits, the claimed fingerprints, the adjustable limits.
     match /users/{userId}/publishLog/{day} { allow read, write: if false; }
     match /caseHashes/{hash} { allow read, write: if false; }

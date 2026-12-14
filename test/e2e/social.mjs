@@ -2,6 +2,7 @@
 // real handlers (test/e2e/lib/fakeFirebase.mjs): likes and the counters, the page of an author and following, the feed of the
 // authors followed, reports (three people hide a case), the administrators' page, and deleting an account with a choice about
 // the cases. The rules are not exercised here (test/rules) and neither are the real functions (functions/test).
+import { createPuzzle } from "../../src/model/puzzle.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -263,6 +264,35 @@ try {
     Object.entries(db)
       .filter(([k]) => k.startsWith("reports/"))
       .every(([, v]) => v.status === "dismissed")
+  );
+
+  // ===== private cases: the administrator loads a file, invites by email, takes the invitation back =====
+  const secret = createPuzzle("Segreto di prova");
+  await adm.setInputFiles("[data-key=private-files]", [
+    { name: "caso.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(secret)) },
+  ]);
+  const secretCard = adm.locator("[data-key=private-list] .case-card");
+  await secretCard.waitFor();
+  check("private: a loaded file becomes a private case", /Segreto di prova/.test(await secretCard.innerText()));
+  await secretCard.locator("[data-key=private-email]").fill(" Amico@Esempio.test ");
+  await secretCard.locator("[data-key=private-invite]").click();
+  await adm.waitForSelector("[data-key=private-emails] li");
+  db = await database(adm);
+  const code = await secretCard.getAttribute("data-code");
+  check(
+    "private: the invitation is stored under the address in lower case, and the case is not in the gallery",
+    db[`privateCases/${code}/access/amico@esempio.test`] !== undefined && db[`cases/${code}`] === undefined
+  );
+  await adm.click("[data-key=private-revoke]");
+  await adm.waitForSelector("[data-key=private-emails] li", { state: "detached" });
+  db = await database(adm);
+  check("private: an invitation can be taken back", db[`privateCases/${code}/access/amico@esempio.test`] === undefined);
+  const stranger = await person("", db);
+  await stranger.goto(`${base}/player.html?p=${code}`);
+  await stranger.waitForSelector("[data-key=private-gate]");
+  check(
+    "private: who is not signed in is asked to sign in",
+    /privato/.test(await stranger.innerText("[data-key=private-gate]")) && (await stranger.locator(".board-cell").count()) === 0
   );
 
   // ===== deleting an account, keeping the cases =====

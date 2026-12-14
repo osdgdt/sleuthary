@@ -7,6 +7,7 @@ import { duplicateCase } from "../community/remix.js";
 import { isCaseCode, normalizeCode, isSharedPuzzleId, SHARED_PREFIX } from "../community/casePolicy.js";
 import * as sharedRegistry from "../community/localRegistry.js";
 import { openSharedCode } from "./sharedCase.js";
+import { openPrivateCode } from "./privateCase.js";
 import { renderSharedPanel } from "./sharedPanel.js";
 import { countPlay } from "./sharedActions.js";
 import { importPuzzleFromUrl } from "../storage/importExport.js";
@@ -70,6 +71,15 @@ if (!puzzleId && sharedCode) {
   qs("#player-title").textContent = t("Cerco il caso {code}…", { code: normalizeCode(sharedCode) });
   const opened = await openSharedCode(sharedCode);
   if (opened.error) importError = opened.error;
+  else puzzleId = opened.puzzleId;
+}
+
+// A private case: `player.html?p=ABCD2345`, for who has been invited (player/privateCase.js).
+let accessAction = null;
+const privateCode = params.get("p");
+if (!puzzleId && privateCode) {
+  const opened = await openPrivateCode(privateCode);
+  if (opened.error) [importError, accessAction] = [opened.error, opened.action ?? null];
   else puzzleId = opened.puzzleId;
 }
 
@@ -154,7 +164,19 @@ function showPicker() {
     pickerEl.appendChild(renderCollectionSection(showPicker, open.key));
     return;
   }
-  if (importError) {
+  if (accessAction) {
+    // a private case that could not be opened: what is missing, and the button that fixes it
+    pickerEl.appendChild(
+      el("div", { class: "result-banner hint-error", "data-key": "private-gate" }, [
+        el("p", {}, importError),
+        el(
+          "button",
+          { type: "button", "data-key": "private-signin", onClick: () => accessAction.run().catch(() => {}) },
+          accessAction.label
+        ),
+      ])
+    );
+  } else if (importError) {
     pickerEl.appendChild(
       el("div", { class: "result-banner hint-error" }, t("Non sono riuscito a importare il caso dal link: {importError}", { importError }))
     );
