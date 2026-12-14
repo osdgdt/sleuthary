@@ -13,9 +13,11 @@ import { LIGHT_CLUES } from "./clues/lights.js";
 import { RING_CLUES } from "./clues/rings.js";
 import { TIDE_CLUES } from "./clues/tides.js";
 import { MATE_CLUES } from "./clues/mate.js";
+import { TIMELINE_CLUES } from "./clues/timeline.js";
+import { hasTimeline, momentOf, momentPrefix } from "./timeline.js";
 import { IDOL_CLUES } from "./clues/idol.js";
 import { NOTEBOOK_CLUES } from "./clues/notebook.js";
-import { compareName } from "./clues/shared.js";
+import { compareName, lowerFirst } from "./clues/shared.js";
 import { t, getLanguage, withTense, getTense } from "../i18n/i18n.js";
 
 // Each clue type declares its label, the shape of its params (for the builder UI),
@@ -52,6 +54,7 @@ export const CLUE_TYPES = {
   ...RING_CLUES,
   ...TIDE_CLUES,
   ...MATE_CLUES,
+  ...TIMELINE_CLUES,
   ...IDOL_CLUES,
   ...NOTEBOOK_CLUES,
 };
@@ -151,7 +154,17 @@ function rewordNumber(text, cmp, n) {
   return text.replace(new RegExp(`\\b${n}\\b`), `${word} ${n}`);
 }
 
-export function describeClue(original, puzzle, { auto = false } = {}) {
+// (in a case told backwards every clue says first which minute it speaks of)
+export function describeClue(original, puzzle, options) {
+  const said = sayClue(original, puzzle, options);
+  if (!puzzle?.grid || !hasTimeline(puzzle.grid)) return said;
+  const owner = puzzle.characters.find((c) => c.id === original.characterId);
+  return owner && !CLUE_TYPES[original.type]?.internal
+    ? t("{moment}, {clue}", { moment: momentPrefix(momentOf(owner)), clue: lowerFirst(said) })
+    : said;
+}
+
+function sayClue(original, puzzle, { auto = false } = {}) {
   const clue = currentClue(original); // an old clue met outside a document says what it says today
   const custom = auto ? "" : customClueText(clue);
   if (custom) return custom;
@@ -167,7 +180,7 @@ export function describeClue(original, puzzle, { auto = false } = {}) {
       else if (cmp === "any") params[param.name] = 2;
       said.push({ cmp, n: param.optional && cmp === "any" ? null : params[param.name] });
     }
-    let text = describeClue({ ...clue, params }, puzzle, { auto: true });
+    let text = sayClue({ ...clue, params }, puzzle, { auto: true });
     for (const { cmp, n } of said) if (n !== null) text = rewordNumber(text, cmp, n);
     return text;
   }

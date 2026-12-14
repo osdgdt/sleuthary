@@ -113,6 +113,12 @@ export const CLUE_FAMILIES = [
     types: ["underAt", "sameIslet", "isletMates"],
   },
   {
+    id: "timeline",
+    title: () => t("Riavvolgere il tempo"),
+    blurb: () => t("Il passo appena fatto, da un minuto all'altro."),
+    types: ["stepWay", "stepRoom", "stepTrace"],
+  },
+  {
     id: "rings",
     title: () => t("A strati"),
     blurb: () => t("In quale anello della mappa si trova."),

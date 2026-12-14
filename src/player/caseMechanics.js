@@ -7,6 +7,7 @@ import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
 import { hasIdol } from "../model/idol.js";
+import { hasTimeline } from "../model/timeline.js";
 import { hasNotebook } from "../model/notebook.js";
 import { hasSectors, hasFloors } from "../model/sectors.js";
 import { hiddenNameZones } from "../model/placeNames.js";
@@ -29,6 +30,17 @@ export function caseMechanics(puzzle) {
         t("Gli indizi sono pagine senza nome: di chi è ognuna, lo devi scoprire tu."),
         t("Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha."),
         t("Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua."),
+      ],
+    });
+  if (hasTimeline(grid))
+    found.push({
+      id: "timeline",
+      title: t("Riavvolgere il tempo"),
+      lines: [
+        t("La stessa mappa in più momenti: con i tasti sotto la mappa torni indietro di un minuto alla volta."),
+        t("In ogni momento c'è una sola persona per riga e una sola per colonna."),
+        t("Da un minuto all'altro ognuno si muove di esattamente un passo, anche in diagonale: nessuno resta fermo."),
+        t("Ogni indizio dice di quale momento parla. L'assassino è chi è nella stanza con la vittima al momento del delitto."),
       ],
     });
   if (hasIdol(grid))
@@ -100,7 +112,7 @@ export function caseMechanics(puzzle) {
         t("La stessa posizione (stessa riga del piano e stessa colonna) può avere una sola persona in tutto il palazzo."),
       ],
     });
-  else if (hasSectors(grid))
+  else if (hasSectors(grid) && !hasTimeline(grid))
     found.push({
       id: "train",
       title: t("Treno: più vagoni"),

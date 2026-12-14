@@ -27,6 +27,8 @@ import { LIGHT_ENTRIES } from "./examplesLights.js";
 import { RING_ENTRIES } from "./examplesRings.js";
 import { TIDE_ENTRIES } from "./examplesTides.js";
 import { MATE_ENTRIES } from "./examplesMate.js";
+import { TIMELINE_ENTRIES } from "./examplesTimeline.js";
+import { hasTimeline, momentAt, momentOf } from "../model/timeline.js";
 import { setLights } from "../model/lights.js";
 import { setRings } from "../model/rings.js";
 import { setZoneSinks } from "../model/tides.js";
@@ -61,6 +63,9 @@ const CAST = {
   b: { name: "Bruno", icon: "butler" },
   c: { name: "Carla", icon: "chef" },
   d: { name: "Dario", icon: "gardener" },
+  // the same people one minute before (the cases told backwards)
+  a1: { name: "Anna", icon: "detective" },
+  b1: { name: "Bruno", icon: "butler" },
 };
 
 // The name of a stock character in the current language.
@@ -101,6 +106,7 @@ export const FAMILIES = [
   { id: "lights", title: () => t("Al buio"), blurb: () => t("Chi è illuminato da chi, e quante luci vede.") },
   { id: "mate", title: () => t("Scacco matto"), blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi.") },
   { id: "tides", title: () => t("Maree"), blurb: () => t("Chi finisce in acqua e chi resta sullo stesso isolotto.") },
+  { id: "timeline", title: () => t("Riavvolgere il tempo"), blurb: () => t("Il passo appena fatto, da un minuto all'altro.") },
   { id: "rings", title: () => t("A strati"), blurb: () => t("In quale anello della mappa si trova.") },
   {
     id: "floors",
@@ -1439,6 +1445,7 @@ export const ENTRIES = [
   ...RING_ENTRIES,
   ...TIDE_ENTRIES,
   ...MATE_ENTRIES,
+  ...TIMELINE_ENTRIES,
 ];
 
 // --- building a world and judging a clue -------------------------------------------
@@ -1513,6 +1520,18 @@ export function buildWorld(world, ownerKey = null) {
     const character = addCharacter(puzzle, t(base.name), base.icon, !!cast[key]?.victim);
     if (cast[key]?.gender) character.gender = cast[key].gender;
     characters[key] = character;
+  }
+  // Told backwards: a cast member may be the record of another one (`of`) a number of minutes before (`moment`).
+  if (world.timeline) {
+    grid.timeline = true;
+    for (const key of keys) {
+      const { of = key, moment = 0 } = cast[key] ?? {};
+      const character = characters[key];
+      Object.assign(character, { moment, personId: characters[of].id, baseName: character.name });
+      if (!moment) continue;
+      character.name = `${character.name} (−${moment}′)`;
+      character.color = characters[of].color; // the same person, so the same portrait
+    }
   }
   // Checkmate: { a: "rook" } makes the cast chess pieces.
   if (world.mate) setMate(grid, true);
@@ -1589,7 +1608,9 @@ export function evaluateCells(built) {
         out.push({ row: r, col: c, status: "none" });
         continue;
       }
-      if (taken.has(r, c)) {
+      // told backwards, a person of a minute stands on its own map only
+      const elsewhere = hasTimeline(grid) && momentAt(grid, r, c) !== momentOf(puzzle.characters.find((x) => x.id === ownerId));
+      if (taken.has(r, c) || elsewhere) {
         out.push({ row: r, col: c, status: "rule" });
         continue;
       }

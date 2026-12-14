@@ -6,6 +6,8 @@ import { zoneDisplayName } from "../model/placeNames.js";
 import { roomCells, roomSummaries } from "./board.js";
 import { makeMark } from "./boardView.js";
 import { t } from "../i18n/i18n.js";
+import { hasTimeline, momentAt } from "../model/timeline.js";
+import { rosterOf, shownMoment } from "./timelineView.js";
 
 const HOLD_MS = 500; // as on the board
 const SLIP = 10; // px: a finger that moves more than this is scrolling
@@ -55,7 +57,13 @@ function wirePress(node, onTap, onHold) {
 // `handlers`: { tap(zoneId), hold(zoneId) }. `shown`: the room lit on the map, if any.
 export function renderRoomPanel(container, puzzle, state, handlers, shown = null) {
   const visible = state.showLineSummary !== false;
-  const rooms = puzzle.grid.zones.filter((zone) => roomCells(puzzle.grid, zone.id).length > 0);
+  // told backwards: the rooms (and the people) of the minute on screen
+  const moment = shownMoment(puzzle.grid, state);
+  const rooms = puzzle.grid.zones.filter((zone) => {
+    const cells = roomCells(puzzle.grid, zone.id);
+    return cells.length > 0 && (!hasTimeline(puzzle.grid) || momentAt(puzzle.grid, cells[0].row, cells[0].col) === moment);
+  });
+  const roster = rosterOf(puzzle, state);
   container.classList.toggle("hidden", !visible || rooms.length === 0);
   if (!visible || rooms.length === 0) {
     container.__roomsSignature = null;
@@ -74,7 +82,7 @@ export function renderRoomPanel(container, puzzle, state, handlers, shown = null
       free,
       shown: shown === zone.id,
       members: puzzle.characters.filter((c) => members.has(c.id)).map((c) => c.id),
-      people: puzzle.characters.filter((c) => order.has(c.id)).map((c) => order.get(c.id)),
+      people: roster.filter((c) => order.has(c.id)).map((c) => order.get(c.id)),
     };
   });
   const signature = JSON.stringify([puzzle.id, selected, data]);

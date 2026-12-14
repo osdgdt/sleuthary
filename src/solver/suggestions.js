@@ -11,6 +11,7 @@ import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
+import { hasTimeline, momentOf } from "../model/timeline.js";
 import { buildPredicate } from "./predicates/index.js";
 import { INTERNAL_FORMS, MERGED_INTO, upgradeClueSpec } from "../model/clueUpgrade.js";
 import { hasRoles, hasPieces } from "../model/roles.js";
@@ -23,6 +24,8 @@ const SKIP_TYPES = new Set([
   "orClue",
   "orGeneral",
   "victimRoomRule",
+  "timeSectorRule",
+  "timeStepRule",
   "mateRule",
   "madnessRule",
   "notebookRule",
@@ -35,7 +38,10 @@ const SKIP_TYPES = new Set([
 // Every parameter combination of a clue type that makes sense on this map, for one owner.
 export function enumerateParams(def, puzzle, ownerId) {
   const presentObjectTypes = [...new Set(puzzle.grid.objects.map((o) => o.typeId))];
-  const targetsChar = puzzle.characters.filter((c) => c.id !== ownerId).map((c) => c.id);
+  // (told backwards, a clue speaks of the people of its own minute, on its own map)
+  const owner = puzzle.characters.find((c) => c.id === ownerId);
+  const sameMoment = (c) => !hasTimeline(puzzle.grid) || momentOf(c) === momentOf(owner);
+  const targetsChar = puzzle.characters.filter((c) => c.id !== ownerId && sameMoment(c)).map((c) => c.id);
   const targetsAny = [
     ...targetsChar,
     ...puzzle.grid.objects.map((o) => o.id),
@@ -137,6 +143,7 @@ export function suggestClues(puzzle, placementMap, { ownerId, limit = 3000, maxE
     if (!hasRings(puzzle.grid) && def.rings) continue;
     if (!hasTides(puzzle.grid) && def.tides) continue;
     if (!hasMate(puzzle.grid) && def.mate) continue;
+    if (!hasTimeline(puzzle.grid) && def.timeline) continue;
     // the clues about chess pieces only when some role is one
     if (!hasPieces(puzzle) && def.pieces) continue;
     const owners = def.scope === "generic" ? [null] : puzzle.characters.map((c) => c.id);

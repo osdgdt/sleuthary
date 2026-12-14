@@ -10,6 +10,7 @@ import { isRoleTarget, parseRoleTarget } from "./roleTargets.js";
 import { terrainProblems } from "./terrain.js";
 import { placeNameProblems } from "./placeNames.js";
 import { sectorProblems, capacityOf } from "./sectors.js";
+import { timelineProblems, MAX_TIMELINE_COLS } from "./timeline.js";
 import { wayProblems } from "./floors.js";
 import { carProblems } from "./cars.js";
 import { deductionsProblems } from "./deductions.js";
@@ -433,7 +434,9 @@ export function validatePuzzleShape(puzzle) {
     errors.push(t("Manca la griglia."));
   } else {
     const { rows, cols } = puzzle.grid.size;
-    if (!(rows >= MIN_GRID_SIZE && rows <= MAX_GRID_SIZE) || !(cols >= MIN_GRID_SIZE && cols <= MAX_GRID_SIZE)) {
+    // (several minutes side by side make a wider map)
+    const maxCols = puzzle.grid.timeline ? MAX_TIMELINE_COLS : MAX_GRID_SIZE;
+    if (!(rows >= MIN_GRID_SIZE && rows <= MAX_GRID_SIZE) || !(cols >= MIN_GRID_SIZE && cols <= maxCols)) {
       errors.push(
         t("Le dimensioni della griglia devono essere comprese tra {MIN_GRID_SIZE} e {MAX_GRID_SIZE} (trovato {rows}×{cols}).", {
           MIN_GRID_SIZE,
@@ -457,6 +460,7 @@ export function validatePuzzleShape(puzzle) {
   errors.push(...lightProblems(puzzle.grid));
   errors.push(...placeNameProblems(puzzle));
   errors.push(...(puzzle.grid?.size ? sectorProblems(puzzle.grid) : []));
+  errors.push(...(puzzle.grid?.size ? timelineProblems(puzzle) : []));
   errors.push(...(Array.isArray(puzzle.grid?.objects) && puzzle.grid?.size ? wayProblems(puzzle.grid) : []));
   errors.push(...(Array.isArray(puzzle.grid?.objects) && puzzle.grid?.size ? carProblems(puzzle.grid) : []));
   for (const where of deductionsProblems(puzzle)) errors.push(t("Il percorso di soluzione non è valido ({where}).", { where }));

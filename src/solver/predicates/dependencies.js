@@ -19,6 +19,7 @@
 // every character (someone in the room, nobody near, how many rooms are empty...) or change meaning
 // when the board is complete (alone in the room), so they are "all".
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
+import { STEP_CLUE_TYPES, stepPartner } from "./timeline.js";
 
 const LOCAL_TYPES = new Set([
   "inRoom",
@@ -56,6 +57,8 @@ const LOCAL_TYPES = new Set([
   "litBy",
   "onRing",
   "underAt",
+  "timeSectorRule",
+  "timeStepRule",
   "sameIslet",
   "ringOrder",
   "onFloor",
@@ -90,6 +93,11 @@ function collect(spec, ownerId, characterIds, into) {
 export function dependenciesOf(clue, puzzle) {
   const characterIds = new Set(puzzle.characters.map((c) => c.id));
   const ids = new Set();
+  // a step clue reads its owner and one more record, named by no parameter
+  if (STEP_CLUE_TYPES.has(clue.type)) {
+    const partner = stepPartner(puzzle, clue);
+    return partner ? { ids: new Set([clue.characterId, partner.id]) } : ALL;
+  }
   if (clue.type === "someoneOfSet") {
     // local when the clue inside is: it depends on every person of the set and on whatever that clue names
     const people = Array.isArray(clue.params?.personIds) ? clue.params.personIds : [];

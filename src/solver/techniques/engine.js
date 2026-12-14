@@ -83,11 +83,13 @@ function buildContext(source, { maxWork, deadline, shouldStop }) {
   const infos = predicates.map(({ clue: original, predicate: raw }) => {
     const clue = narrowClue(currentClue(original));
     const predicate = judge(clue, raw);
-    const dep = clue.id === null ? { all: true } : dependenciesOf(clue, puzzle);
+    // (the rules of a case told backwards are about one or two people: reasoned on like their clues)
+    const timeRule = clue.type === "timeStepRule" || clue.type === "timeSectorRule";
+    const dep = clue.id === null && !timeRule ? { all: true } : dependenciesOf(clue, puzzle);
     // «almeno / al massimo N»: the reasonings on counts know only «esattamente N»; such a clue is judged by its predicate alone
     const exact = clue.id === null || looseNumbers(currentClue(original)).length === 0;
     let group;
-    if (clue.id === null) group = "victim";
+    if (clue.id === null && !timeRule) group = "victim";
     else if (exact && ROOM_COUNT_TYPES.has(clue.type)) group = "roomCount";
     else if (exact && GLOBAL_COUNT_TYPES.has(clue.type)) group = "globalCount";
     else if (dep.all) group = "finished";

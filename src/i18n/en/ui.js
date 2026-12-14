@@ -830,4 +830,20 @@ export default {
     "Each suspect wrote one page, and what it says is true of its writer. The victim has none.",
   "Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua.":
     "Nobody speaks of themselves in the third person: a page that names someone is not theirs.",
+  "Riavvolgere il tempo": "Rewinding time",
+  "Il passo appena fatto, da un minuto all'altro.": "The step just taken, from one minute to the next.",
+  "Il delitto": "The crime",
+  "Un minuto prima": "One minute before",
+  "Due minuti prima": "Two minutes before",
+  "Al momento del delitto": "At the time of the crime",
+  "I momenti del caso non sono validi.": "The minutes of the case are not valid.",
+  "La stessa mappa in più momenti: con i tasti sotto la mappa torni indietro di un minuto alla volta.":
+    "The same map at several moments: the buttons under the map take you back one minute at a time.",
+  "In ogni momento c'è una sola persona per riga e una sola per colonna.":
+    "At each moment there is only one person per row and one per column.",
+  "Da un minuto all'altro ognuno si muove di esattamente un passo, anche in diagonale: nessuno resta fermo.":
+    "From one minute to the next everybody moves exactly one step, diagonals too: nobody stands still.",
+  "Ogni indizio dice di quale momento parla. L'assassino è chi è nella stanza con la vittima al momento del delitto.":
+    "Every clue says which moment it speaks of. The murderer is whoever is in the room with the victim at the time of the crime.",
+  "▶ Rivedi il delitto": "▶ Watch the crime again",
 };

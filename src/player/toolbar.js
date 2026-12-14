@@ -5,6 +5,8 @@ import { characterColor } from "../model/puzzle.js";
 import { characterKey } from "./characterKeys.js";
 import { genderMarks, genderWord } from "./genderMark.js";
 import { t } from "../i18n/i18n.js";
+import { baseName, momentOf } from "../model/timeline.js";
+import { rosterOf } from "./timelineView.js";
 
 const chipLabel = (character, placed) =>
   character.name +
@@ -44,8 +46,10 @@ function updateToolbar(toolbarEl, puzzle, state) {
     chip.classList.toggle("selected", on);
     chip.setAttribute("aria-pressed", String(on));
   };
+  const roster = rosterOf(puzzle, state);
   puzzle.characters.forEach((character, index) => {
     const chip = chips[index];
+    chip.hidden = !roster.includes(character); // told backwards: the people of the minute on screen
     const placed = state.placements.has(character.id);
     chip.classList.toggle("used", placed);
     setSelected(chip, tool?.kind === "character" && tool.id === character.id);
@@ -57,7 +61,7 @@ function updateToolbar(toolbarEl, puzzle, state) {
   setSelected(chips[extra + 2], !tool);
   updatePenMode(toolbarEl, state);
   // the one tab stop of the toolbar: the selected tool, else the first (a chip that has the focus keeps it)
-  const current = chips.find((c) => c.classList.contains("selected")) || chips[0];
+  const current = chips.find((c) => c.classList.contains("selected")) || chips.find((c) => !c.hidden);
   chips.forEach((c) => (c.tabIndex = c === current ? 0 : -1));
   return true;
 }
@@ -69,7 +73,7 @@ function wireToolbarKeys(toolbarEl) {
   toolbarEl.setAttribute("role", "toolbar");
   toolbarEl.setAttribute("aria-label", t("Personaggi e strumenti"));
   toolbarEl.addEventListener("keydown", (e) => {
-    const chips = [...toolbarEl.querySelectorAll(".char-chip")];
+    const chips = [...toolbarEl.querySelectorAll(".char-chip:not([hidden])")];
     const at = chips.indexOf(document.activeElement);
     if (at < 0) return;
     let next = at;
@@ -91,7 +95,10 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
   // the chips in a row of their own (it scrolls sideways on a phone, with the «Nota | Piazza» switch above it)
   const row = el("div", { class: "chip-row" });
   toolbarEl.appendChild(row);
-  puzzle.characters.forEach((character, index) => {
+  const roster = rosterOf(puzzle, state);
+  puzzle.characters.forEach((character) => {
+    // the number key picks among the people of one minute
+    const index = puzzle.characters.filter((c) => momentOf(c) === momentOf(character)).indexOf(character);
     const placed = state.placements.has(character.id);
     const selectThis = () => selectTool({ kind: "character", id: character.id });
     const chip = el("div", {
@@ -119,8 +126,9 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
     const iconWrap = el("span", { style: `color:${character.isVictim && !character.look ? "var(--danger)" : characterColor(character)}` });
     iconWrap.innerHTML = portraitOf(character);
     chip.appendChild(iconWrap);
+    chip.hidden = !roster.includes(character);
     if (!character.isVictim || character.look) chip.style.borderLeft = `3px solid ${characterColor(character)}`;
-    chip.appendChild(document.createTextNode(character.name + (character.isVictim ? t(" (V)") : "")));
+    chip.appendChild(document.createTextNode(baseName(character) + (character.isVictim ? t(" (V)") : "")));
     for (const mark of genderMarks(character, { spoken: false })) chip.appendChild(mark);
     row.appendChild(chip);
   });
@@ -196,6 +204,6 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
   updatePenMode(toolbarEl, state);
   // the one tab stop of the toolbar: the selected tool, else the first
   const chips = [...toolbarEl.querySelectorAll(".char-chip")];
-  const current = chips.find((c) => c.classList.contains("selected")) || chips[0];
+  const current = chips.find((c) => c.classList.contains("selected")) || chips.find((c) => !c.hidden);
   if (current) current.tabIndex = 0;
 }

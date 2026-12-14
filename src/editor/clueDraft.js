@@ -8,6 +8,7 @@ import { hasLights } from "../model/lights.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
+import { hasTimeline } from "../model/timeline.js";
 import { CLUE_TYPES, characterClueTypeIds, genericClueTypeIds } from "../model/clueTypes.js";
 import {
   objectIcon,
@@ -106,6 +107,7 @@ export function typeIdsFor(characterId, puzzle = null) {
       (hasRings(puzzle.grid) || !CLUE_TYPES[id].rings) &&
       (hasTides(puzzle.grid) || !CLUE_TYPES[id].tides) &&
       (hasMate(puzzle.grid) || !CLUE_TYPES[id].mate) &&
+      (hasTimeline(puzzle.grid) || !CLUE_TYPES[id].timeline) &&
       (pieces || !CLUE_TYPES[id].pieces)
   );
 }

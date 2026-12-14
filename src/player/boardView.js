@@ -7,6 +7,8 @@ import { paintLights } from "./lightsView.js";
 import { paintRings } from "./ringsView.js";
 import { paintTides } from "./tidesView.js";
 import { paintMate } from "./mateView.js";
+import { paintTimeline } from "./timelineView.js";
+import { momentOf, personOf } from "../model/timeline.js";
 import { characterColor } from "../model/puzzle.js";
 import { key, occupiedBy, lineSummaries, freeCounts } from "./board.js";
 import { shadeTakenLines, watchBoardHover } from "./boardAids.js";
@@ -42,9 +44,13 @@ export function makeMark(character, highlightId) {
 // Columns of the note box: 3 for up to 9 characters, 4 for 10 to 16.
 export const noteColumns = (characterCount) => (characterCount > 9 ? 4 : 3);
 
+// Who has a place of their own in the note box: everybody; told backwards, one per person (their records share it).
+const noteRoster = (puzzle) => puzzle.characters.filter((c) => momentOf(c) === 0);
+
 function renderCandidateGrid(cellNode, puzzle, candidateSet, highlightId, compact) {
   const grid = document.createElement("div");
-  const cols = noteColumns(puzzle.characters.length);
+  const roster = noteRoster(puzzle);
+  const cols = noteColumns(roster.length);
   grid.className = "candidate-grid" + (compact ? " compact" : "") + (cols === 4 ? " notes-4" : "");
   if (compact) {
     puzzle.characters.forEach((character) => {
@@ -54,8 +60,9 @@ function renderCandidateGrid(cellNode, puzzle, candidateSet, highlightId, compac
     // Only the slots that hold a note exist (each at its fixed place in the box): an empty cell of the box costs nothing, and a
     // board full of notes used to be thousands of empty divs.
     grid.style.setProperty("--note-cols", String(cols));
-    puzzle.characters.forEach((character, i) => {
+    puzzle.characters.forEach((character) => {
       if (!candidateSet.has(character.id)) return;
+      const i = roster.findIndex((c) => c.id === personOf(character));
       const slot = document.createElement("div");
       slot.className = "candidate-slot";
       slot.dataset.slot = String(i + 1);
@@ -105,7 +112,7 @@ const CROWDED_LABEL = 3;
 function renderLineNotes(labelNode, puzzle, entries, highlightId) {
   if (entries.length === 0) return;
   const box = document.createElement("span");
-  box.className = "line-notes" + (noteColumns(puzzle.characters.length) === 4 ? " notes-4" : "");
+  box.className = "line-notes" + (noteColumns(noteRoster(puzzle).length) === 4 ? " notes-4" : "");
   if (entries.length > CROWDED_LABEL) box.classList.add("crowded"); // on a phone: smaller dots, so a row label stays in its row
   for (const { character, manual, auto } of entries) {
     const mark = makeMark(character, highlightId);
@@ -189,7 +196,7 @@ function paintCell(cellNode, puzzle, state, row, col, selectedId, baseLabel) {
   const candidateSet = state.candidates.get(key(row, col));
   if (candidateSet && candidateSet.size > 0) {
     const onObject = !!cellNode.querySelector(".obj-icon");
-    const compact = onObject && noteColumns(puzzle.characters.length) === 4;
+    const compact = onObject && noteColumns(noteRoster(puzzle).length) === 4;
     if (onObject) cellNode.classList.add(compact ? "notes-compact" : "notes-corner");
     renderCandidateGrid(cellNode, puzzle, candidateSet, selectedId, compact);
   }
@@ -254,6 +261,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   if (known && known.grid === puzzle.grid && known.characterCount === puzzle.characters.length && container.isConnected) {
     known.handlers = handlers;
     updateBoard(container, known, puzzle, state, selectedId);
+    paintTimeline(container, puzzle, state);
     lightUp(container, puzzle, state);
     return;
   }
@@ -312,6 +320,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   paintRings(container, puzzle.grid);
   paintTides(container, puzzle.grid);
   paintMate(container, puzzle, placedCells(puzzle, state));
+  paintTimeline(container, puzzle, state);
 }
 
 // Who stands where on the board: characterId -> { row, col }.

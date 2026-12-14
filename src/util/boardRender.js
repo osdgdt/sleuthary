@@ -9,6 +9,7 @@ import { zoneTitle, isWaterZone } from "../model/terrain.js";
 import { zoneDisplayName } from "../model/placeNames.js";
 import { hasSectors, sectorAxis, sectorIndexAlong, isFloorPadding, localRow } from "../model/sectors.js";
 import { wayIdOf, wayNumbers } from "../model/floors.js";
+import { hasTimeline, localCol, momentAt } from "../model/timeline.js";
 import { placeRoomNames } from "./roomNames.js";
 import { carFacing } from "../model/cars.js";
 import { t } from "../i18n/i18n.js";
@@ -436,7 +437,7 @@ export function renderBoard(
     for (let c = 0; c < grid.size.cols; c++) {
       if (beside && partStartingAt(c) > 0)
         headerRow.appendChild(el("div", { class: "board-label board-label-corner wagon-gap", "aria-hidden": "true" }));
-      const label = makeLabel("col", stacked ? k * 64 + c : c, `C${c + 1}`);
+      const label = makeLabel("col", stacked ? k * 64 + c : c, `C${localCol(grid, c) + 1}`);
       if (parts) label.title = parts[stacked ? k : sectorIndexAlong(grid, c)].name;
       headerRow.appendChild(label);
     }
@@ -487,7 +488,7 @@ export function renderBoard(
       // the caller alone holds, added later via `decorateCell`) — a richer,
       // per-caller description is a natural follow-up, not required for
       // this first accessibility pass to be useful.
-      let cellLabel = t("Riga {v}, colonna {v2}", { v: r + 1, v2: c + 1 });
+      let cellLabel = t("Riga {v}, colonna {v2}", { v: r + 1, v2: localCol(grid, c) + 1 });
       if (cellData.blocked) cellLabel += t(", bloccata");
       const reservedFor = typeof cellData.roleCell === "string" ? (roles?.defs || []).find((d) => d.id === cellData.roleCell) : null;
       if (reservedFor) cellLabel += t(", riservata a chi è {role}", { role: reservedFor.name });
@@ -666,9 +667,10 @@ export function renderBoard(
   // longer fit, so the same information is repeated as a compact legend
   // under the board (hidden on wide screens by CSS; purely visual — each
   // cell's aria-label already names its room).
+  // (told backwards, the same rooms are on every map: once is enough)
   const usedZoneIds = new Set(
     grid.cells
-      .flat()
+      .flatMap((line) => line.filter((_, c) => !hasTimeline(grid) || momentAt(grid, 0, c) === 0))
       .map((cell) => cell.zoneId)
       .filter(Boolean)
   );

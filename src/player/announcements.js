@@ -5,6 +5,7 @@ import { objectIcon, sideLabel } from "../model/icons.js";
 import { edgeObjectsAt, objectsAtCell } from "../model/grid.js";
 import { zoneDisplayName } from "../model/placeNames.js";
 import { key } from "./board.js";
+import { localCol } from "../model/timeline.js";
 import { t } from "../i18n/i18n.js";
 
 const nameOf = (puzzle, id) => puzzle.characters.find((c) => c.id === id)?.name ?? "";
@@ -60,12 +61,13 @@ export function snapshotBoard(state) {
   };
 }
 
-const place = (row, col) => t("riga {row}, colonna {col}", { row: row + 1, col: col + 1 });
+const placeIn = (grid) => (row, col) => t("riga {row}, colonna {col}", { row: row + 1, col: localCol(grid, col) + 1 });
 const parseKey = (k) => k.split(",").map(Number);
 
 // One sentence for what changed between two snapshots, or "" when nothing worth saying did.
 // Several changes at once (a drag, "clear all", an undo of many cells) become a count, not a list.
 export function describeBoardChange(puzzle, before, after) {
+  const place = placeIn(puzzle.grid);
   const said = [];
   for (const [id, pos] of after.placements) {
     const was = before.placements.get(id);
