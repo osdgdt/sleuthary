@@ -16,8 +16,8 @@ import { builders as mate, mateRulePredicate } from "./mate.js";
 import { hasMate } from "../../model/mate.js";
 import { madnessPredicate } from "./idol.js";
 import { hasIdol } from "../../model/idol.js";
-import { notebookPredicate } from "./notebook.js";
-import { hasNotebook, isPage, pagesOf, suspectsOf, names } from "../../model/notebook.js";
+import { notebookPredicate, sharePages } from "./notebook.js";
+import { hasNotebook, hasForged, partsOf, isPage, pagesOf, suspectsOf, names } from "../../model/notebook.js";
 import { hasRoles } from "../../model/roles.js";
 import { hasSeals } from "../../model/grid.js";
 import { currentClue, narrowClue } from "../../model/clueUpgrade.js";
@@ -155,14 +155,55 @@ function victimRoomRulePredicate(puzzle) {
   };
 }
 
+// Who can be the murderer on a board: the one already in the victim's room, otherwise whoever is not placed yet.
+function culpritsOn(puzzle, suspects) {
+  return (pm) => {
+    const all = suspects.map((_, s) => s);
+    const victim = posOfCharacter(pm, victimId(puzzle));
+    if (!victim) return all;
+    const room = zoneAt(puzzle, victim);
+    const beside = all.filter((s) => {
+      const pos = posOfCharacter(pm, suspects[s]);
+      return pos && zoneAt(puzzle, pos) === room;
+    });
+    return beside.length ? beside : all.filter((s) => !posOfCharacter(pm, suspects[s]));
+  };
+}
+
+// Each page as said by each suspect: the whole statement, and (forged pages) the opposite of each of its parts.
+function pageRows(puzzle) {
+  const suspects = suspectsOf(puzzle);
+  const rows = (make) => pagesOf(puzzle).map((clue) => suspects.map((id) => (names(clue, id) ? null : make(clue, id))));
+  const truths = rows((clue, id) => buildPredicate({ ...clue, characterId: id }, puzzle));
+  const forgery = hasForged(puzzle.grid)
+    ? {
+        culprits: culpritsOn(puzzle, suspects),
+        lies: rows((clue, id) =>
+          partsOf(clue).map((part) =>
+            buildPredicate({ ...part, id: clue.id, characterId: id, params: part.params ?? {}, negate: !part.negate }, puzzle)
+          )
+        ),
+      }
+    : null;
+  return { truths, forgery };
+}
+
+// Whose each page is on a solved board, and which one is forged; null when the pages cannot be shared out.
+export function notebookOwners(puzzle, placements) {
+  const { truths, forgery } = pageRows(puzzle);
+  const holds = (predicate) => predicate(placements, true) === true;
+  return sharePages(
+    truths.map((row) => row.map((predicate) => !!predicate && holds(predicate))),
+    forgery?.lies.map((row) => row.map((parts) => !!parts && parts.every(holds))),
+    forgery?.culprits(placements)
+  );
+}
+
 // The pages of a torn notebook are judged together; what is nobody's stays a clue of its own.
 function notebookChecks(puzzle, clueChecks) {
-  const suspects = suspectsOf(puzzle);
-  const pages = pagesOf(puzzle).map((clue) =>
-    suspects.map((id) => (names(clue, id) ? null : buildPredicate({ ...clue, characterId: id }, puzzle)))
-  );
+  const { truths, forgery } = pageRows(puzzle);
   const clue = { id: null, type: "notebookRule", characterId: null, params: {}, negate: false };
-  return [...clueChecks.filter((check) => !isPage(check.clue)), { clue, predicate: notebookPredicate(pages) }];
+  return [...clueChecks.filter((check) => !isPage(check.clue)), { clue, predicate: notebookPredicate(truths, forgery) }];
 }
 
 export function buildPredicates(puzzle) {

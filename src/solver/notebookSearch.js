@@ -6,13 +6,10 @@
 import { buildPredicates, buildPredicate } from "./predicates/index.js";
 import { dependenciesOf } from "./predicates/dependencies.js";
 import { matchPages } from "./predicates/notebook.js";
-import { isPage, pagesOf, suspectsOf, names } from "../model/notebook.js";
+import { hasForged, partsOf, isPage, pagesOf, suspectsOf, names } from "../model/notebook.js";
+import { zoneAt } from "./predicates/helpers.js";
 import { isOccupiable } from "../model/grid.js";
 import { lineKeyFns } from "../model/sectors.js";
-
-// «A, e inoltre B» is two statements about the same author: each is checked on its own, which needs to look at fewer people.
-const partsOf = (spec) =>
-  spec.type === "orClue" && spec.params?.joiner === "and" && !spec.negate ? [...partsOf(spec.params.a), ...partsOf(spec.params.b)] : [spec];
 
 export function solveNotebook(puzzle, options = {}) {
   const {
@@ -61,18 +58,29 @@ export function solveNotebook(puzzle, options = {}) {
   const rules = predicates.filter((entry) => entry.clue.type !== "notebookRule").map((entry) => entry.predicate);
   const indexOf = new Map(characters.map((c, i) => [c.id, i]));
 
-  // pages[p][s]: the statements of page p as said by suspect s (null: s cannot have written it)
-  const pages = pagesOf(puzzle).map((clue) =>
-    suspects.map((id) => {
-      if (names(clue, id)) return null;
-      return partsOf(clue).map((spec) => {
-        const part = { id: clue.id, characterId: id, type: spec.type, params: spec.params ?? {}, negate: !!spec.negate };
-        const deps = dependenciesOf(part, puzzle);
-        const others = deps.all ? null : [...deps.ids].filter((other) => other !== id).map((other) => indexOf.get(other));
-        return { predicate: buildPredicate(part, puzzle), owner: indexOf.get(id), others, table: new Map() };
-      });
-    })
-  );
+  // pages[p][s]: the statements of page p as said by suspect s (null: s cannot have written it). Statements are checked one
+  // by one, which needs to look at fewer people. `opposite`: the forged page, where every one of them is false.
+  const pageRows = (opposite) =>
+    pagesOf(puzzle).map((clue) =>
+      suspects.map((id) => {
+        if (names(clue, id)) return null;
+        return partsOf(clue).map((spec) => {
+          const negate = !!spec.negate !== opposite;
+          const part = { id: clue.id, characterId: id, type: spec.type, params: spec.params ?? {}, negate };
+          const deps = dependenciesOf(part, puzzle);
+          const others = deps.all ? null : [...deps.ids].filter((other) => other !== id).map((other) => indexOf.get(other));
+          return { predicate: buildPredicate(part, puzzle), owner: indexOf.get(id), others, table: new Map() };
+        });
+      })
+    );
+  const truths = pageRows(false);
+  const lies = hasForged(puzzle.grid) ? pageRows(true) : null;
+  // With a forged page the search is run once for each page and suspect that can be the forgery and its author.
+  const branches = lies ? truths.flatMap((row, page) => row.flatMap((parts, who) => (parts ? [{ page, who }] : []))) : [null];
+  let pages = truths;
+  let forger = -1; // the murderer's place among the characters in this branch
+  const victim = characters.findIndex((c) => c.isVictim);
+  const rooms = cells.map((cell) => zoneAt(puzzle, cell));
   const loose = puzzle.clues.some((clue) => !isPage(clue) && clue.characterId); // never: a clue with an owner is a page
 
   let evaluations = 0;
@@ -271,7 +279,30 @@ export function solveNotebook(puzzle, options = {}) {
     return changed;
   }
 
-  const STEPS = [lines, owners, authors, targets, scene, pairs];
+  // The forger is the one other person in the victim's room.
+  function company(state) {
+    if (forger < 0 || victim < 0) return false;
+    let changed = false;
+    for (const [one, other] of [
+      [victim, forger],
+      [forger, victim],
+    ]) {
+      const keep = empty();
+      const partners = listOf(state.cells[other]);
+      for (const x of listOf(state.cells[one])) {
+        if (rooms[x] !== null && partners.some((y) => rooms[y] === rooms[x] && has(free[x], y))) add(keep, x);
+      }
+      if (narrow(state, one, keep)) changed = true;
+    }
+    const where = new Set(listOf(state.cells[victim]).map((x) => rooms[x]));
+    if (where.size !== 1) return changed;
+    const outside = empty();
+    rooms.forEach((room, x) => !where.has(room) && add(outside, x));
+    for (let c = 0; c < count; c++) if (c !== victim && c !== forger && narrow(state, c, outside)) changed = true;
+    return changed;
+  }
+
+  const STEPS = [lines, owners, authors, targets, company, scene, pairs];
   function timeIsUp() {
     if ((deadline != null && performance.now() >= deadline) || (shouldStop && shouldStop())) stopped = "time";
     if (evaluations >= maxWork) stopped = "work";
@@ -300,7 +331,10 @@ export function solveNotebook(puzzle, options = {}) {
     if (next < 0) {
       const map = new Map(characters.map((c, i) => [c.id, cells[listOf(state.cells[i])[0]]]));
       evaluations += predicates.length;
-      if (predicates.every(({ predicate }) => predicate(map, true) !== false)) {
+      const known = solutions.some((found) =>
+        found.every((p) => map.get(p.characterId).row === p.row && map.get(p.characterId).col === p.col)
+      );
+      if (!known && predicates.every(({ predicate }) => predicate(map, true) !== false)) {
         solutions.push(characters.map((c) => ({ characterId: c.id, row: map.get(c.id).row, col: map.get(c.id).col })));
       }
       onProgress?.(from + share);
@@ -326,7 +360,20 @@ export function solveNotebook(puzzle, options = {}) {
     owners: pages.map((page) => page.reduce((mask, parts, s) => (parts ? mask | (1 << s) : mask), 0)),
   };
   // a parallel search asks for slices: this one is not split, the first slice does it all
-  if (!loose && count > 0 && (!slice || slice.index === 0)) search(start, 0, 1);
+  if (!loose && count > 0 && (!slice || slice.index === 0)) {
+    branches.forEach((branch, i) => {
+      const owners = start.owners.slice();
+      pages = truths;
+      forger = -1;
+      if (branch) {
+        const { page, who } = branch;
+        forger = indexOf.get(suspects[who]);
+        pages = truths.map((row, p) => (p === page ? lies[p] : row));
+        owners.forEach((mask, p) => (owners[p] = p === page ? 1 << who : mask & ~(1 << who)));
+      }
+      search({ cells: start.cells.map((set) => set.slice()), owners }, i / branches.length, 1 / branches.length);
+    });
+  }
 
   if (stats) {
     stats.nodesVisited = nodes;
