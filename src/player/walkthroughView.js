@@ -33,7 +33,9 @@ export function openWalkthrough(puzzle) {
   if (!steps) return;
   loadStyle();
   let count = 0;
-  const dialog = el("dialog", { class: "walkthrough", "aria-label": t("Soluzione del libro") });
+  // a case may name its own solution (the book's cases don't)
+  const title = puzzle.walkthrough.title || t("Soluzione del libro");
+  const dialog = el("dialog", { class: "walkthrough", "aria-label": title });
   const close = el("button", { type: "button", class: "btn", onClick: () => dialog.close() }, t("Chiudi"));
   const boardEl = el("div", { class: "walkthrough-board no-tool" });
   const counter = el("p", { class: "walkthrough-count muted" });
@@ -65,7 +67,7 @@ export function openWalkthrough(puzzle) {
   }
 
   dialog.append(
-    el("header", { class: "walkthrough-head" }, [el("h2", {}, t("Soluzione del libro")), close]),
+    el("header", { class: "walkthrough-head" }, [el("h2", {}, title), close]),
     el("div", { class: "walkthrough-controls" }, [back, counter, next]),
     el("div", { "aria-live": "polite" }, [text, unsure]),
     boardEl

@@ -39,6 +39,12 @@
   overflow: auto;
   pointer-events: none;
 }
+/* the buttons under the board that only change what is shown (moments, tides, trails) keep working */
+.walkthrough-board .time-bar,
+.walkthrough-board .tide-bar,
+.walkthrough-board .trail-bar {
+  pointer-events: auto;
+}
 .walkthrough-board .board-grid {
   --cell-size: clamp(24px, min(calc((96vw - 80px) / (var(--cols, 6) + 1)), calc((94vh - 280px) / var(--rows, 6))), 64px);
   margin: 0 auto;

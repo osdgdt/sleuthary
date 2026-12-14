@@ -792,7 +792,7 @@ export function createGameScreen({
   function addWalkthroughButton() {
     if (challenge || !walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".walkthrough-button")) return;
     const open = () => import("./walkthroughView.js").then((m) => m.openWalkthrough(puzzle));
-    cluesEl.before(el("button", { type: "button", class: "btn walkthrough-button", onClick: open }, t("🧩 Soluzione del libro")));
+    cluesEl.before(el("button", { type: "button", class: "btn walkthrough-button", onClick: open }, puzzle.walkthrough.title ? `🧩 ${puzzle.walkthrough.title}` : t("🧩 Soluzione del libro")));
   }
 
   function renderBriefing() {
