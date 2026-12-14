@@ -824,6 +824,7 @@ export default {
     "Whoever is in its row or column sees it and goes mad: ALL their clues are FALSE. The others tell the truth.",
   "La vittima non ha indizi, ma può vedere l'Idolo anche lei.": "The victim has no clues, but may see the Idol too.",
   "📓 Le pagine strappate": "📓 The torn pages",
+  "La sua pagina è fra quelle strappate: quale, lo devi scoprire tu.": "Their page is among the torn ones: which one, you have to work out.",
   "Gli indizi sono pagine senza nome: di chi è ognuna, lo devi scoprire tu.":
     "The clues are pages with no name: whose is whose, you have to find out.",
   "Ogni sospettato ha scritto una sola pagina, e quello che dice è vero di chi l'ha scritta. La vittima non ne ha.":

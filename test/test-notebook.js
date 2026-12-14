@@ -4,6 +4,10 @@ import { resizeGrid, addZone, paintCellZone } from "../src/model/grid.js";
 import { setNotebook } from "../src/model/notebook.js";
 import { buildPredicates } from "../src/solver/predicates/index.js";
 import { matchPages } from "../src/solver/predicates/notebook.js";
+import { solvePuzzle } from "../src/solver/solver.js";
+import { resolveWitnessClues } from "../src/solver/hintExplain.js";
+import { clueOwnerLabel } from "../src/solver/hintMessages.js";
+import { resolveCharacterTargetCells } from "../src/solver/hoverTargets.js";
 import { caseMechanics } from "../src/player/caseMechanics.js";
 import { encodePuzzleToFragment, decodePuzzleFromFragment } from "../src/storage/shareLink.js";
 import { assert, assertEqual } from "./assert.js";
@@ -88,6 +92,60 @@ export const tests = [
       assertEqual(back.grid.notebook, true);
       setNotebook(puzzle.grid, false);
       assert(buildPredicates(puzzle).some((r) => r.clue.characterId));
+    },
+  },
+  {
+    name: "taccuino: la ricerca dedicata trova le stesse soluzioni di una prova di tutte le disposizioni",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      const [a, b] = ids;
+      const towards = (characterId, id, direction) => ({
+        id,
+        characterId,
+        type: "orClue",
+        params: {
+          joiner: "and",
+          a: { type: "directionDistance", params: { direction, targetId: a } },
+          b: { type: "inCorner", params: {}, negate: true },
+        },
+        negate: false,
+      });
+      const cases = [puzzle.clues, [puzzle.clues[0], towards(b, "c2", "south"), puzzle.clues[2]], [towards(b, "c1", "north")]];
+      const key = (places) => ids.map((id) => `${places.get(id).row}${places.get(id).col}`).join();
+      for (const clues of cases) {
+        const variant = { ...puzzle, clues };
+        const rules = buildPredicates(variant);
+        const expected = [];
+        const walk = (map, used) => {
+          if (map.size === ids.length) {
+            if (rules.every(({ predicate }) => predicate(map, true) !== false)) expected.push(key(map));
+            return;
+          }
+          const row = map.size;
+          for (let col = 0; col < 4; col++)
+            if (!used.has(col)) walk(new Map(map).set(ids[order[row]], { row, col }), new Set([...used, col]));
+        };
+        let order = [];
+        for (const first of [0, 1, 2, 3])
+          for (const second of [0, 1, 2, 3])
+            for (const third of [0, 1, 2, 3]) {
+              const fourth = 6 - first - second - third;
+              if (new Set([first, second, third, fourth]).size !== 4) continue;
+              order = [first, second, third, fourth];
+              walk(new Map(), new Set());
+            }
+        const found = solvePuzzle(variant, { maxSolutions: Infinity }).map((s) => key(new Map(s.map((p) => [p.characterId, p]))));
+        assertEqual(found.sort().join(" "), expected.sort().join(" "));
+      }
+    },
+  },
+  {
+    name: "taccuino: suggerimenti ed evidenziazioni non dicono di chi è una pagina",
+    fn: () => {
+      const { puzzle, ids } = scene();
+      assertEqual(resolveWitnessClues(puzzle, ["c1"])[0].ownerName, null);
+      assert(!clueOwnerLabel(puzzle, puzzle.clues[0]).startsWith("A:"));
+      assertEqual(resolveCharacterTargetCells(puzzle, ids[0], new Map()).length, 0);
     },
   },
 ];

@@ -10,6 +10,9 @@ export function setNotebook(grid, on) {
 
 export const isPage = (clue) => !!clue.characterId;
 
+// Whose a clue may be shown to be while the case is open: nobody for a page, so that hints and highlights never give it away.
+export const shownOwnerId = (puzzle, clue) => (hasNotebook(puzzle.grid) && isPage(clue) ? null : clue.characterId);
+
 // The pages in the order they are shown, which says nothing about their owners.
 export function pagesOf(puzzle) {
   const weight = (clue) => [...String(clue.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);

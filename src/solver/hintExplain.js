@@ -1,6 +1,7 @@
 import { solvePuzzle } from "./solver.js";
 import { hasSeals } from "../model/grid.js";
 import { localRow } from "../model/sectors.js";
+import { shownOwnerId } from "../model/notebook.js";
 import { describeClue } from "../model/clueTypes.js";
 import { INVOLVED_CLUE_TEST_MAX_NODES, INVOLVED_CLUE_TEST_MAX_SOLUTIONS } from "./hintBudget.js";
 import { buildForcedMessage, buildEliminatedMessage } from "./hintMessages.js";
@@ -25,7 +26,7 @@ export function resolveWitnessClues(puzzle, ids) {
     }
     const clue = puzzle.clues.find((c) => c.id === id);
     if (!clue) continue;
-    const owner = clue.characterId ? puzzle.characters.find((c) => c.id === clue.characterId) : null;
+    const owner = puzzle.characters.find((c) => c.id === shownOwnerId(puzzle, clue));
     out.push({ id, description: describeClue(clue, puzzle), isBaseRule: false, ownerName: owner ? owner.name : null });
   }
   return out;

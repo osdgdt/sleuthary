@@ -10,6 +10,7 @@ import { withDeclaredRoles, rolePiece, roleFacing, hasRoles, withRoles, roleAllo
 import { seenCells } from "../model/sight.js";
 import { hasHiddenNames } from "../model/placeNames.js";
 import { currentClue, narrowClue } from "../model/clueUpgrade.js";
+import { shownOwnerId } from "../model/notebook.js";
 
 // Resolves the "proprietà" (property) family shared by several clue types
 // (someoneInRoomWithProperty, aloneWithPersonProperty, someoneAtDirectionDistance,
@@ -256,7 +257,7 @@ export function resolveCharacterTargetCells(puzzle, characterId, placementMap) {
   const seen = new Set();
   const cells = [];
   for (const clue of puzzle.clues) {
-    if (clue.characterId !== characterId) continue;
+    if (shownOwnerId(puzzle, clue) !== characterId) continue;
     for (const { row, col } of resolveClueHoverCells(clue, puzzle, placementMap)) {
       const k = `${row},${col}`;
       if (seen.has(k)) continue;
@@ -406,7 +407,7 @@ export function resolveCornerCells(puzzle, characterId) {
     else if (node.type === "inCorner") scopes.add(node.params?.scope === "room" ? "room" : "map");
     Object.values(node).forEach(walk);
   };
-  puzzle.clues.filter((clue) => clue.characterId === characterId).forEach(walk);
+  puzzle.clues.filter((clue) => shownOwnerId(puzzle, clue) === characterId).forEach(walk);
   const cells = [];
   if (!scopes.size) return cells;
   const { grid } = puzzle;

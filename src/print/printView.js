@@ -3,6 +3,7 @@ import { el, clear } from "../util/dom.js";
 import { objectIcon, isEdgeObjectType } from "../model/icons.js";
 import { describeClue } from "../model/clueTypes.js";
 import { cluesForCharacter, genericClues, difficultyLabel } from "../model/puzzle.js";
+import { hasNotebook, pagesOf } from "../model/notebook.js";
 import { t } from "../i18n/i18n.js";
 import { cornerCells, sealOf } from "../model/grid.js";
 import { sealIcon } from "../skin/paper/seals.js";
@@ -126,14 +127,30 @@ function renderClueCards(puzzle) {
       ])
     );
   }
+  // a torn notebook is printed as it is played: the pages with no names
+  const torn = hasNotebook(puzzle.grid);
+  if (torn) {
+    wrap.appendChild(
+      el("div", { class: "print-card generic" }, [
+        el("h3", {}, t("📓 Le pagine strappate")),
+        el(
+          "ul",
+          {},
+          pagesOf(puzzle).map((clue) => el("li", {}, describeClue(clue, puzzle)))
+        ),
+      ])
+    );
+  }
   for (const character of puzzle.characters) {
-    const clues = cluesForCharacter(puzzle, character.id);
+    const clues = torn ? [] : cluesForCharacter(puzzle, character.id);
     const iconWrap = el("span", { style: "display:inline-flex;width:18px;height:18px;vertical-align:middle;margin-right:4px" });
     iconWrap.innerHTML = portraitOf(character);
     const card = el("div", { class: "print-card" }, [
       el("h3", {}, [iconWrap, character.name + (character.isVictim ? t(" (Vittima)") : "")]),
       character.bio ? el("p", { class: "print-bio" }, character.bio) : null,
-      el("ul", {}, clues.length ? clues.map((clue) => el("li", {}, describeClue(clue, puzzle))) : [el("li", {}, t("Nessun indizio."))]),
+      torn
+        ? null
+        : el("ul", {}, clues.length ? clues.map((clue) => el("li", {}, describeClue(clue, puzzle))) : [el("li", {}, t("Nessun indizio."))]),
     ]);
     wrap.appendChild(card);
   }

@@ -9,6 +9,8 @@ import { hasHiddenNames } from "../model/placeNames.js";
 import { hasFloatingShips } from "../model/terrain.js";
 import { solveWithShips } from "./ships.js";
 import { solveWithNames } from "./names.js";
+import { hasNotebook } from "../model/notebook.js";
+import { solveNotebook } from "./notebookSearch.js";
 import { propagate, FORWARD_CHECK_MAX_ROUNDS, FORWARD_CHECK_MAX_EVALUATIONS, FORWARD_CHECK_MAX_SUBSET_OPS } from "./propagation.js";
 
 // Backtracking search over row/column-distinct placements of every character
@@ -108,6 +110,7 @@ export function solvePuzzle(puzzle, options = {}) {
   if (hasFloatingShips(puzzle)) return solveWithShips(puzzle, options, solvePuzzle);
   if (hasHiddenNames(puzzle) && !puzzle.nameOf) return solveWithNames(puzzle, options, solvePuzzle);
   if (hasRoles(puzzle) && !puzzle.roleOf) return solveWithRoles(puzzle, options, solvePuzzle);
+  if (hasNotebook(puzzle.grid) && !hasRoles(puzzle)) return solveNotebook(puzzle, options);
   return solvePlacements(puzzle, options);
 }
 
