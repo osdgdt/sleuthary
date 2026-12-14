@@ -45,7 +45,8 @@ export const tests = [
       const { readFile } = await import("node:fs/promises");
       const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
       const page = await read("player.html");
-      for (const [, id] of (await read("src/player/gameScreen.js")).matchAll(/qs\("#([\w-]+)"\)/g)) assert(page.includes(`id="${id}"`), `#${id}`);
+      for (const [, id] of (await read("src/player/gameScreen.js")).matchAll(/qs\("#([\w-]+)"\)/g))
+        assert(page.includes(`id="${id}"`), `#${id}`);
     },
   },
   {

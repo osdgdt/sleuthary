@@ -432,4 +432,10 @@ export default {
   "Chi è entrato nel bagnato ha tirato dritto ed è ancora lì: le sue orme non si vedono più.":
     "Whoever walked into the wet ground went straight on and is still there: their footprints are gone.",
   Campo: "Court",
+  "Nei casi che si riavvolgono, da un minuto all'altro ognuno fa esattamente un passo, anche in diagonale. «Dritto verso nord»: stessa colonna, una riga più su di un minuto prima.":
+    "In the cases that rewind, from one minute to the next everybody takes exactly one step, diagonals too. “Straight north”: same column, one row higher than a minute before.",
+  "Con l'ultimo passo il personaggio è entrato in un'altra stanza: un minuto prima stava altrove.":
+    "With the last step the character has entered another room: a minute before they were elsewhere.",
+  "La casella è quella dove stava l'altra persona un minuto prima: si guarda la stessa casella sulle due mappe.":
+    "The cell is where the other person stood a minute before: look at the same cell on the two maps.",
 };

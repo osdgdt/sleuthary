@@ -11,6 +11,7 @@ import { withDeclaredRoles, rolePiece, roleFacing, hasRoles, withRoles, roleAllo
 import { seenCells } from "../model/sight.js";
 import { hasHiddenNames } from "../model/placeNames.js";
 import { currentClue, narrowClue } from "../model/clueUpgrade.js";
+import { hasTimeline, momentAt, momentOf } from "../model/timeline.js";
 
 // Resolves the "proprietà" (property) family shared by several clue types
 // (someoneInRoomWithProperty, aloneWithPersonProperty, someoneAtDirectionDistance,
@@ -402,8 +403,11 @@ function notedOrFree(puzzle, id, placed, taken, notes) {
         !isRuledOut(notes, id, placed, row, col)
       )
         free.push({ row, col });
-  const noted = free.filter(({ row, col }) => notes.candidates?.get(`${row},${col}`)?.has(id));
-  return noted.length ? noted : free;
+  // (told backwards, a person of a minute is only on its map)
+  const moment = hasTimeline(puzzle.grid) ? momentOf(puzzle.characters.find((c) => c.id === id)) : null;
+  const own = moment === null ? free : free.filter(({ row, col }) => momentAt(puzzle.grid, row, col) === moment);
+  const noted = own.filter(({ row, col }) => notes.candidates?.get(`${row},${col}`)?.has(id));
+  return noted.length ? noted : own;
 }
 
 // What a clue line lights up: the cells its person can still be in (all of their clues together). A clue of nobody (a general one)

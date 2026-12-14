@@ -12,6 +12,8 @@ import { builders as sight } from "./sight.js";
 import { builders as lights } from "./lights.js";
 import { builders as rings } from "./rings.js";
 import { builders as tides } from "./tides.js";
+import { builders as timeline, timelineRules } from "./timeline.js";
+import { hasTimeline } from "../../model/timeline.js";
 import { builders as mate, mateRulePredicate } from "./mate.js";
 import { hasMate } from "../../model/mate.js";
 import { builders as clay, clayRulePredicate } from "./clay.js";
@@ -45,6 +47,7 @@ const BUILDERS = {
   ...lights,
   ...rings,
   ...tides,
+  ...timeline,
   ...mate,
   ...clay,
 };
@@ -189,6 +192,8 @@ export function buildPredicates(puzzle) {
       ? notebookChecks(puzzle, clueChecks)
       : clueChecks;
   const rules = [...checks, { clue: baseRuleClue, predicate: rule(puzzle) }];
+  // told backwards: every minute on its own map, one step from each to the next
+  if (hasTimeline(puzzle.grid)) rules.push(...timelineRules(puzzle));
   // Only a map with seals pays for the seal rule: every other puzzle keeps exactly the predicates it always had.
   if (hasSeals(puzzle.grid)) {
     rules.push({

@@ -2,6 +2,7 @@
 // Each builder: ({ clue, puzzle, ownerId, params }) -> predicate (pm, isComplete) -> true|false|undefined.
 import { sealOf, sealedCells, isWallEdge } from "../../model/grid.js";
 import { sameFloor, floorBox, localRow } from "../../model/sectors.js";
+import { localCol } from "../../model/timeline.js";
 import {
   DIRECTIONS,
   isDiagonal,
@@ -469,7 +470,7 @@ export const builders = {
       const a = posOfCharacter(pm, ownerId);
       if (!a) return undefined;
       // the rows count from the top of each floor, as the columns do from the left
-      const value = (params.axis === "row" ? localRow(puzzle.grid, a.row) : a.col) + 1;
+      const value = (params.axis === "row" ? localRow(puzzle.grid, a.row) : localCol(puzzle.grid, a.col)) + 1;
       if (params.parity !== "range") return value === Number(params.index);
       // both ends are included, in whichever order they were given
       return value >= Math.min(params.from, params.to) && value <= Math.max(params.from, params.to);
@@ -481,7 +482,7 @@ export const builders = {
       const a = posOfCharacter(pm, ownerId);
       if (!a) return undefined;
       // 1-indexed, matching the R1/C1... labels shown on the board.
-      const value = (params.axis === "row" ? localRow(puzzle.grid, a.row) : a.col) + 1;
+      const value = (params.axis === "row" ? localRow(puzzle.grid, a.row) : localCol(puzzle.grid, a.col)) + 1;
       const isOdd = value % 2 === 1;
       return params.parity === "odd" ? isOdd : !isOdd;
     };

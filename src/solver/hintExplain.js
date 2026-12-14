@@ -1,6 +1,7 @@
 import { solvePuzzle } from "./solver.js";
 import { hasSeals } from "../model/grid.js";
 import { hasClay } from "../model/clay.js";
+import { hasTimeline, localCol } from "../model/timeline.js";
 import { localRow } from "../model/sectors.js";
 import { describeClue } from "../model/clueTypes.js";
 import { INVOLVED_CLUE_TEST_MAX_NODES, INVOLVED_CLUE_TEST_MAX_SOLUTIONS } from "./hintBudget.js";
@@ -19,6 +20,10 @@ export function resolveWitnessClues(puzzle, ids) {
       const type = hasClay(puzzle.grid) ? "clayRule" : "victimRoomRule";
       const baseRuleClue = { id: null, type, characterId: null, params: {}, negate: false };
       out.push({ id: null, description: describeClue(baseRuleClue, puzzle), isBaseRule: true, ownerName: null });
+      if (hasTimeline(puzzle.grid)) {
+        const stepClue = { id: null, type: "timeStepRule", characterId: null, params: {}, negate: false };
+        out.push({ id: null, description: describeClue(stepClue, puzzle), isBaseRule: true, ownerName: null });
+      }
       if (hasSeals(puzzle.grid)) {
         const sealClue = { id: null, type: "sealRule", characterId: null, params: {}, negate: false };
         out.push({ id: null, description: describeClue(sealClue, puzzle), isBaseRule: true, ownerName: null });
@@ -45,7 +50,7 @@ export function resolveWitnessGroups(puzzle, groups) {
     // Matches the R${r+1}/C${c+1} labeling convention already used elsewhere
     // (boardRender.js's row/col header labels, clueBuilder.js's object
     // instance labels) — the board itself always shows these headers.
-    cellLabels: g.cells.map(({ row, col }) => `R${localRow(puzzle.grid, row) + 1}/C${col + 1}`),
+    cellLabels: g.cells.map(({ row, col }) => `R${localRow(puzzle.grid, row) + 1}/C${localCol(puzzle.grid, col) + 1}`),
   }));
 }
 

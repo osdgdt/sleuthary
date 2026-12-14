@@ -35,7 +35,7 @@ export function targetLabel(puzzle, targetId) {
     return objectTypePhrase(parseObjectTypeTarget(targetId));
   }
   const character = puzzle.characters.find((c) => c.id === targetId);
-  if (character) return character.name;
+  if (character) return character.baseName ?? character.name; // (without the minute, in a case told backwards)
   const zone = puzzle.grid.zones.find((z) => z.id === targetId);
   if (zone) return `"${zoneDisplayName(zone)}"`;
   const object = puzzle.grid.objects.find((o) => o.id === targetId);

@@ -7,6 +7,7 @@ import { genderMarks } from "./genderMark.js";
 import { t } from "../i18n/i18n.js";
 import { hasNotebook } from "../model/notebook.js";
 import { notebookCard } from "./notebookView.js";
+import { baseName, momentOf, personOf, hasTimeline } from "../model/timeline.js";
 
 // `state`, when passed, dims a character's card once the player has confirmed
 // them on the board — a quick visual "handled" cue, like a suspect crossed
@@ -58,11 +59,13 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
   if (notebook) container.appendChild(notebookCard(puzzle));
 
   for (const character of puzzle.characters) {
+    if (hasTimeline(puzzle.grid) && momentOf(character) !== 0) continue;
+    const records = recordsOf(puzzle, character);
     const iconWrap = el("span", { style: `color:${character.isVictim ? "var(--danger)" : characterColor(character)}` });
     iconWrap.innerHTML = portraitOf(character);
 
-    const clues = cluesForCharacter(puzzle, character.id);
-    const locked = lockedCluesFor(puzzle, character.id);
+    const clues = records.flatMap((c) => cluesForCharacter(puzzle, c.id));
+    const locked = records.flatMap((c) => lockedCluesFor(puzzle, c.id));
     const list = notebook
       ? null
       : el(
@@ -73,8 +76,8 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
             : [el("li", { class: "muted" }, t("Nessun indizio."))]
         );
 
-    const placed = state?.placements.has(character.id);
-    const active = state?.selectedTool?.kind === "character" && state.selectedTool.id === character.id;
+    const placed = !!state && records.every((c) => state.placements.has(c.id));
+    const active = state?.selectedTool?.kind === "character" && records.some((c) => c.id === state.selectedTool.id);
     const card = el(
       "div",
       {
@@ -85,7 +88,7 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
       [
         el("div", { class: "row" }, [
           iconWrap,
-          el("strong", {}, [character.name + victimTag(puzzle, character), ...genderMarks(character)]),
+          el("strong", {}, [baseName(character) + victimTag(puzzle, character), ...genderMarks(character)]),
         ]),
         character.bio ? el("p", { class: "bio-text" }, character.bio) : null,
         list,
@@ -93,6 +96,13 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
     );
     container.appendChild(card);
   }
+}
+
+// Who a card is about: the person, with all their records (one, except in a case told backwards, where there is one per
+// minute and the card lists the clues of all of them, from the earliest).
+function recordsOf(puzzle, character) {
+  if (!hasTimeline(puzzle.grid)) return [character];
+  return puzzle.characters.filter((c) => personOf(c) === personOf(character)).sort((a, b) => momentOf(b) - momentOf(a));
 }
 
 // A clue the campaign keeps hidden until an earlier case is solved: a padlock, never the text.
@@ -156,14 +166,18 @@ function buildSelectedClue(container, puzzle, state, onClueHover, onClueHoverEnd
   container.style.setProperty("--clue-accent", color);
   const icon = el("span", { class: "selected-clue-icon", style: `color:${color}` });
   icon.innerHTML = portraitOf(character);
-  const clues = cluesForCharacter(puzzle, character.id);
-  const locked = lockedCluesFor(puzzle, character.id);
+  const records = recordsOf(puzzle, character);
+  const clues = records.flatMap((c) => cluesForCharacter(puzzle, c.id));
+  const locked = records.flatMap((c) => lockedCluesFor(puzzle, c.id));
   const placed = state.placements.has(character.id);
   container.appendChild(
     el("div", { class: "selected-clue-head" }, [
       icon,
       el("div", {}, [
-        el("strong", { class: "selected-clue-name" }, [character.name + victimTag(puzzle, character), ...genderMarks(character)]),
+        el("strong", { class: "selected-clue-name" }, [
+          character.name + victimTag(puzzle, records.find((c) => c.isVictim) ?? character),
+          ...genderMarks(character),
+        ]),
         placed ? el("span", { class: "selected-clue-placed" }, t("già collocato")) : null,
       ]),
     ])

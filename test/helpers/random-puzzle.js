@@ -146,6 +146,7 @@ export const TYPE_IDS = Object.entries(CLUE_TYPES)
       !def.tides && // only where the sea rises (test/test-tides.js)
       !def.mate && // only in checkmate (test/test-mate.js)
       !def.clay && // only on a clay court (test/test-clay.js)
+      !def.timeline && // only told backwards (test/test-timeline.js)
       !(def.params || []).some((p) => p.kind === "clueRef")
   )
   .map(([id]) => id);

@@ -319,3 +319,29 @@
 }
 .board-grid.clay-case.clay-finale .board-cell { opacity: 1 !important; filter: none !important; }
 .clay-layer:not(.wet) { background: rgba(196, 84, 38, 0.26); }
+/* Cases told backwards: one minute on screen at a time, the past a little faded, and the walk at the end. */
+.board-grid.time-case [hidden] { display: none !important; }
+.char-chip[hidden] { display: none !important; }
+.board-grid.time-case { position: relative; }
+.board-grid.time-case .board-cell { position: relative; }
+.board-grid.time-case[data-moment="1"] .board-cell { filter: sepia(0.28); }
+.board-grid.time-case[data-moment="2"] .board-cell { filter: sepia(0.55); }
+.time-bar { grid-column: 1 / -1; width: 0; min-width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.time-bar .btn { min-height: 44px; flex: 1 1 0; max-width: 11rem; padding-inline: 0.4rem; }
+.time-bar .btn[aria-pressed="true"] { background: #1d4f91; color: #fff; }
+.time-bar .btn.time-replay { flex-basis: 100%; max-width: none; }
+.board-grid.replaying .time-ghost { display: none; }
+.board-grid.replaying .board-cell.x-mark::before, .board-grid.replaying .board-cell.x-mark::after { visibility: hidden; }
+.time-ghost { position: absolute; right: 1px; bottom: 1px; z-index: 4; padding: 0 3px; border: 2px dashed var(--mark-color); border-radius: 8px; background: rgba(255, 255, 255, 0.85); color: #222; font-size: 11px; font-weight: 700; line-height: 1.3; pointer-events: none; }
+.board-grid.replaying .char-token, .board-grid.replaying .candidate-grid { visibility: hidden; }
+.time-stage { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.time-walker { position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; transition: transform 1s ease-in-out; }
+.time-walker > svg { width: 84%; height: 84%; }
+.time-walker.culprit { filter: drop-shadow(0 0 6px #e01010) drop-shadow(0 0 2px #e01010); z-index: 2; }
+.time-stage.done .time-walker.prey > svg { transform: rotate(90deg); filter: grayscale(0.7); transition: transform 0.6s ease-in; }
+.time-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.time-trail polyline { fill: none; stroke: #d11414; stroke-width: 4; stroke-dasharray: 7 6; stroke-linecap: round; stroke-linejoin: round; }
+.time-caption { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 2px 12px; border-radius: 999px; background: #14213d; color: #fff; font-weight: 700; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .time-walker { transition: none; }
+}

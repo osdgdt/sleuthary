@@ -6,6 +6,8 @@ import { mateFinale } from "./mateView.js";
 import { clayFinale } from "./clayView.js";
 import { idolFinale } from "./idolView.js";
 import { notebookFinale } from "./notebookView.js";
+import { timelineFinale, endReplay, rosterOf } from "./timelineView.js";
+import { hasTimeline, momentAt, momentOf, personOf, recordOf } from "../model/timeline.js";
 import { hasNotebook } from "../model/notebook.js";
 import { el, clear, qs, attachHoldToConfirm } from "../util/dom.js";
 import { renderRoomPanel } from "./roomPanel.js";
@@ -167,6 +169,7 @@ export function createGameScreen({
     if (tool?.kind === "character") {
       const character = puzzle.characters.find((c) => c.id === tool.id);
       if (character) {
+        state.moment = momentOf(character); // told backwards: picking somebody shows their minute
         const own = hasNotebook(puzzle.grid) ? [] : puzzle.clues.filter((c) => c.characterId === character.id);
         const texts = own.map((c) => describeClue(c, puzzle));
         announce(describeSelection(puzzle, character, texts));
@@ -176,6 +179,19 @@ export function createGameScreen({
     else if (!tool) announce(t("Nessuno strumento: il dito scorre la pagina"));
     const pinned = puzzle.clues.find((c) => c.id === pinnedClueId);
     if (pinned && pinned.characterId && !(tool?.kind === "character" && tool.id === pinned.characterId)) pinnedClueId = null; // the pin follows its character
+    renderToolbar();
+    renderBoardAndClues();
+  }
+
+  // Told backwards: another minute on the board; whoever was selected stays selected, as they were then.
+  function showMoment(moment) {
+    endReplay(boardEl);
+    state.moment = moment;
+    const tool = state.selectedTool;
+    const character = tool?.kind === "character" ? puzzle.characters.find((c) => c.id === tool.id) : null;
+    const record = character && recordOf(puzzle, personOf(character), moment);
+    if (record) state.selectedTool = { kind: "character", id: record.id };
+    clearHover();
     renderToolbar();
     renderBoardAndClues();
   }
@@ -298,6 +314,12 @@ export function createGameScreen({
     if (!aidsOn()) return;
     pinnedClueId = pinnedClueId === clue.id ? null : clue.id;
     clearHover();
+    const owner = pinnedClueId && hasTimeline(puzzle.grid) && puzzle.characters.find((c) => c.id === clue.characterId);
+    if (owner) {
+      showMoment(momentOf(owner));
+      selectTool({ kind: "character", id: owner.id });
+      return;
+    }
     renderBoardAndClues();
   }
 
@@ -350,6 +372,7 @@ export function createGameScreen({
 
   // One board mutation = clear any hint, apply it, re-arm submit, save, redraw.
   function applyBoardChange(mutate, { rerenderToolbar = true } = {}) {
+    endReplay(boardEl);
     const before = snapshotBoard(state);
     clearHint();
     const result = mutate();
@@ -463,6 +486,13 @@ export function createGameScreen({
           .map((pos) => ({ row: pos.row, col: pos.col, cls: "hint-culprit" })),
       };
       if (result.culprits.length === 1) state.selectedTool = { kind: "erase" };
+    }
+
+    if (hasTimeline(puzzle.grid)) {
+      const spot = hintHighlight?.cells[0];
+      const picked = state.selectedTool?.kind === "character" && puzzle.characters.find((c) => c.id === state.selectedTool.id);
+      if (spot) state.moment = momentAt(puzzle.grid, spot.row, spot.col);
+      else if (picked) state.moment = momentOf(picked);
     }
 
     clear(hintPanel);
@@ -653,6 +683,7 @@ export function createGameScreen({
         tidesFinale(boardEl, puzzle.grid);
         mateFinale(boardEl);
         clayFinale(boardEl, puzzle, effective.placements);
+        timelineFinale(boardEl, puzzle, state.placements);
         idolFinale(boardEl, cluesEl, puzzle, state.placements);
         notebookFinale(cluesEl, puzzle, state.placements);
       } else {
@@ -774,6 +805,7 @@ export function createGameScreen({
   }
 
   function wireControls() {
+    boardEl.addEventListener("murdoku:moment", (e) => showMoment(e.detail));
     undoBtn.addEventListener("click", () => applyBoardChange(() => undo(state)));
     attachHoldToConfirm(clearBtn, 700, () => {
       applyBoardChange(() => clearAll(state));
@@ -813,15 +845,16 @@ export function createGameScreen({
     if (!altGr && (e.ctrlKey || e.metaKey)) return;
     const index = characterIndexForKey(key);
     const step = stepForKey(key);
+    const roster = rosterOf(puzzle, state);
     if (index !== null) {
-      const character = puzzle.characters[index];
+      const character = roster[index];
       if (character) {
         e.preventDefault();
         selectTool({ kind: "character", id: character.id });
       }
     } else if (step !== 0) {
       const selected = state.selectedTool?.kind === "character" ? state.selectedTool.id : null;
-      const character = steppedCharacter(puzzle.characters, selected, step);
+      const character = steppedCharacter(roster, selected, step);
       if (character) {
         e.preventDefault();
         selectTool({ kind: "character", id: character.id });
