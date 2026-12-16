@@ -654,6 +654,7 @@ export default {
   "più condizioni insieme (e / o)...": "several conditions together (and / or)...",
   "non {text}": "not {text}",
   "che è {property}": "who is {property}",
+  "che {condition}": "who {condition}",
   "Condizioni (se 'più condizioni')": "Conditions (if 'several conditions')",
   "e (tutte)": "and (all of them)",
   "o (almeno una)": "or (at least one)",

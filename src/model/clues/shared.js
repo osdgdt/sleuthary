@@ -194,6 +194,11 @@ export function describeConditions(params, puzzle) {
 
 // What follows «qualcuno» / «nessuno»: «accanto a X», «seduto», and for «più condizioni» «che è una donna e accanto a un tavolo».
 export function propertyAfterSomeone(params, puzzle) {
+  // «qualcuno che è un Nobile»: another condition is a whole clue of its own, said with its own verb
+  if (params.property === "custom") {
+    const nested = describeNestedClue(params.customClue, puzzle);
+    return nested ? t("che {condition}", { condition: nested }) : "?";
+  }
   const text = describeProperty(params, puzzle);
   return params.property === "several" ? t("che è {property}", { property: text }) : text;
 }
