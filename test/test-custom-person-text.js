@@ -62,7 +62,10 @@ export const tests = [
             property: "several",
             conditions: [
               { type: "hasProperty", params: { property: "custom", customClue: role } },
-              { type: "hasProperty", params: { property: "custom", customClue: { type: "adjacent", params: { targetId: "objtype:table" } } } },
+              {
+                type: "hasProperty",
+                params: { property: "custom", customClue: { type: "adjacent", params: { targetId: "objtype:table" } } },
+              },
             ],
             where: "anywhere",
           },
