@@ -29,8 +29,23 @@ const JOINER_PARAM = {
   label: t("Le due parti sono unite da"),
   default: "or",
 };
+// «A, oppure (B, oppure C)» is a list of three: an «or» inside an «or» needs no brackets, and a long chain reads as a numbered list.
+const orParts = (spec) =>
+  spec?.type && CLUE_TYPES_COMBINATORS.has(spec.type) && !isAnd(spec.params) && !spec.negate
+    ? [...orParts(spec.params.a), ...orParts(spec.params.b)]
+    : [spec];
 const orSentence = (params, puzzle) => {
   if (isAnd(params)) return andSentence(params, puzzle);
+  const parts = [...orParts(params.a), ...orParts(params.b)];
+  if (parts.length >= 3) {
+    const list = parts
+      .map((part, i) => {
+        const text = describeNestedClue(part, puzzle) ?? "?";
+        return `(${i + 1}) ${upperFirst(text)}`;
+      })
+      .join("; ");
+    return t("Almeno una di queste cose è vera: {list}.", { list });
+  }
   const descA = partText(params.a, puzzle, true);
   const descB = partText(params.b, puzzle, false);
   return t("{descA}, oppure {descB}.", { descA, descB });
@@ -103,7 +118,9 @@ export const LOGIC_CLUES = {
       { name: "customClue", kind: "clueRef", label: t("L'indizio che soddisfa (come se fosse su ciascuna di loro)") },
     ],
     describe: (params, puzzle) =>
-      t("Uno fra {names} {condition}.", { names: setNames(params, puzzle), condition: setCondition(params, puzzle) }),
+      (params.personIds || []).length === 1
+        ? t("{names} {condition}.", { names: setNames(params, puzzle), condition: setCondition(params, puzzle) })
+        : t("Uno fra {names} {condition}.", { names: setNames(params, puzzle), condition: setCondition(params, puzzle) }),
     negatedDescribe: (params, puzzle) =>
       t("Nessuno fra {names} {condition}.", { names: setNames(params, puzzle), condition: setCondition(params, puzzle) }),
   },

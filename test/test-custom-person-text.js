@@ -25,4 +25,17 @@ export const tests = [
       assert(text.includes("che è un Nobile"), text);
     },
   },
+  {
+    name: "una catena di «oppure» è un elenco numerato, e una persona sola non è «uno fra»",
+    fn() {
+      const puzzle = createPuzzle("Catena");
+      puzzle.grid = resizeGrid(puzzle.grid, 4, 4);
+      const a = addCharacter(puzzle, "Damien", "person1", false);
+      const one = (row) => ({ type: "someoneOfSet", params: { personIds: [a.id], customClue: { type: "inRow", params: { row } } } });
+      const or = (x, y) => ({ type: "orGeneral", params: { joiner: "or", a: x, b: y } });
+      const text = describeClue({ id: "x", type: "orGeneral", characterId: null, params: or(one(1), or(one(2), one(3))).params }, puzzle);
+      assert(text.startsWith("Almeno una di queste cose"), text);
+      assert(text.includes("(1) Damien") && text.includes("(3) Damien") && !text.includes("Uno fra"), text);
+    },
+  },
 ];

@@ -209,7 +209,10 @@ export function propertyAfterSomeone(params, puzzle) {
 // above can, and by orClue). It starts in lowercase: it is the middle of a sentence.
 export function describeNestedClue(spec, puzzle) {
   if (!spec?.type) return null;
-  return lowerFirst(describeClue({ type: spec.type, params: spec.params, negate: spec.negate }, puzzle).replace(/\.\s*$/, ""));
+  const text = describeClue({ type: spec.type, params: spec.params, negate: spec.negate }, puzzle).replace(/\.\s*$/, "");
+  // «Damien si trovava…»: a sentence that starts with a person's name keeps its capital
+  const startsWithName = spec.type === "someoneOfSet" && !spec.negate && (spec.params?.personIds ?? []).length === 1;
+  return startsWithName ? text : lowerFirst(text);
 }
 
 // Builds the "<verb> <property>" fragment shared by every clue type built on

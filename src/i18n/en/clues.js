@@ -80,6 +80,8 @@ export default {
   "Qualcuno di un insieme di persone soddisfa un indizio": "Someone of a set of people satisfies a clue",
   "L'indizio che soddisfa (come se fosse su ciascuna di loro)": "The clue they satisfy (as if it were about each of them)",
   "Uno fra {names} {condition}.": "One of {names} {condition}.",
+  "{names} {condition}.": "{names} {condition}.",
+  "Almeno una di queste cose è vera: {list}.": "At least one of these is true: {list}.",
   "Nessuno fra {names} {condition}.": "None of {names} {condition}.",
   "È sulla stessa diagonale di": "Is on the same diagonal as",
   "Una persona fra {v}": "One person among {v}",
