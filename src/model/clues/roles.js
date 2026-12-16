@@ -65,17 +65,21 @@ export const ROLES_CLUES = {
     label: t("Ha un certo ruolo"),
     params: [roleParam(t("Ruolo"), { any: true, multi: true })],
     describe: (params, puzzle) =>
-      Array.isArray(params.roleId)
-        ? t("Ha uno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
-        : params.roleId === "*"
-          ? t("Ha un ruolo.")
-          : t("È un {role}.", { role: roleName(puzzle, params.roleId) }),
+      Array.isArray(params.roleId) && params.roleId.includes("*")
+        ? t("Ha un ruolo.")
+        : Array.isArray(params.roleId)
+          ? t("Ha uno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
+          : params.roleId === "*"
+            ? t("Ha un ruolo.")
+            : t("È un {role}.", { role: roleName(puzzle, params.roleId) }),
     negatedDescribe: (params, puzzle) =>
-      Array.isArray(params.roleId)
-        ? t("Non ha nessuno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
-        : params.roleId === "*"
-          ? t("Non ha nessun ruolo.")
-          : t("Non è un {role}.", { role: roleName(puzzle, params.roleId) }),
+      Array.isArray(params.roleId) && params.roleId.includes("*")
+        ? t("Non ha nessun ruolo.")
+        : Array.isArray(params.roleId)
+          ? t("Non ha nessuno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
+          : params.roleId === "*"
+            ? t("Non ha nessun ruolo.")
+            : t("Non è un {role}.", { role: roleName(puzzle, params.roleId) }),
   },
   // «Ha lo stesso ruolo di Julia», «Ha un ruolo diverso da quello di Gino» (the two teams of the hockey final).
   sameRole: {

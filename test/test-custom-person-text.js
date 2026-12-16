@@ -2,7 +2,7 @@
 import { createPuzzle, addCharacter } from "../src/model/puzzle.js";
 import { resizeGrid } from "../src/model/grid.js";
 import { describeClue } from "../src/model/clueTypes.js";
-import { assert } from "./assert.js";
+import { assert, assertEqual } from "./assert.js";
 
 export const tests = [
   {
@@ -36,6 +36,40 @@ export const tests = [
       const text = describeClue({ id: "x", type: "orGeneral", characterId: null, params: or(one(1), or(one(2), one(3))).params }, puzzle);
       assert(text.startsWith("Almeno una di queste cose"), text);
       assert(text.includes("(1) Damien") && text.includes("(3) Damien") && !text.includes("Uno fra"), text);
+    },
+  },
+  {
+    name: "«ha un ruolo» (anche in elenco), «l'unico del suo ruolo che…» con un'altra condizione e «più condizioni» senza «era era»",
+    fn() {
+      const puzzle = createPuzzle("Varie");
+      puzzle.grid = resizeGrid(puzzle.grid, 4, 4);
+      const a = addCharacter(puzzle, "Anna", "person1", false);
+      puzzle.roles = { everyone: false, defs: [{ id: "role_0", name: "Acrobata", rule: "none" }], counts: { role_0: 1 } };
+      const say = (type, params) => describeClue({ id: "x", type, characterId: a.id, params }, puzzle);
+      assertEqual(say("hasRole", { roleId: ["*"] }), "Ha un ruolo.");
+      const role = { type: "hasRole", params: { roleId: "role_0" } };
+      const only = say("onlyOfOwnRole", { property: "custom", customClue: role });
+      assert(!only.includes("?") && only.includes("Acrobata"), only);
+      const mixed = describeClue(
+        {
+          id: "y",
+          type: "lineAtOffset",
+          characterId: a.id,
+          params: {
+            direction: "south",
+            distance: 1,
+            what: "someone",
+            property: "several",
+            conditions: [
+              { type: "hasProperty", params: { property: "custom", customClue: role } },
+              { type: "hasProperty", params: { property: "custom", customClue: { type: "adjacent", params: { targetId: "objtype:table" } } } },
+            ],
+            where: "anywhere",
+          },
+        },
+        puzzle
+      );
+      assert(mixed.includes("che è un Acrobata e accanto a un tavolo") && !mixed.includes("era era") && !mixed.includes("è è"), mixed);
     },
   },
 ];

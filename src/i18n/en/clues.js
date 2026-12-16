@@ -82,6 +82,7 @@ export default {
   "Uno fra {names} {condition}.": "One of {names} {condition}.",
   "{names} {condition}.": "{names} {condition}.",
   "Almeno una di queste cose è vera: {list}.": "At least one of these is true: {list}.",
+  "tale che {condition}": "such that {condition}",
   "Nessuno fra {names} {condition}.": "None of {names} {condition}.",
   "È sulla stessa diagonale di": "Is on the same diagonal as",
   "Una persona fra {v}": "One person among {v}",

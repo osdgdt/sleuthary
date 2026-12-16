@@ -173,6 +173,14 @@ export function describeProperty(params, puzzle) {
     }
     case "several":
       return describeConditions(params, puzzle);
+    // another clue as the property: «un Fuorilegge», «nella stessa colonna di una catapulta»; the verb of its own sentence goes
+    // away when it is only «è»/«si trova» (the caller says «è»), otherwise it is «tale che si trovava…»
+    case "custom": {
+      const nested = describeNestedClue(params.customClue, puzzle);
+      if (!nested) return "?";
+      const bare = nested.replace(/^(?:è|era|sono|erano|si trova|si trovava|si trovano|si trovavano|is|was|are|were) /, "");
+      return bare !== nested ? bare : t("tale che {condition}", { condition: nested });
+    }
     default:
       return "?"; // no property chosen yet
   }
@@ -186,7 +194,7 @@ export function describeConditions(params, puzzle) {
   const female = params.onlyGender === "female" || conditions.some((c) => !c?.negate && c?.params?.property === "female");
   const parts = conditions.map((c) => {
     const p = { ...(c?.params || {}), ...(female ? { onlyGender: "female" } : {}) };
-    const text = p.property === "custom" ? (describeNestedClue(p.customClue, puzzle) ?? "?") : describeProperty(p, puzzle);
+    const text = describeProperty(p, puzzle);
     return c?.negate ? t("non {text}", { text }) : text;
   });
   return params.conditionJoiner === "or" ? joinOr(parts) : joinAnd(parts);
