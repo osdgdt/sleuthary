@@ -372,6 +372,8 @@ function validateUntrustedStrings(puzzle, errors) {
     }
     badId("zona", z.id);
     badColor("zona", z.color);
+    if (z.nameEn !== undefined && (typeof z.nameEn !== "string" || z.nameEn.length > 40))
+      errors.push(t("Il nome inglese di una stanza non è valido."));
     if (z.kind !== undefined && z.kind !== "noble") errors.push(t("Il tipo di una stanza non è valido."));
     if (z.terrain !== undefined && z.terrain !== "water" && z.terrain !== "ship") errors.push(t("Il terreno di una stanza non è valido."));
     if (z.nameHidden !== undefined && z.nameHidden !== true) errors.push(t("Il nome nascosto di una stanza non è valido."));

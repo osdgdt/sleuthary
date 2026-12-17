@@ -1,5 +1,5 @@
 import { idsOf } from "./targetSets.js";
-import { t } from "../i18n/i18n.js";
+import { t, getLanguage } from "../i18n/i18n.js";
 
 // Places whose name is not known (Pirates: four islands marked «???», whose names — Cocco, Deserta, Pietà, Sussurri — are
 // to be deduced). The author gives every such room its real name as usual and marks it `nameHidden`; the board shows
@@ -26,7 +26,19 @@ export function setZoneNameHidden(grid, zoneId, hidden) {
 }
 
 // What to write on the board for a room: its name, or «???» when it has to be deduced.
-export const zoneDisplayName = (zone) => (isNameHidden(zone) ? HIDDEN_NAME : zone.name);
+// In English the room has its own name (`nameEn`, written by the author) or, failing that, the one the dictionary knows
+// for the Italian name; the map and the clues both read it here, so they always agree.
+export const zoneDisplayName = (zone) => {
+  if (isNameHidden(zone)) return HIDDEN_NAME;
+  return getLanguage() === "en" ? (zone.nameEn ?? t(zone.name)) : zone.name;
+};
+
+// English only: a room name with its article, for a sentence («the Kitchen», «Camera 1», «Arnold's House», «Outside»).
+const NO_ARTICLE = /^(outside|inside|offstage|downstairs|upstairs|home)$/i;
+export function zonePhraseEn(name) {
+  const bare = /\d$|\s[A-Z]$|'s\b|^[A-Z][a-z]+\s\d/.test(name) || NO_ARTICLE.test(name) || /^the\s/i.test(name);
+  return bare ? name : `the ${name}`;
+}
 
 // ---- who is called what ----
 

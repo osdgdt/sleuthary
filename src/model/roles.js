@@ -1,8 +1,9 @@
 import { makeId } from "../util/id.js";
+import { zoneDisplayName } from "./placeNames.js";
 import { isOccupiable } from "./grid.js";
 import { hasSectors } from "./sectors.js";
 import { isSafeId } from "../util/safe.js";
-import { t } from "../i18n/i18n.js";
+import { t, getLanguage } from "../i18n/i18n.js";
 import { nestedClues, collectClueRefs } from "./clueRefs.js";
 import { roleTargetId } from "./roleTargets.js";
 
@@ -115,7 +116,15 @@ export function roleDef(puzzle, roleId) {
 }
 
 export function roleName(puzzle, roleId) {
-  return roleDef(puzzle, roleId)?.name || "?";
+  const name = roleDef(puzzle, roleId)?.name;
+  if (!name) return "?";
+  return getLanguage() === "en" ? t(name) : name; // (the built-in role names are in the dictionary; the author's own stay as written)
+}
+
+// «an Outlaw», «a Noble»: the role with its English article (Italian reads «un Fuorilegge» from its own template).
+export function roleWithArticle(puzzle, roleId) {
+  const name = roleName(puzzle, roleId);
+  return getLanguage() === "en" ? `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}` : name;
 }
 
 // `puzzle.roles`, created empty when the case has none yet (the editor's panel).
@@ -350,7 +359,7 @@ export function rolesSummary(puzzle) {
   const parts = defs.map((d) => (Number.isInteger(counts[d.id]) ? `${d.name} (${counts[d.id]})` : d.name));
   const lines = [t("Ruoli nascosti: {roles}.", { roles: parts.join(", ") })];
   if (everyone) lines.push(t("Ognuno ha un ruolo."));
-  const noble = puzzle.grid.zones.filter(isNobleZone).map((z) => z.name);
+  const noble = puzzle.grid.zones.filter(isNobleZone).map((z) => zoneDisplayName(z));
   if (noble.length > 0) lines.push(t("Aree nobili (♛): {zones}.", { zones: noble.join(", ") }));
   return lines;
 }

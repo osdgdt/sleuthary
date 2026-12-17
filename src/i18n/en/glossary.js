@@ -185,7 +185,7 @@ export default {
   "Su tutta la mappa le persone con quella caratteristica sono esattamente quel numero, e il personaggio è (o non è) una di loro. Qui due persone sono sedute su una sedia, e il personaggio no.":
     "Across the whole map the people with that feature are exactly that many, and the character is (or is not) one of them. Here two people sit on a chair, and the character does not.",
   "Il personaggio sta nella riga più a sud della sua stanza (o in quella più a nord, o nella colonna più a est o più a ovest). Si può dire anche di una stanza scelta, e allora è in quella stanza, o di tutta la mappa.":
-    "The character stands in the southernmost row of his/her room (or the northernmost, or the easternmost or westernmost column). It can also be said of a chosen room, and then the character is in that room, or of the whole map.",
+    "The character stands in the southernmost row of their room (or the northernmost, or the easternmost or westernmost column). It can also be said of a chosen room, and then the character is in that room, or of the whole map.",
   "Qui la Cucina occupa le righe 1 e 2: la sua riga in fondo è la 2.": "Here the Kitchen takes rows 1 and 2: its bottom row is row 2.",
   "Le stanze vuote sono esattamente quel numero, e hanno tutte lo stesso numero di caselle.":
     "The empty rooms are exactly that many, and all have the same number of cells.",

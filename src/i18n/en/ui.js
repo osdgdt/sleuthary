@@ -447,6 +447,8 @@ export default {
   Laghetto: "Pond",
   Cestino: "Trash can",
   Leone: "Lion",
+  Dipendente: "Employee",
+  Wolves: "Wolf",
   Pinguino: "Penguin",
   Elefante: "Elephant",
   "Cono stradale": "Traffic cone",

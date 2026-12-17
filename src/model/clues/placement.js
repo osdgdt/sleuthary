@@ -15,6 +15,7 @@ import {
   propertyAfterSomeone,
   withCompare,
   isSeatPhrase,
+  whoClause,
 } from "./shared.js";
 import { isObjectTypeMount, carPartOf } from "../icons.js";
 import { DIRECTIONS, DIRECTION_LABELS } from "../../util/geometry.js";
@@ -73,7 +74,7 @@ function directionOfOnlyOneParts(params, puzzle) {
   else if (params.property === "female") who = t("dell'unica donna");
   else if (params.property === "custom") {
     const nested = describeNestedClue(params.customClue, puzzle);
-    who = nested ? t("dell'unica persona per cui vale: {condition}", { condition: nested }) : t("dell'unica persona che ?");
+    who = nested ? t("dell'unica persona per cui vale: {condition}", { condition: whoClause(nested) }) : t("dell'unica persona che ?");
   } else if (params.property === "oneOf" || params.property === "several")
     who = t("dell'unica persona che è {property}", { property: describeProperty({ ...params, onlyGender: "female" }, puzzle) });
   else who = t("dell'unica persona {property}", { property: describeProperty({ ...params, onlyGender: "female" }, puzzle) });
@@ -101,7 +102,7 @@ function eachPersonPhrase(params, puzzle) {
       return t("ogni persona che è {property}", { property: describeProperty(params, puzzle) });
     case "custom": {
       const nested = describeNestedClue(params.customClue, puzzle);
-      return nested ? t("ogni persona per cui vale: {condition}", { condition: nested }) : t("ogni persona che ?");
+      return nested ? t("ogni persona per cui vale: {condition}", { condition: whoClause(nested) }) : t("ogni persona che ?");
     }
     default:
       return t("ogni persona");

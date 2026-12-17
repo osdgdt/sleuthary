@@ -1,4 +1,4 @@
-import { t } from "../../i18n/i18n.js";
+import { t, getLanguage } from "../../i18n/i18n.js";
 import {
   targetLabel,
   joinOr,
@@ -9,7 +9,7 @@ import {
   objectTypePhrase,
 } from "./shared.js";
 import { isObjectTypeMount } from "../icons.js";
-import { roleName } from "../roles.js";
+import { roleName, roleWithArticle } from "../roles.js";
 import { propertyParams, describeProperty } from "./shared.js";
 import { DIRECTIONS, DIRECTION_LABELS } from "../../util/geometry.js";
 
@@ -27,7 +27,7 @@ const roleParam = (label, { any = false, multi = false } = {}) => ({
 });
 
 // «Cavaliere», «Nobile»: the author's own word for the role, between quotes so that it reads as a name.
-const quoted = (puzzle, roleId) => `«${roleName(puzzle, roleId)}»`;
+const quoted = (puzzle, roleId) => (getLanguage() === "en" ? roleName(puzzle, roleId) : `«${roleName(puzzle, roleId)}»`);
 
 function roleSatisfiesSentence(params, puzzle, negated) {
   const role = quoted(puzzle, params.roleId);
@@ -67,19 +67,27 @@ export const ROLES_CLUES = {
     describe: (params, puzzle) =>
       Array.isArray(params.roleId) && params.roleId.includes("*")
         ? t("Ha un ruolo.")
-        : Array.isArray(params.roleId)
-          ? t("Ha uno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
-          : params.roleId === "*"
-            ? t("Ha un ruolo.")
-            : t("È un {role}.", { role: roleName(puzzle, params.roleId) }),
+        : Array.isArray(params.roleId) && params.roleId.length === 1
+          ? t("È un {role}.", { role: roleWithArticle(puzzle, params.roleId[0]) })
+          : Array.isArray(params.roleId)
+            ? t("Ha uno di questi ruoli: {roles}.", {
+                roles: joinOr(params.roleId.map((id) => (getLanguage() === "en" ? roleWithArticle(puzzle, id) : roleName(puzzle, id)))),
+              })
+            : params.roleId === "*"
+              ? t("Ha un ruolo.")
+              : t("È un {role}.", { role: roleWithArticle(puzzle, params.roleId) }),
     negatedDescribe: (params, puzzle) =>
       Array.isArray(params.roleId) && params.roleId.includes("*")
         ? t("Non ha nessun ruolo.")
-        : Array.isArray(params.roleId)
-          ? t("Non ha nessuno di questi ruoli: {roles}.", { roles: joinOr(params.roleId.map((id) => roleName(puzzle, id))) })
-          : params.roleId === "*"
-            ? t("Non ha nessun ruolo.")
-            : t("Non è un {role}.", { role: roleName(puzzle, params.roleId) }),
+        : Array.isArray(params.roleId) && params.roleId.length === 1
+          ? t("Non è un {role}.", { role: roleWithArticle(puzzle, params.roleId[0]) })
+          : Array.isArray(params.roleId)
+            ? t("Non ha nessuno di questi ruoli: {roles}.", {
+                roles: joinOr(params.roleId.map((id) => (getLanguage() === "en" ? roleWithArticle(puzzle, id) : roleName(puzzle, id)))),
+              })
+            : params.roleId === "*"
+              ? t("Non ha nessun ruolo.")
+              : t("Non è un {role}.", { role: roleWithArticle(puzzle, params.roleId) }),
   },
   // «Ha lo stesso ruolo di Julia», «Ha un ruolo diverso da quello di Gino» (the two teams of the hockey final).
   sameRole: {

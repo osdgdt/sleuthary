@@ -1,7 +1,12 @@
-import { t } from "../../i18n/i18n.js";
+import { t, getLanguage } from "../../i18n/i18n.js";
+import { isSeaZone } from "../terrain.js";
 import { idsOf } from "../targetSets.js";
 import {
   targetLabel,
+  joinOr,
+  joinAnd,
+  whoClause,
+  onlyClause,
   propertyClause,
   propertyParams,
   optionalPropertyParams,
@@ -53,7 +58,7 @@ function peopleInOwnRoomSentence(params, puzzle) {
   if (!prop || prop === "male" || prop === "female") return `${head}.`;
   if (prop === "custom") {
     const condition = describeNestedClue(params.customClue, puzzle);
-    return condition ? t("{head} per cui vale: {condition}.", { head, condition }) : t("{head} che ?.", { head });
+    return condition ? t("{head} per cui vale: {condition}.", { head, condition: whoClause(condition) }) : t("{head} che ?.", { head });
   }
   let state;
   if (prop === "seated" || prop === "sittingOn") {
@@ -176,14 +181,24 @@ const notLineSentence = (params, puzzle, negated) => {
     : t("Non è nella stessa {noun} di {target}.", { noun, target });
 };
 
-const roomList = (ids, puzzle) => {
+// The rooms of a clue, as a list. English reads «A or B» when any of them will do and «A, B, and C» when they are counted together.
+const roomList = (ids, puzzle, joiner = "plain") => {
   const names = ids.map((id) => targetLabel(puzzle, id));
-  return names.length ? names.join(", ") : "?";
+  if (!names.length) return "?";
+  if (getLanguage() === "en") return joiner === "or" ? joinOr(names) : joiner === "and" ? joinAnd(names) : names.join(", ");
+  return names.join(", ");
+};
+
+// «Was at sea»: the chosen rooms are all of the water and ship rooms of the map.
+const isAllSea = (ids, puzzle) => {
+  const sea = puzzle.grid.zones.filter(isSeaZone).map((z) => z.id);
+  return ids.length > 1 && sea.length === ids.length && sea.every((id) => ids.includes(id));
 };
 
 const personNames = (params, puzzle) => {
   const names = (params.personIds || []).map((id) => targetLabel(puzzle, id));
-  return names.length ? names.join(", ") : "?";
+  if (!names.length) return "?";
+  return getLanguage() === "en" ? joinAnd(names) : names.join(", ");
 };
 
 // The sentences of `inOwnRoom` that its internal forms have no words for: «someone» / «only one other» with no property («anyone»).
@@ -248,7 +263,8 @@ export const ROOMS_CLUES = {
     describe: (params, puzzle) => {
       const rooms = idsOf(params.zoneId);
       if (rooms.length <= 1 && !params.count) return t("Si trova nella stanza {v}.", { v: targetLabel(puzzle, params.zoneId) });
-      const names = roomList(rooms, puzzle);
+      if (!params.count && isAllSea(rooms, puzzle)) return t("È in mare.");
+      const names = roomList(rooms, puzzle, params.count ? "and" : "or");
       if (!params.count) return t("È in una delle stanze {names}.", { names });
       if (params.count === 1 && !params._loose) return t("Nelle stanze {names} c'è solo lui.", { names }); // («almeno 1»: with the number)
       return t("Le persone nelle stanze {names} sono {count}, lui compreso.", { names, count: params.count });
@@ -256,7 +272,8 @@ export const ROOMS_CLUES = {
     negatedDescribe: (params, puzzle) => {
       const rooms = idsOf(params.zoneId);
       if (rooms.length <= 1 && !params.count) return t("Non si trova nella stanza {v}.", { v: targetLabel(puzzle, params.zoneId) });
-      const names = roomList(rooms, puzzle);
+      if (!params.count && isAllSea(rooms, puzzle)) return t("È a terra.");
+      const names = roomList(rooms, puzzle, params.count ? "and" : "or");
       if (!params.count) return t("Non è in nessuna delle stanze {names}.", { names });
       return t("Non è vero che le persone nelle stanze {names} sono {count}, lui compreso.", { names, count: params.count });
     },
@@ -425,7 +442,9 @@ export const ROOMS_CLUES = {
           return t("È l'unica persona accanto a {target}.", { target: targetLabel(puzzle, params.targetId) });
         case "custom": {
           const nested = describeNestedClue(params.customClue, puzzle);
-          return nested ? t("È l'unica persona per cui vale: {condition}.", { condition: nested }) : t("È l'unica persona che ?.");
+          return nested
+            ? t("È l'unica persona per cui vale: {condition}.", { condition: onlyClause(nested) })
+            : t("È l'unica persona che ?.");
         }
         case "several":
           return t("È l'unica persona che è {property}.", { property: describeProperty(params, puzzle) });

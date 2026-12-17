@@ -21,6 +21,7 @@ import { IDOL_CLUES } from "./clues/idol.js";
 import { NOTEBOOK_CLUES } from "./clues/notebook.js";
 import { compareName, lowerFirst } from "./clues/shared.js";
 import { t, getLanguage, withTense, getTense } from "../i18n/i18n.js";
+import { polishEn } from "../i18n/polishEn.js";
 
 // Each clue type declares its label, the shape of its params (for the builder UI),
 // and a describe() function for human-readable text. Predicate logic lives in
@@ -160,7 +161,7 @@ function rewordNumber(text, cmp, n) {
 
 // (in a case told backwards every clue says first which minute it speaks of)
 export function describeClue(original, puzzle, options) {
-  const said = sayClue(original, puzzle, options);
+  const said = getLanguage() === "en" ? polishEn(sayClue(original, puzzle, options)) : sayClue(original, puzzle, options);
   if (!puzzle?.grid || !hasTimeline(puzzle.grid)) return said;
   const owner = puzzle.characters.find((c) => c.id === original.characterId);
   return owner && !CLUE_TYPES[original.type]?.internal

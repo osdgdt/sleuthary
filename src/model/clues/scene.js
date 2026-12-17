@@ -1,5 +1,6 @@
 import { t } from "../../i18n/i18n.js";
 import {
+  bareClause,
   targetLabel,
   joinAnd,
   axisNoun,
@@ -170,8 +171,8 @@ function exactlyNWithPropertySentence(params, puzzle) {
       const condition = describeNestedClue(params.customClue, puzzle);
       if (!condition) return one ? t("Esattamente una persona che ?.") : t("Esattamente {count} persone che ?.", { count });
       return one
-        ? t("Esattamente una persona per cui vale: {condition}.", { condition })
-        : t("Esattamente {count} persone per cui vale: {condition}.", { count, condition });
+        ? t("Esattamente una persona per cui vale: {condition}.", { condition: bareClause(condition) })
+        : t("Esattamente {count} persone per cui vale: {condition}.", { count, condition: bareClause(condition) });
     }
     default:
       return one ? t("Esattamente una persona che ?.") : t("Esattamente {count} persone che ?.", { count });

@@ -13,17 +13,34 @@ import { describeClue } from "../clueTypes.js";
 import { isRoleTarget, parseRoleTarget } from "../roleTargets.js";
 import { roleName } from "../roles.js";
 import { t, getLanguage } from "../../i18n/i18n.js";
-import { zoneDisplayName } from "../placeNames.js";
+import { zoneDisplayName, zonePhraseEn } from "../placeNames.js";
+
+// English only. A nested clue is a sentence that starts with its verb («stood on a bed», «was an Outlaw»): it reads on by itself after
+// a person («Exactly one person was on a bed») or after «who»; anything else keeps the explicit «for whom this holds».
+const VERB_START = /^(is|was|are|were|stood|stands|has|had|did|does|rode|rides|sat|sits|can|could)\b/i;
+export const bareClause = (condition) =>
+  getLanguage() !== "en" || VERB_START.test(condition) ? condition : `for whom this holds: ${condition}`;
+export const whoClause = (condition) =>
+  getLanguage() !== "en" ? condition : VERB_START.test(condition) ? `who ${condition}` : `for whom this holds: ${condition}`;
+// «the only person on a bed»: the verb of «stood on a bed» / «was next to a table» goes away before a preposition.
+export const onlyClause = (condition) => {
+  if (getLanguage() !== "en") return condition;
+  const stripped = condition.replace(/^(?:stood|stands|was|were|is|are)\s+(?=(?:on|in|at|next|north|south|east|west|riding)\b)/i, "");
+  return stripped !== condition ? stripped : whoClause(condition);
+};
 
 // «A, B o C» / «A, B or C»: the words of a clue that speaks of a set (any one of them will do).
 export function joinOr(items) {
   if (items.length <= 1) return items[0] ?? "";
+  // (English lists of three or more take the serial comma: «A, B, or C»)
+  if (getLanguage() === "en" && items.length > 2) return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
   return t("{list} o {last}", { list: items.slice(0, -1).join(", "), last: items[items.length - 1] });
 }
 
 // «A, B e C» / «A, B and C»: the words for a set whose members are counted together.
 export function joinAnd(items) {
   if (items.length <= 1) return items[0] ?? "";
+  if (getLanguage() === "en" && items.length > 2) return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
   return t("{list} e {last}", { list: items.slice(0, -1).join(", "), last: items[items.length - 1] });
 }
 
@@ -37,7 +54,7 @@ export function targetLabel(puzzle, targetId) {
   const character = puzzle.characters.find((c) => c.id === targetId);
   if (character) return character.baseName ?? character.name; // (without the minute, in a case told backwards)
   const zone = puzzle.grid.zones.find((z) => z.id === targetId);
-  if (zone) return `"${zoneDisplayName(zone)}"`;
+  if (zone) return getLanguage() === "en" ? zonePhraseEn(zoneDisplayName(zone)) : `"${zoneDisplayName(zone)}"`;
   const object = puzzle.grid.objects.find((o) => o.id === targetId);
   if (object) return specificObjectPhrase(puzzle, object);
   return "?";
@@ -66,6 +83,14 @@ function specificObjectPhrase(puzzle, object) {
 // "una porta" / "a door". `article` stays the Italian indefinite article and
 // doubles as the dictionary key for the English one ("a"); the label is
 // already translated.
+// «a door», «an obelisk», «some debris» (the Italian partitive articles of things counted in the mass).
+const MASS_ARTICLES = new Set(["del", "dell'", "dei", "degli", "della", "delle"]);
+function englishArticle(def) {
+  if (def.articleEn) return def.articleEn;
+  if (MASS_ARTICLES.has(def.article)) return "some";
+  return /^[aeiou]/i.test(def.label) && !/^(uni|use|eu)/i.test(def.label) ? "an" : "a";
+}
+
 export function objectTypePhrase(typeId) {
   if (Array.isArray(typeId)) {
     // both halves of the car are «un'auto»
@@ -76,7 +101,7 @@ export function objectTypePhrase(typeId) {
   const def = OBJECT_TYPES[typeId];
   if (!def) return t("un oggetto");
   // "un'incudine" (no space after an elided article); English takes its own article ("an anvil").
-  const article = getLanguage() === "en" && def.articleEn ? def.articleEn : t(def.article);
+  const article = getLanguage() === "en" ? englishArticle(def) : t(def.article);
   return t("{article}{joiner}{label}", { article, joiner: article.endsWith("'") ? "" : " ", label: lowerLabel(def.label) });
 }
 
