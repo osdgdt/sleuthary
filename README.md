@@ -2,7 +2,7 @@
 
 🇬🇧 English version: [README.en.md](README.en.md) · L'app è disponibile in **italiano e inglese** (pulsante IT/EN in alto a destra; di default segue la lingua del browser).
 
-🌐 **Gioca online:** [osdgdt.github.io/murdoku](https://osdgdt.github.io/murdoku/) — nessuna installazione richiesta, funziona direttamente nel browser.
+🌐 **Gioca online:** [osdgdt.github.io/sleuthary](https://osdgdt.github.io/sleuthary/) — nessuna installazione richiesta, funziona direttamente nel browser.
 
 Editor e player per puzzle **Sleuthary**: un ibrido tra Sudoku e deduzione investigativa. Su una griglia si piazzano personaggi (uno per riga/colonna) rispettando indizi legati a una mappa con stanze, zone colorate e oggetti; una vittima va piazzata anch'essa, e a fine gioco si rivela l'assassino.
 

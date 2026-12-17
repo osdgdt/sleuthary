@@ -7,7 +7,7 @@ import { checkPageAreas, knownPages } from "./lib/i18n-pages.mjs";
 import { PAGE_AREAS } from "../src/i18n/areas.js";
 
 const root = path.resolve(import.meta.dirname, "..");
-const IGNORED = new Set(["EN", "IT", "🔎 Sleuthary", "github.com/osdgdt/murdoku/issues"]);
+const IGNORED = new Set(["EN", "IT", "🔎 Sleuthary", "github.com/osdgdt/sleuthary/issues"]);
 const missing = new Map();
 
 function walk(dir, out = []) {

@@ -5,7 +5,7 @@
 // stack, page, language, browser).
 import { t, getLanguage } from "../i18n/i18n.js";
 
-export const ISSUES_URL = "https://github.com/osdgdt/murdoku/issues/new";
+export const ISSUES_URL = "https://github.com/osdgdt/sleuthary/issues/new";
 const MAX_URL_LENGTH = 7000; // browsers and GitHub reject much longer URLs
 const MAX_BANNERS_PER_PAGE = 3;
 

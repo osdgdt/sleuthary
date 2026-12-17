@@ -1,6 +1,6 @@
 # Sleuthary
 
-🌐 **Play online:** [osdgdt.github.io/murdoku](https://osdgdt.github.io/murdoku/) — nothing to install, it runs in the browser (phone or desktop) and can be installed as an app.
+🌐 **Play online:** [osdgdt.github.io/sleuthary](https://osdgdt.github.io/sleuthary/) — nothing to install, it runs in the browser (phone or desktop) and can be installed as an app.
 
 Sleuthary is a hybrid of Sudoku and detective deduction. People are placed on a grid, **one per row and column at most**, following clues tied to a map of rooms and objects. The victim is placed too, and one rule always holds: **the victim is in a room with exactly one other person — the murderer.**
 
