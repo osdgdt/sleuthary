@@ -27,6 +27,10 @@ export const SEA_OBJECT_ART = {
   water:
     L(`<rect x="4" y="8" width="56" height="48" rx="7"/>`, "#8fd3e6", 1) +
     `<path d="M10 22C16 16 22 28 28 22S40 16 46 22 54 28 56 24M8 38C14 32 20 44 26 38S38 32 44 38 52 44 56 40" stroke="#e8fafc" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  trash_can:
+    L(`<path d="M16 20H48L44 54H20Z"/>`, "#6f9fb3", 1.5) +
+    L(`<rect x="12" y="14" width="40" height="8" rx="3"/>`, "#8fbbcc", 1) +
+    `<path d="M24 28V48M32 28V48M40 28V48" stroke="#4d7a8c" stroke-width="2.4" stroke-linecap="round"/>`,
   pond:
     L(`<rect x="4" y="8" width="56" height="48" rx="14"/>`, "#8fd3e6", 1) +
     `<path d="M12 24C18 18 24 30 30 24S42 18 48 24M12 40C18 34 24 46 30 40S42 34 48 40" stroke="#e8fafc" stroke-width="3" stroke-linecap="round" fill="none"/>` +

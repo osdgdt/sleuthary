@@ -76,6 +76,7 @@ export const NEWER_TYPE_IDS = new Set([
 export const NEWER_OBJECT_TYPE_IDS = new Set([
   "water",
   "pond",
+  "trash_can",
   "flag",
   "tee",
   "bus",
