@@ -347,3 +347,24 @@ li.forged { text-decoration: line-through; text-decoration-color: #b3261e; }
 @media (prefers-reduced-motion: reduce) {
   .time-walker { transition: none; }
 }
+
+/* The player's sets of cells (player/cellSets.js): a veil and a dashed frame in the set's colour, a dot for each further set. */
+.board-cell { --set-0: #e4572e; --set-1: #2e86ab; --set-2: #3bb273; --set-3: #a23b72; --set-4: #d99100; --set-5: #6c5ce7; }
+.board-cell[data-set-color="0"] { --set-color: var(--set-0); }
+.board-cell[data-set-color="1"] { --set-color: var(--set-1); }
+.board-cell[data-set-color="2"] { --set-color: var(--set-2); }
+.board-cell[data-set-color="3"] { --set-color: var(--set-3); }
+.board-cell[data-set-color="4"] { --set-color: var(--set-4); }
+.board-cell[data-set-color="5"] { --set-color: var(--set-5); }
+.board-cell.in-set { position: relative; }
+.set-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 2px dashed var(--set-color); background: color-mix(in srgb, var(--set-color) 22%, transparent); }
+.set-dot { position: absolute; bottom: 2px; width: 22%; height: 22%; border-radius: 50%; background: var(--dot-color); border: 1px solid #fff; }
+.set-dot:nth-child(1) { left: 2px; }
+.set-dot:nth-child(2) { left: 26%; }
+.set-dot:nth-child(3) { left: 50%; }
+.set-dot[data-set-color="0"] { --dot-color: var(--set-0); }
+.set-dot[data-set-color="1"] { --dot-color: var(--set-1); }
+.set-dot[data-set-color="2"] { --dot-color: var(--set-2); }
+.set-dot[data-set-color="3"] { --dot-color: var(--set-3); }
+.set-dot[data-set-color="4"] { --dot-color: var(--set-4); }
+.set-dot[data-set-color="5"] { --dot-color: var(--set-5); }

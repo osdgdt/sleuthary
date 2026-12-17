@@ -1,5 +1,6 @@
 import { isOccupiable } from "../model/grid.js";
 import { lineKeyFns, lineTracker } from "../model/sectors.js";
+import { emptySets, serializeSets, readSets, toggleInActiveSet, undoCellSetAction } from "./cellSets.js";
 
 export function createBoardState() {
   return {
@@ -13,6 +14,9 @@ export function createBoardState() {
     // zoneId -> { members: Set<characterId>, cells: Set<"row,col">, added: Map<characterId, ["row,col"]> } — a room kept for a
     // GROUP: nobody else can note, place or reserve there. `added` remembers the notes the reservation put on, to take them off.
     roomReservations: new Map(),
+    // Sets of cells kept highlighted by the player, each with a colour and a name (player/cellSets.js); `activeSetId` is the one
+    // the «set» tool adds to (not saved).
+    ...emptySets(),
     undoStack: [],
     stroke: null, // an object that identifies the press in progress, so that a dragged stroke is ONE undo step; not saved
     selectedTool: null, // {kind:'character', id} | {kind:'x'} | {kind:'erase'} | null (nothing: a finger scrolls the page)
@@ -53,6 +57,7 @@ export function serializeBoardState(state) {
       zoneId,
       { members: [...room.members], cells: [...room.cells], added: [...room.added] },
     ]),
+    cellSets: serializeSets(state),
     hintsUsed: state.hintsUsed,
     activeSeconds: state.activeSeconds,
     checks: state.checks,
@@ -81,6 +86,9 @@ export function deserializeBoardState(saved) {
         { members: new Set(room.members), cells: new Set(room.cells), added: new Map(room.added) },
       ])
     );
+    // Saved before the sets of cells existed: none.
+    state.cellSets = readSets(saved.cellSets);
+    state.activeSetId = state.cellSets[0]?.id ?? null;
     // Progress saved before this feature existed lacks `hintsUsed` — fall
     // back to 0 (assume hint-free) instead of leaving it undefined.
     state.hintsUsed = Number.isFinite(saved.hintsUsed) && saved.hintsUsed >= 0 ? saved.hintsUsed : 0;
@@ -432,6 +440,9 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
     return { ok: true };
   }
 
+  // the «set» tool: the cell goes into the active set, or out of it (a person, a cross or a note on it stay as they are)
+  if (tool.kind === "set") return toggleInActiveSet(state, row, col);
+
   if (tool.kind === "erase") {
     const occupant = occupiedBy(state, row, col);
     if (occupant) {
@@ -547,6 +558,8 @@ export function handleCellDrag(state, grid, row, col) {
     }
     return { ok: true };
   }
+
+  if (tool.kind === "set") return toggleInActiveSet(state, row, col, { paint: true }); // a stroke only adds
 
   if (tool.kind === "erase") {
     // Erasing is already a one-way removal (no toggle), so it's inherently
@@ -828,6 +841,8 @@ export function undo(state) {
   } else if (action.type === "unreserve") {
     for (const k of action.cells) state.reservations.set(k, action.characterId);
     if (action.lineKey) state.reservedLines.set(action.lineKey, action.characterId);
+  } else {
+    undoCellSetAction(state, action); // the sets of cells (player/cellSets.js)
   }
 }
 

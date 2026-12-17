@@ -14,6 +14,7 @@ import { characterColor } from "../model/puzzle.js";
 import { key, occupiedBy, lineSummaries, freeCounts } from "./board.js";
 import { shadeTakenLines, watchBoardHover } from "./boardAids.js";
 import { cellAriaLabel } from "./announcements.js";
+import { setsAt } from "./cellSets.js";
 import { t } from "../i18n/i18n.js";
 import { floatingShipZones, hideFloatingShips } from "../model/terrain.js";
 import { zoneDisplayName } from "../model/placeNames.js";
@@ -157,7 +158,10 @@ const HINT_MARKS = ".hint-target,.hint-info,.hint-culprit";
 function cellSignature(state, row, col, selectedId) {
   const k = key(row, col);
   const reserved = state.reservations.get(k);
-  const tail = reserved ? `@${reserved}` : "";
+  const inSets = setsAt(state, row, col)
+    .map((set) => `${set.color}:${set.name}`)
+    .join("|");
+  const tail = (reserved ? `@${reserved}` : "") + (inSets ? `~${inSets}` : "");
   const occupant = occupiedBy(state, row, col);
   if (occupant) return `o:${occupant}${tail}`;
   if (state.xMarks.has(k)) return `x${tail}`;
@@ -177,6 +181,7 @@ const labelSignature = (entries, selectedId, reservedBy, free) =>
 function paintCell(cellNode, puzzle, state, row, col, selectedId, baseLabel) {
   cellNode.setAttribute("aria-label", cellAriaLabel(baseLabel, puzzle, state, row, col));
   paintReservation(cellNode, puzzle, state.reservations.get(key(row, col)));
+  paintSets(cellNode, state, row, col);
   const occupant = occupiedBy(state, row, col);
   if (occupant) {
     const character = puzzle.characters.find((c) => c.id === occupant);
@@ -203,6 +208,25 @@ function paintCell(cellNode, puzzle, state, row, col, selectedId, baseLabel) {
   }
 }
 
+// A cell in one or more of the player's sets (cellSets.js): a veil and a dashed frame in the colour of the first, a small dot for
+// each further one, and the names in its title.
+function paintSets(cellNode, state, row, col) {
+  const sets = setsAt(state, row, col);
+  if (sets.length === 0) return;
+  cellNode.classList.add("in-set");
+  cellNode.dataset.setColor = String(sets[0].color);
+  const layer = document.createElement("span");
+  layer.className = "set-layer";
+  layer.setAttribute("aria-hidden", "true");
+  for (const set of sets.slice(1)) {
+    const dot = document.createElement("i");
+    dot.className = "set-dot";
+    dot.dataset.setColor = String(set.color);
+    layer.appendChild(dot);
+  }
+  cellNode.appendChild(layer);
+}
+
 // A reserved cell: a border in the character's colour and their initial in a corner.
 function paintReservation(cellNode, puzzle, characterId) {
   const character = characterId && puzzle.characters.find((c) => c.id === characterId);
@@ -218,9 +242,15 @@ function paintReservation(cellNode, puzzle, characterId) {
 
 function clearCell(cellNode) {
   for (const child of [...cellNode.children])
-    if (child.classList.contains("char-token") || child.classList.contains("candidate-grid") || child.classList.contains("reserve-tag"))
+    if (
+      child.classList.contains("char-token") ||
+      child.classList.contains("candidate-grid") ||
+      child.classList.contains("reserve-tag") ||
+      child.classList.contains("set-layer")
+    )
       child.remove();
-  cellNode.classList.remove("x-mark", "notes-compact", "notes-corner", "reserved");
+  cellNode.classList.remove("x-mark", "notes-compact", "notes-corner", "reserved", "in-set");
+  delete cellNode.dataset.setColor;
   cellNode.style.removeProperty("--reserve-color");
 }
 

@@ -5,6 +5,7 @@ import { objectIcon, sideLabel } from "../model/icons.js";
 import { edgeObjectsAt, objectsAtCell } from "../model/grid.js";
 import { zoneDisplayName } from "../model/placeNames.js";
 import { key } from "./board.js";
+import { setsAt } from "./cellSets.js";
 import { localCol } from "../model/timeline.js";
 import { t } from "../i18n/i18n.js";
 
@@ -31,6 +32,8 @@ export function describeCellContent(puzzle, state, row, col) {
   }
   const holder = state.reservations?.get(key(row, col));
   if (holder) parts.push(t("riservata a {name}", { name: nameOf(puzzle, holder) }));
+  const sets = setsAt(state, row, col);
+  if (sets.length > 0) parts.push(t("insieme: {names}", { names: sets.map((set) => set.name).join(", ") }));
   for (const object of objectsAtCell(puzzle.grid, row, col)) {
     const def = objectIcon(object.typeId);
     if (def) parts.push(def.label);

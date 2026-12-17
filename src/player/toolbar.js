@@ -7,6 +7,7 @@ import { genderMarks, genderWord } from "./genderMark.js";
 import { t } from "../i18n/i18n.js";
 import { baseName, momentOf } from "../model/timeline.js";
 import { rosterOf } from "./timelineView.js";
+import { SET_COLORS, MAX_NAME } from "./cellSets.js";
 
 const chipLabel = (character, placed) =>
   character.name +
@@ -19,9 +20,80 @@ export function renderToolbar(toolbarEl, puzzle, state, handlers) {
   // Built once per case; after that only what a move can change is updated in place (which chip is selected, who is already
   // placed): rebuilding ~250 nodes of icons at every move, and putting the focus back on a chip (which also fired its hover
   // preview on a board about to be drawn again), was a good part of the wait on a phone.
-  if (toolbarEl.__builtFor === puzzle && toolbarEl.isConnected && updateToolbar(toolbarEl, puzzle, state)) return;
+  if (toolbarEl.__builtFor === puzzle && toolbarEl.isConnected && updateToolbar(toolbarEl, puzzle, state)) {
+    renderSetPanel(toolbarEl, state, handlers);
+    return;
+  }
   keepFocus(toolbarEl, ".char-chip", () => buildToolbar(toolbarEl, puzzle, state, handlers));
   toolbarEl.__builtFor = puzzle;
+  renderSetPanel(toolbarEl, state, handlers);
+}
+
+// The panel of the «set» tool (only shown while it is selected): the player's sets of cells, each with its colour and name, and
+// what can be done with them. It is drawn anew at each change, which is cheap (at most SET_COLORS buttons).
+// `handlers.sets`: { create, select(id), rename(id, name), clear(id), remove(id), clearAll }.
+function renderSetPanel(toolbarEl, state, handlers) {
+  let panel = toolbarEl.querySelector(".set-panel");
+  if (!panel) {
+    panel = el("div", { class: "set-panel hidden", role: "group", "aria-label": t("Insiemi di caselle") });
+    toolbarEl.appendChild(panel);
+  }
+  const on = state.selectedTool?.kind === "set";
+  panel.classList.toggle("hidden", !on);
+  if (!on || !handlers.sets) return;
+  const actions = handlers.sets;
+  clear(panel);
+  const active = state.cellSets.find((set) => set.id === state.activeSetId);
+  const list = el("div", { class: "set-list" });
+  for (const set of state.cellSets) {
+    const isActive = set.id === state.activeSetId;
+    list.appendChild(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "set-chip" + (isActive ? " selected" : ""),
+          "aria-pressed": String(isActive),
+          "data-set-color": String(set.color),
+          onClick: () => actions.select(set.id),
+        },
+        [el("span", { class: "set-swatch", "aria-hidden": "true" }), `${set.name} (${set.cells.size})`]
+      )
+    );
+  }
+  const full = state.cellSets.length >= SET_COLORS;
+  list.appendChild(
+    el(
+      "button",
+      {
+        type: "button",
+        class: "set-add",
+        disabled: full,
+        title: full ? t("Ci sono già {n} insiemi", { n: SET_COLORS }) : undefined,
+        onClick: actions.create,
+      },
+      t("+ Nuovo insieme")
+    )
+  );
+  panel.appendChild(list);
+  if (active) {
+    const name = el("input", {
+      type: "text",
+      class: "set-name",
+      maxlength: String(MAX_NAME),
+      value: active.name,
+      "aria-label": t("Nome dell'insieme"),
+      onChange: (e) => actions.rename(active.id, e.target.value),
+    });
+    panel.appendChild(
+      el("div", { class: "set-actions" }, [
+        name,
+        el("button", { type: "button", onClick: () => actions.clear(active.id) }, t("Svuota")),
+        el("button", { type: "button", onClick: () => actions.remove(active.id) }, t("Elimina")),
+        el("button", { type: "button", onClick: actions.clearAll }, t("Pulisci tutti gli insiemi")),
+      ])
+    );
+  }
 }
 
 // «Nota | Piazza | Riserva»: what a tap does with a character selected. Only shown then.
@@ -40,7 +112,7 @@ function updatePenMode(toolbarEl, state) {
 // -> false when the toolbar does not look as expected (then it is rebuilt)
 function updateToolbar(toolbarEl, puzzle, state) {
   const chips = [...toolbarEl.querySelectorAll(".char-chip")];
-  if (chips.length !== puzzle.characters.length + 4) return false;
+  if (chips.length !== puzzle.characters.length + 5) return false;
   const tool = state.selectedTool;
   const setSelected = (chip, on) => {
     chip.classList.toggle("selected", on);
@@ -55,10 +127,11 @@ function updateToolbar(toolbarEl, puzzle, state) {
     setSelected(chip, tool?.kind === "character" && tool.id === character.id);
     chip.setAttribute("aria-label", chipLabel(character, placed));
   });
-  const extra = chips.length - 4; // after the characters: cross, eraser, scroll, undo
+  const extra = chips.length - 5; // after the characters: cross, eraser, set of cells, scroll, undo
   setSelected(chips[extra], tool?.kind === "x");
   setSelected(chips[extra + 1], tool?.kind === "erase");
-  setSelected(chips[extra + 2], !tool);
+  setSelected(chips[extra + 2], tool?.kind === "set");
+  setSelected(chips[extra + 3], !tool);
   updatePenMode(toolbarEl, state);
   // the one tab stop of the toolbar: the selected tool, else the first (a chip that has the focus keeps it)
   const current = chips.find((c) => c.classList.contains("selected")) || chips.find((c) => !c.hidden);
@@ -162,6 +235,22 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         onKeydown: onActivateKey(selectErase),
       },
       t("🧹 Gomma")
+    )
+  );
+  const selectSet = () => selectTool({ kind: "set" });
+  row.appendChild(
+    el(
+      "div",
+      {
+        class: "char-chip" + (state.selectedTool?.kind === "set" ? " selected" : ""),
+        tabindex: "-1",
+        role: "button",
+        "aria-pressed": String(state.selectedTool?.kind === "set"),
+        "aria-label": t("Insiemi di caselle"),
+        onClick: selectSet,
+        onKeydown: onActivateKey(selectSet),
+      },
+      t("▦ Insieme")
     )
   );
   const selectScroll = () => selectTool(null);

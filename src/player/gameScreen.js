@@ -38,6 +38,7 @@ import { snapshotBoard, describeBoardChange, describeSelection } from "./announc
 import { describeClue } from "../model/clueTypes.js";
 import { rolesSummary } from "../model/roles.js";
 import { startProgress } from "../util/progressBanner.js";
+import { SET_COLORS, createCellSet, selectCellSet, renameCellSet, clearCellSet, deleteCellSet, clearAllCellSets } from "./cellSets.js";
 import { notifyInTitle } from "../util/tabTitle.js";
 import { t } from "../i18n/i18n.js";
 import { readJson, writeJson } from "../storage/storage.js";
@@ -176,7 +177,10 @@ export function createGameScreen({
       }
     } else if (tool?.kind === "x") announce(t("Strumento: segna X"));
     else if (tool?.kind === "erase") announce(t("Strumento: gomma"));
-    else if (!tool) announce(t("Nessuno strumento: il dito scorre la pagina"));
+    else if (tool?.kind === "set") {
+      if (state.cellSets.length === 0) createCellSet(state); // the first set is there at once: a tap on the map already adds to it
+      announce(t("Strumento: insiemi di caselle"));
+    } else if (!tool) announce(t("Nessuno strumento: il dito scorre la pagina"));
     const pinned = puzzle.clues.find((c) => c.id === pinnedClueId);
     if (pinned && pinned.characterId && !(tool?.kind === "character" && tool.id === pinned.characterId)) pinnedClueId = null; // the pin follows its character
     renderToolbar();
@@ -210,7 +214,26 @@ export function createGameScreen({
   }
 
   function renderToolbar() {
-    renderToolbarChips(toolbarEl, puzzle, state, { selectTool, showCharacterHover, clearHover, setPenMode, undo: () => undoBtn.click() });
+    const setAction = (run) => applyBoardChange(() => run() ?? { ok: true });
+    const sets = {
+      create: () => setAction(() => createCellSet(state)),
+      select: (id) => {
+        selectCellSet(state, id);
+        renderToolbar();
+      },
+      rename: (id, name) => setAction(() => renameCellSet(state, id, name)),
+      clear: (id) => setAction(() => clearCellSet(state, id)),
+      remove: (id) => setAction(() => deleteCellSet(state, id)),
+      clearAll: () => setAction(() => clearAllCellSets(state)),
+    };
+    renderToolbarChips(toolbarEl, puzzle, state, {
+      selectTool,
+      showCharacterHover,
+      clearHover,
+      setPenMode,
+      undo: () => undoBtn.click(),
+      sets,
+    });
   }
 
   // The lit cells: where a person can still be, by all of their clues and the player's own marks. The rest of the board dims
@@ -351,6 +374,8 @@ export function createGameScreen({
       const name = puzzle.characters.find((c) => c.id === result.by)?.name ?? "";
       return t("Riservata a {name}: per cambiarla usa la gomma o annulla", { name });
     }
+    if (result.reason === "too-many-sets") return t("Ci sono già {n} insiemi: eliminane uno per farne un altro", { n: SET_COLORS });
+    if (result.reason === "no-set") return t("Prima fai un insieme: «+ Nuovo insieme»");
     if (result.reason === "room-reserved") return t("Stanza riservata a un gruppo: lo si cambia nel pannello delle stanze");
     const who = puzzle.characters.find((c) => c.id === result.by)?.name ?? "";
     if (result.reason === "room-occupied") return t("In questa stanza c'è già {name}", { name: who });
@@ -869,6 +894,8 @@ export function createGameScreen({
       setPenMode(state.penMode === "place" ? "note" : "place");
     } else if (key === "r" && state.selectedTool?.kind === "character") {
       setPenMode(state.penMode === "reserve" ? "note" : "reserve");
+    } else if (key === "s") {
+      selectTool({ kind: "set" });
     } else if (key === "x") {
       selectTool({ kind: "x" });
     } else if (key === "e") {

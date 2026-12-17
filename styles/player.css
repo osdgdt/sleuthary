@@ -772,3 +772,18 @@
 .theme-toggle.aids-toggle { width: auto; padding: 0 0.7em; font-size: 0.8rem; white-space: nowrap; }
 .theme-toggle.aids-toggle[aria-pressed="false"] { opacity: 0.7; }
 .btn[hidden] { display: none; }
+
+/* The panel of the «set» tool (player/toolbar.js): the player's sets of cells, with their colour. */
+.set-panel { --set-0: #e4572e; --set-1: #2e86ab; --set-2: #3bb273; --set-3: #a23b72; --set-4: #d99100; --set-5: #6c5ce7; display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+.set-panel.hidden { display: none; }
+.set-list, .set-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.set-chip { display: inline-flex; align-items: center; gap: 0.4rem; }
+.set-chip.selected { outline: 2px solid currentColor; }
+.set-swatch { width: 0.9em; height: 0.9em; border-radius: 3px; border: 2px dashed var(--chip-color); background: color-mix(in srgb, var(--chip-color) 35%, transparent); }
+.set-chip[data-set-color="0"] { --chip-color: var(--set-0); }
+.set-chip[data-set-color="1"] { --chip-color: var(--set-1); }
+.set-chip[data-set-color="2"] { --chip-color: var(--set-2); }
+.set-chip[data-set-color="3"] { --chip-color: var(--set-3); }
+.set-chip[data-set-color="4"] { --chip-color: var(--set-4); }
+.set-chip[data-set-color="5"] { --chip-color: var(--set-5); }
+.set-name { min-width: 10rem; }
