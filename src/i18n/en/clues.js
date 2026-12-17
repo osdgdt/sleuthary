@@ -1,6 +1,27 @@
 // Clue sentences are written to open with a verb from the negation table in
 // model/clueTypes.js (Is / Was / Shares / Stands...), so "Non…" negation works.
 export default {
+  "Ogni stanza scelta ha un numero pari/dispari di persone": "Every chosen room has an even/odd number of people",
+  "pari (zero compreso)": "even (zero included)",
+  dispari: "odd",
+  "Numero di persone": "Number of people",
+  "Le stanze": "The rooms",
+  "Le stanze {rooms} hanno un numero dispari di persone.": "Rooms {rooms} have an odd number of people.",
+  "Le stanze {rooms} hanno un numero pari di persone (zero compreso).": "Rooms {rooms} have an even number of people (zero included).",
+  "È in una stanza che viene dopo/prima (nell'elenco delle stanze) di quella di":
+    "Is in a room that comes after/before (in the list of rooms) the room of",
+  "dopo quella di": "after the room of",
+  "prima di quella di": "before the room of",
+  "subito dopo quella di": "right after the room of",
+  "subito prima di quella di": "right before the room of",
+  "Rispetto a": "Compared with",
+  "È in una stanza con un numero più basso di quella di {v}.": "Is in a room with a lower number than the room of {v}.",
+  "È nella stanza subito dopo quella di {v}.": "Is in the room right after the room of {v}.",
+  "È nella stanza subito prima di quella di {v}.": "Is in the room right before the room of {v}.",
+  "È in una stanza con un numero più alto di quella di {v}.": "Is in a room with a higher number than the room of {v}.",
+  "Quante persone sono a nord/sud/est/ovest di lui/lei": "How many people are north/south/east/west of them",
+  "{exact} {n} persone {side} di lui/lei verificano: {nested}.": "{exact} {n} people {side} of them satisfy: {nested}.",
+  "{exact} {n} persone {who} sono {side} di lui/lei.": "{exact} {n} people {who} are {side} of them.",
   "Indizio sconosciuto.": "Unknown clue.",
   "Indizio incompleto.": "Incomplete clue.",
   "Due indizi uniti da «oppure» o «e inoltre» (indizio composto)": "Two clues joined by “or” or “and also” (compound clue)",
@@ -170,7 +191,6 @@ export default {
     "A sentence about people who are not named: how many, where, whether there is one.",
   "Chi ha un ruolo": "Whoever has a role",
   "Una frase su tutte le persone con un certo ruolo nascosto.": "A sentence about everybody with a certain hidden role.",
-  "Le stanze": "The rooms",
   "Una frase sulle stanze: quante sono vuote, quanto sono grandi.": "A sentence about the rooms: how many are empty, how big they are.",
   Combinare: "Combine",
   "Due indizi uniti da «oppure» o da «e inoltre».": "Two clues joined by “or” or by “and also”.",
@@ -237,7 +257,6 @@ export default {
   Parità: "Parity",
   "Si trova in una {axis} {parity} (contando da 1, come le etichette {labels}).":
     "Is in an {parity} {axis} (counting from 1, like the {labels} labels).",
-  dispari: "odd",
   pari: "even",
   "Condivide riga/colonna con": "Shares a row/column with",
   Asse: "Axis",

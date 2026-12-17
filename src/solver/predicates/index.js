@@ -5,6 +5,7 @@ import { builders as logic } from "./logic.js";
 import { posOfCharacter, zoneAt, victimId } from "./helpers.js";
 import { sealRulePredicate } from "./seals.js";
 import { builders as roles, roleRulePredicate } from "./roles.js";
+import { builders as order } from "./order.js";
 import { builders as terrain } from "./terrain.js";
 import { builders as placeNames } from "./placeNames.js";
 import { builders as floors } from "./floors.js";
@@ -40,6 +41,7 @@ const BUILDERS = {
   ...scene,
   ...logic,
   ...roles,
+  ...order,
   ...terrain,
   ...placeNames,
   ...floors,

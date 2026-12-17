@@ -5,6 +5,7 @@ import { ROOMS_CLUES } from "./clues/rooms.js";
 import { SCENE_CLUES } from "./clues/scene.js";
 import { LOGIC_CLUES } from "./clues/logic.js";
 import { ROLES_CLUES } from "./clues/roles.js";
+import { ORDER_CLUES } from "./clues/order.js";
 import { TERRAIN_CLUES } from "./clues/terrain.js";
 import { PLACE_NAME_CLUES } from "./clues/placeNames.js";
 import { FLOOR_CLUES } from "./clues/floors.js";
@@ -48,6 +49,7 @@ export const CLUE_TYPES = {
   ...LOGIC_CLUES,
   ...ROLES_CLUES,
   ...PIECE_CLUES,
+  ...ORDER_CLUES,
   ...TERRAIN_CLUES,
   ...PLACE_NAME_CLUES,
   ...FLOOR_CLUES,

@@ -19,6 +19,9 @@ export function rng(seed) {
 // Clue types added after the seeded cases and the benchmark baseline were fixed: drawing them too would shift every random choice
 // (and so change every case), so they stay out of the random pool and have a test of their own (test-nature.js...).
 export const NEWER_TYPE_IDS = new Set([
+  "roomsParity",
+  "zoneOrder",
+  "countInDirection",
   "nextToSameKind",
   "carNeighbours",
   "everyObjectTypeNear",
@@ -71,6 +74,10 @@ export const NEWER_TYPE_IDS = new Set([
 ]);
 // Same for object types added later (the horse and the mud puddle are standable, so they join every "on an object of type" enum).
 export const NEWER_OBJECT_TYPE_IDS = new Set([
+  "water",
+  "flag",
+  "tee",
+  "bus",
   "gold",
   "mine_cart",
   "camel",

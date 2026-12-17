@@ -108,6 +108,12 @@ export const OBJECT_TYPES = {
   rock: { label: t("Masso"), article: "un", group: "sea", icon: paperSvg(OBJECT_ART.rock) },
   rope: { label: t("Corda arrotolata"), article: "una", group: "sea", icon: paperSvg(OBJECT_ART.rope) },
 
+  // The golf course, the zoo, the street: you can stand in the water, on the flag, on a tee and in the bus.
+  water: { label: t("Acqua"), article: "dell'", occupiable: true, group: "nature", icon: paperSvg(OBJECT_ART.water) },
+  flag: { label: t("Bandierina"), article: "una", occupiable: true, group: "nature", icon: paperSvg(OBJECT_ART.flag) },
+  tee: { label: t("Piazzola di partenza"), article: "una", occupiable: true, group: "nature", icon: paperSvg(OBJECT_ART.tee) },
+  bus: { label: t("Autobus"), article: "un", occupiable: true, group: "nature", icon: paperSvg(OBJECT_ART.bus) },
+
   // The frontier and the ice age: all of them fill their cell. The mammoth is an animal; a big one takes several cells.
   sack: { label: t("Sacco"), article: "un", group: "nature", icon: paperSvg(OBJECT_ART.sack) },
   dynamite: { label: t("Dinamite"), article: "della", group: "nature", icon: paperSvg(OBJECT_ART.dynamite) },

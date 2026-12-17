@@ -24,6 +24,22 @@ export const SEA_OBJECT_ART = {
     `<circle cx="16" cy="20" r="1.6" fill="#c9ad66"/><circle cx="34" cy="16" r="1.4" fill="#c9ad66"/><circle cx="48" cy="30" r="1.8" fill="#c9ad66"/>` +
     `<circle cx="24" cy="38" r="1.6" fill="#c9ad66"/><circle cx="42" cy="46" r="1.4" fill="#c9ad66"/><circle cx="12" cy="46" r="1.2" fill="#c9ad66"/>`,
 
+  water:
+    L(`<rect x="4" y="8" width="56" height="48" rx="7"/>`, "#8fd3e6", 1) +
+    `<path d="M10 22C16 16 22 28 28 22S40 16 46 22 54 28 56 24M8 38C14 32 20 44 26 38S38 32 44 38 52 44 56 40" stroke="#e8fafc" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  flag:
+    L(`<rect x="29" y="8" width="4" height="44" rx="2"/>`, "#e8e0d0", 1) +
+    L(`<path d="M33 10L54 18 33 26Z"/>`, "#d24a3a", 1.4) +
+    L(`<ellipse cx="31" cy="52" rx="12" ry="5"/>`, "#7fb77a", 1),
+  tee:
+    L(`<ellipse cx="32" cy="44" rx="24" ry="14"/>`, "#7fb77a", 1.4) +
+    L(`<ellipse cx="32" cy="34" rx="6" ry="5"/>`, "#ffffff", 1) +
+    `<rect x="31" y="38" width="2" height="8" fill="#e8b84a"/>`,
+  bus:
+    L(`<rect x="3" y="14" width="58" height="36" rx="8"/>`, "#b9c4ee") +
+    `<rect x="9" y="20" width="12" height="10" rx="2" fill="#f4f8ff"/><rect x="26" y="20" width="12" height="10" rx="2" fill="#f4f8ff"/><rect x="43" y="20" width="12" height="10" rx="2" fill="#f4f8ff"/>` +
+    `<circle cx="16" cy="50" r="5" fill="#3b4256"/><circle cx="48" cy="50" r="5" fill="#3b4256"/>`,
+
   // ---- they block the cell
   crate:
     L(`<rect x="8" y="10" width="48" height="44" rx="3"/>`, "#b98550") +

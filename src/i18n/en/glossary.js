@@ -1,5 +1,11 @@
 // English text of the clue glossary (src/glossary/): Italian source -> English.
 export default {
+  "Ognuna delle stanze scelte ha un numero pari (zero compreso) oppure dispari di persone: si guarda ogni stanza per conto suo. Serve per le regole come «le buche pari hanno un numero pari di persone».":
+    "Each of the chosen rooms has an even (zero included) or an odd number of people: every room is looked at on its own. It is for rules such as “even-numbered holes have an even number of people”.",
+  "Le stanze hanno un ordine, quello dell'elenco delle stanze del caso (come le buche di un percorso di golf: Buca 1, Buca 2…). Il personaggio sta in una stanza che viene dopo, prima, subito dopo o subito prima di quella dell'altra persona.":
+    "The rooms have an order: that of the list of rooms of the case (like the holes of a golf course: Hole 1, Hole 2…). The character is in a room that comes after, before, right after or right before the room of the other person.",
+  "Si contano le persone che stanno da una parte del personaggio (tutte le colonne a ovest di lui, o tutte le righe a nord…), a qualunque distanza, e si guarda solo chi ha la caratteristica scelta. Il numero deve essere quello dell'indizio.":
+    "The people on one side of the character are counted (all the columns west of them, or all the rows north…), at any distance, looking only at those with the chosen feature. The number must be the one of the clue.",
   // example world (the stock cast: Anna, Bruno and Carla are translated in en/tutorial.js)
   Dario: "David",
   Salotto: "Lounge",

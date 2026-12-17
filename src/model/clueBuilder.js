@@ -84,6 +84,8 @@ const WHERE = {
   directionOfOnlyOne: ["owner", "target"],
   directionOfAll: ["owner", "target"],
   directionOfRoomPerson: ["owner", "target"],
+  zoneOrder: ["owner", "target"],
+  countInDirection: ["owner", "company"],
   extremeInDirection: ["owner", "target"],
   onlyPersonNear: ["owner", "target"],
   floorOrder: ["owner", "target"],
@@ -125,6 +127,7 @@ const WHERE = {
   roleAllInRoom: ["role", "roleAbout"],
   // le stanze
   roomsWithStateCount: ["rooms", "roomsAbout"],
+  roomsParity: ["rooms", "roomsAbout"],
   differentPeopleCounts: ["rooms", "roomsAbout"],
   emptyRoomsSameSize: ["rooms", "roomsAbout"],
   sameRoomSizeAs: ["rooms", "roomsAbout"],

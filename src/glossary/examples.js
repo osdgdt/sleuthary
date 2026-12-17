@@ -1124,6 +1124,45 @@ export const ENTRIES = [
     falseCast: { c: [4, 2] },
   },
   {
+    id: "roomsParity",
+    type: "roomsParity",
+    family: "scene",
+    owner: null,
+    params: { parity: "odd", zoneIds: ["@z:A", "@z:B"] },
+    explain: () =>
+      t(
+        "Ognuna delle stanze scelte ha un numero pari (zero compreso) oppure dispari di persone: si guarda ogni stanza per conto suo. Serve per le regole come «le buche pari hanno un numero pari di persone»."
+      ),
+    world: { map: FOUR_ROOMS, rooms: ROOM_NAMES, cast: { a: { at: [0, 1] }, b: { at: [2, 0] }, c: { at: [1, 4] } } },
+    falseCast: { c: [1, 2] },
+  },
+  {
+    id: "zoneOrder",
+    type: "zoneOrder",
+    family: "direction",
+    owner: "a",
+    params: { relation: "after", targetId: "@c:b" },
+    explain: () =>
+      t(
+        "Le stanze hanno un ordine, quello dell'elenco delle stanze del caso (come le buche di un percorso di golf: Buca 1, Buca 2…). Il personaggio sta in una stanza che viene dopo, prima, subito dopo o subito prima di quella dell'altra persona."
+      ),
+    world: { map: FOUR_ROOMS, rooms: ROOM_NAMES, cast: { a: { at: [2, 0] }, b: { at: [0, 1] } } },
+    falseCast: { a: [1, 0] },
+  },
+  {
+    id: "countInDirection",
+    type: "countInDirection",
+    family: "direction",
+    owner: "a",
+    params: { direction: "west", count: 2 },
+    explain: () =>
+      t(
+        "Si contano le persone che stanno da una parte del personaggio (tutte le colonne a ovest di lui, o tutte le righe a nord…), a qualunque distanza, e si guarda solo chi ha la caratteristica scelta. Il numero deve essere quello dell'indizio."
+      ),
+    world: { map: OPEN, cast: { a: { at: [2, 3] }, b: { at: [0, 0] }, c: { at: [3, 1] } } },
+    falseCast: { c: [3, 4] },
+  },
+  {
     id: "roomsWithStateCount",
     type: "roomsWithStateCount",
     family: "scene",
