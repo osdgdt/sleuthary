@@ -265,6 +265,17 @@ function solvePlacements(
     !usedRows.has(rowKey(row, col)) && !usedCols.has(colKey(row, col)) && !(pillarKey && usedPillars.has(pillarKey(row, col)));
 
   // How many cells `character` still has (stops counting at `limit`).
+  // How many clues name each person (as owner or in a parameter): the tie-break of the variable ordering.
+  const degree = new Map(characters.map((c) => [c.id, 0]));
+  for (const clue of puzzle.clues || []) {
+    const named = new Set([clue.characterId]);
+    JSON.stringify(clue.params || {}, (_key, value) => {
+      if (typeof value === "string" && degree.has(value)) named.add(value);
+      return value;
+    });
+    for (const id of named) if (degree.has(id)) degree.set(id, degree.get(id) + 1);
+  }
+
   function countFree(character, limit) {
     let n = 0;
     for (const cell of candidates.get(character.id)) {
@@ -593,11 +604,12 @@ function solvePlacements(
     // Ties keep the static `order` (victim first), so the choice is deterministic.
     let next = null;
     let fewest = Infinity;
+    // On a tie, the one named by more clues goes first (the "degree" tie-break): its placement narrows the most others.
     for (const character of order) {
       if (placementMap.has(character.id)) continue;
-      const free = countFree(character, fewest);
+      const free = countFree(character, fewest + 1);
       if (free === 0) return;
-      if (free < fewest) {
+      if (free < fewest || (free === fewest && degree.get(character.id) > degree.get(next.id))) {
         fewest = free;
         next = character;
       }

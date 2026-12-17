@@ -15,9 +15,14 @@ export const builders = {
         const z = zoneAt(puzzle, pos);
         if (counts.has(z)) counts.set(z, counts.get(z) + 1);
       }
+      let wrong = 0;
+      let placed = 0;
+      for (const n of counts.values()) if (n % 2 !== wantedRest) wrong++;
+      for (const c of puzzle.characters) if (posOfCharacter(pm, c.id)) placed++;
+      // each person still to place can put right the parity of one room at most
+      if (wrong > puzzle.characters.length - placed) return false;
       if (!isComplete) return undefined;
-      for (const n of counts.values()) if (n % 2 !== wantedRest) return false;
-      return true;
+      return wrong === 0;
     };
   },
 
