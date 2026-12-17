@@ -139,7 +139,7 @@ function rulesSection() {
   return section(
     "rules",
     t("Le regole in breve"),
-    t("Murdoku è un po' Sudoku e un po' giallo: devi collocare tutte le persone su una griglia e scoprire chi ha ucciso la vittima."),
+    t("Sleuthary è un po' Sudoku e un po' giallo: devi collocare tutte le persone su una griglia e scoprire chi ha ucciso la vittima."),
     [
       el("div", { class: "tt-rules" }, [
         el("ol", { class: "tt-rule-list" }, [
@@ -524,7 +524,7 @@ function render() {
       el(
         "p",
         { class: "lede" },
-        t("Impara Murdoku in cinque minuti: le regole, un caso piccolo risolto passo per passo e qualche trucco.")
+        t("Impara Sleuthary in cinque minuti: le regole, un caso piccolo risolto passo per passo e qualche trucco.")
       ),
     ])
   );

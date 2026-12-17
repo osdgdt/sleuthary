@@ -6,7 +6,7 @@
 // a case together (`villa.it.murdoku.json villa.en.murdoku.json`) and it also checks that they are the same case.
 // A language is taken from the file name (`.it.` / `.en.`), Italian otherwise. Exit status 1 if anything is an error;
 // warnings are listed but do not fail.
-globalThis.__MURDOKU_LANG__ = "it"; // messages of the solver's own checks are in Italian
+globalThis.__SLEUTHARY_LANG__ = "it"; // messages of the solver's own checks are in Italian
 
 import { readFileSync } from "node:fs";
 import path from "node:path";

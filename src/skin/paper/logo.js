@@ -1,4 +1,4 @@
-// The Murdoku mark: a paper magnifier (coral ring, mustard handle) with two
+// The Sleuthary mark: a paper magnifier (coral ring, mustard handle) with two
 // little "grid cells" under the glass. `logoMark` is the cream tile used on the
 // coloured top bar; `logoApp` is the coral app-icon version (see icons/).
 import { SHADOW_FILTER_ID } from "./defs.js";

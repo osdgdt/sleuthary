@@ -75,7 +75,7 @@ async function open(
     serviceWorkers: "block",
   });
   // a page used only as a host for the modules of other pages needs the whole English dictionary (src/i18n/areas.js)
-  if (allAreas) await context.addInitScript(() => (globalThis.__MURDOKU_ALL_AREAS__ = true));
+  if (allAreas) await context.addInitScript(() => (globalThis.__SLEUTHARY_ALL_AREAS__ = true));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

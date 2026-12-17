@@ -6,7 +6,7 @@
 // portano `roles: true` (parametro `dynamic: "roles"`, i valori sono i nomi dei ruoli della bozza) o `pieces: true` (solo se un ruolo è un pezzo),
 // così la pagina di correzione li offre solo quando servono. Delle proprietà di una persona (accanto a…, uomo, donna, seduto…, un'altra condizione) c'è
 // tutto: «un'altra condizione» porta dentro un indizio intero (parametro `customClue`, kind "clueRef"), che il menu compone con lo stesso catalogo.
-globalThis.__MURDOKU_LANG__ = "it";
+globalThis.__SLEUTHARY_LANG__ = "it";
 const { CLUE_TYPES, characterClueTypeIds, genericClueTypeIds } = await import("../src/model/clueTypes.js");
 const { BUILDER_FORMS, SUBJECTS, GROUPS, formLabel } = await import("../src/model/clueBuilder.js");
 

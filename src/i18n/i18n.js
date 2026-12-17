@@ -27,7 +27,7 @@ function readStored() {
 function detectLanguage() {
   // Escape hatch for non-browser contexts: the test runners pin Italian so
   // assertions on UI text stay deterministic whatever the host's locale is.
-  if (LANGUAGES.includes(globalThis.__MURDOKU_LANG__)) return globalThis.__MURDOKU_LANG__;
+  if (LANGUAGES.includes(globalThis.__SLEUTHARY_LANG__)) return globalThis.__SLEUTHARY_LANG__;
   // A Web Worker has no localStorage: the page tells it which language to use
   // through the worker script's own URL (`solverWorker.js?lang=en`).
   if (typeof WorkerGlobalScope !== "undefined" && typeof self !== "undefined" && self instanceof WorkerGlobalScope) {

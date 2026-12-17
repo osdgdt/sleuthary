@@ -38,7 +38,7 @@ const check = (name, ok, detail = "") => {
 const COMMON = ["ui", "clues", "medieval"];
 // page -> [areas it must load, Italian phrases that must NOT be visible]
 const PAGES = {
-  "index.html": [COMMON, ["Crea e gioca i tuoi casi Murdoku"]],
+  "index.html": [COMMON, ["Crea e gioca i tuoi casi Sleuthary"]],
   "player.html": [[...COMMON, "community", "reasoning", "glossary", "tutorial"], ["Scegli un caso da giocare"]],
   "glossary.html": [[...COMMON, "glossary", "tutorial", "reasoning"], ["Glossario degli indizi"]],
   "tutorial.html": [[...COMMON, "tutorial"], ["Come si gioca"]],

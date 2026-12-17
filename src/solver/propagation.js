@@ -17,7 +17,7 @@ import { lineKeyFns } from "../model/sectors.js";
 // Deliberately NOT implemented: Sudoku-style "hidden single" propagation
 // ("this cell is the only remaining candidate for exactly one character, so
 // someone must go there"). That would be UNSOUND here — unlike Sudoku, empty
-// rows/columns are explicitly legal in Murdoku (see README), so a cell being
+// rows/columns are explicitly legal in Sleuthary (see README), so a cell being
 // nobody-else's-candidate never forces anybody into it. Only per-character
 // domain narrowing (plus the row/col AllDifferent rule already baked into
 // which cells count as "available") is sound, and that's all this does —
@@ -100,7 +100,7 @@ function hasPerfectMatching(subsetChars, unionCells, domains) {
 
 // Generalized naked-subset elimination (the shared principle behind Sudoku's
 // naked/hidden pairs/triples/quads, pointing pairs, and box-line reduction,
-// adapted to Murdoku's actual constraint — one person per row AND per
+// adapted to Sleuthary's actual constraint — one person per row AND per
 // column, no "box"): if some subset S of K still-unplaced characters has a
 // COMBINED candidate-cell domain of exactly K cells, every valid completion
 // must place S entirely within those K cells (pigeonhole) — so any OTHER

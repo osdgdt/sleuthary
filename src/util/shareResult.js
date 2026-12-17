@@ -7,8 +7,8 @@ export function buildShareText({ title, elapsedSeconds, hintsUsed, url }) {
   const time = formatElapsed(elapsedSeconds);
   const line =
     hintsUsed === 0
-      ? t("🔎 Ho risolto «{title}» su Murdoku in {time}, senza suggerimenti!", { title, time })
-      : t("🔎 Ho risolto «{title}» su Murdoku in {time} (suggerimenti usati: {hints}).", { title, time, hints: hintsUsed });
+      ? t("🔎 Ho risolto «{title}» su Sleuthary in {time}, senza suggerimenti!", { title, time })
+      : t("🔎 Ho risolto «{title}» su Sleuthary in {time} (suggerimenti usati: {hints}).", { title, time, hints: hintsUsed });
   return url ? `${line}\n${url}` : line;
 }
 

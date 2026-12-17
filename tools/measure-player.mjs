@@ -5,7 +5,7 @@
 // on every cell, the worst case) it prints the median time from a tap to the board painted, how long the render after a long press
 // takes, and how long the main thread stays blocked while a finger drags over six cells.
 // A browser without a GPU cannot say anything about shadows and filters: this measures the work the page does, which is most of it.
-globalThis.__MURDOKU_LANG__ = "it";
+globalThis.__SLEUTHARY_LANG__ = "it";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

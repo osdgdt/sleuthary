@@ -9,14 +9,14 @@ export default {
   Tutorial: "Tutorial",
 
   // page
-  "Come si gioca — Murdoku": "How to play — Murdoku",
-  "Impara Murdoku in cinque minuti: le regole, un caso piccolo risolto passo per passo e qualche trucco.":
-    "Learn Murdoku in five minutes: the rules, a small case solved step by step and a few tricks.",
+  "Come si gioca — Sleuthary": "How to play — Sleuthary",
+  "Impara Sleuthary in cinque minuti: le regole, un caso piccolo risolto passo per passo e qualche trucco.":
+    "Learn Sleuthary in five minutes: the rules, a small case solved step by step and a few tricks.",
 
   // rules
   "Le regole in breve": "The rules in brief",
-  "Murdoku è un po' Sudoku e un po' giallo: devi collocare tutte le persone su una griglia e scoprire chi ha ucciso la vittima.":
-    "Murdoku is part Sudoku, part detective story: you place everybody on a grid and find out who killed the victim.",
+  "Sleuthary è un po' Sudoku e un po' giallo: devi collocare tutte le persone su una griglia e scoprire chi ha ucciso la vittima.":
+    "Sleuthary is part Sudoku, part detective story: you place everybody on a grid and find out who killed the victim.",
   "Una persona per riga e per colonna. ": "One person per row and column. ",
   "Su ogni riga (R1, R2…) e su ogni colonna (C1, C2…) c'è al massimo una persona.":
     "Every row (R1, R2…) and every column (C1, C2…) holds at most one person.",

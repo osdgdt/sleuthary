@@ -596,7 +596,7 @@ export function openPublishDialog({ getPuzzle, confirmPublishable, onPlay }) {
                   navigator
                     .share({
                       title: entry.title,
-                      text: t("Prova a risolvere questo caso di Murdoku: {title}", { title: entry.title }),
+                      text: t("Prova a risolvere questo caso di Sleuthary: {title}", { title: entry.title }),
                       url: link,
                     })
                     .catch(() => {}),

@@ -449,7 +449,7 @@ export function validatePuzzleShape(puzzle) {
   }
   if (schemaVersionOf(puzzle) > SCHEMA_VERSION) {
     errors.push(
-      t("Questo caso è stato creato con una versione più recente di Murdoku (formato {schemaVersion}): aggiorna la pagina e riprova.", {
+      t("Questo caso è stato creato con una versione più recente di Sleuthary (formato {schemaVersion}): aggiorna la pagina e riprova.", {
         schemaVersion: puzzle.schemaVersion,
       })
     );

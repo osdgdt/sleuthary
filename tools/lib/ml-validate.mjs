@@ -1,5 +1,5 @@
 // The judge of the machine-learning pipeline (ml/): given a case (and, if known, the solution printed in the source), says
-// whether it is a valid Murdoku case, whether its solution is unique, whether it is the printed one, who the culprit is and
+// whether it is a valid Sleuthary case, whether its solution is unique, whether it is the printed one, who the culprit is and
 // what the human solver makes of it (level, hardest reasoning, steps). The same functions back `tools/ml-validate.mjs`,
 // which Python calls as a subprocess (ml/murdoku_ml/validate.py), and the tests.
 //

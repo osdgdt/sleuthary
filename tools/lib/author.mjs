@@ -6,7 +6,7 @@
 //
 // The output is ordinary puzzle data — the same format the editor produces —
 // and every case is re-verified with the real solver before being written.
-globalThis.__MURDOKU_LANG__ = "it"; // clue text isn't generated here; keep module-level labels deterministic
+globalThis.__SLEUTHARY_LANG__ = "it"; // clue text isn't generated here; keep module-level labels deterministic
 
 const { createPuzzle, addCharacter, addClue, setSolutionPlacement } = await import("../../src/model/puzzle.js");
 const { resizeGrid, addZone, paintCellZone, placeObject, setBlocked } = await import("../../src/model/grid.js");

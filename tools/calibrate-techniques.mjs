@@ -8,7 +8,7 @@
 //     docs/campagna-casi/ have none), picks a random solution, asks the clue generator (composer.js) for a clue set in
 //     each mode and says which level the human solver gives to each set: how the generator's modes line up with the levels.
 // With no file and no --generate it measures the cases shipped with the tests (test/fixtures, the benchmark case).
-globalThis.__MURDOKU_LANG__ = "it";
+globalThis.__SLEUTHARY_LANG__ = "it";
 
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";

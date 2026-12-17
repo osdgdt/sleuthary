@@ -6,7 +6,7 @@
 // clues, then fewest steps) whose first step of that reasoning rules out a handful of cells, so each figure is easy to read.
 // Run it again only to change the examples on purpose: the data is committed, and test-glossary.js checks that every
 // world still shows its reasoning.
-globalThis.__MURDOKU_LANG__ = "it";
+globalThis.__SLEUTHARY_LANG__ = "it";
 
 import { createPuzzle, addCharacter } from "../src/model/puzzle.js";
 import { createGrid, addZone, paintCellZone, placeObject } from "../src/model/grid.js";

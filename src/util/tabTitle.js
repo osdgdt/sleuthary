@@ -1,5 +1,5 @@
 // Tells a person who switched to another tab that something they were waiting for is ready, by putting it in
-// the tab's title ("✓ Suggerimento pronto — Gioca a Murdoku"); the title goes back to normal when they return.
+// the tab's title ("✓ Suggerimento pronto — Gioca a Sleuthary"); the title goes back to normal when they return.
 // Nothing happens while the page is visible (they can see it), and no permission is asked.
 let original = null;
 let listening = false;

@@ -1,8 +1,8 @@
 export default {
-  "Privacy — Murdoku": "Privacy — Murdoku",
+  "Privacy — Sleuthary": "Privacy — Sleuthary",
   Privacy: "Privacy",
-  "Murdoku non ha pubblicità, statistiche di visita né cookie di tracciamento. Ecco, per intero, cosa viene salvato e dove.":
-    "Murdoku has no ads, no visit statistics and no tracking cookies. Here is, in full, what is stored and where.",
+  "Sleuthary non ha pubblicità, statistiche di visita né cookie di tracciamento. Ecco, per intero, cosa viene salvato e dove.":
+    "Sleuthary has no ads, no visit statistics and no tracking cookies. Here is, in full, what is stored and where.",
   "Sul tuo dispositivo": "On your device",
   "Casi, progressi di gioco, note, traguardi, storico delle risoluzioni, tema e lingua vengono salvati nella memoria locale del browser (localStorage). Restano sul tuo dispositivo e non vengono inviati a nessun server.":
     "Cases, game progress, notes, achievements, solve history, theme and language are saved in the browser's local storage (localStorage). They stay on your device and are not sent to any server.",

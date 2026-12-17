@@ -1,7 +1,7 @@
 {
-  "name": "Murdoku",
-  "short_name": "Murdoku",
-  "description": "Puzzle di deduzione Murdoku — gioca, crea e condividi. / Murdoku deduction puzzles — play, create and share.",
+  "name": "Sleuthary",
+  "short_name": "Sleuthary",
+  "description": "Puzzle di deduzione Sleuthary — gioca, crea e condividi. / Sleuthary deduction puzzles — play, create and share.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

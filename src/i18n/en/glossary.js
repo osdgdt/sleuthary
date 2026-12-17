@@ -238,7 +238,7 @@ export default {
   "Il bersaglio dell'indizio.": "The clue's target.",
 
   // links to the glossary elsewhere
-  "Glossario degli indizi — Murdoku": "Clue glossary — Murdoku",
+  "Glossario degli indizi — Sleuthary": "Clue glossary — Sleuthary",
   // sea and land
   "Mare e navi": "Sea and ships",
   "Pirati: chi è in mare (su una nave o nell'Acqua) e chi è a terra.":

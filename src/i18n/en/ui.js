@@ -23,8 +23,8 @@ export default {
   "Manca la griglia.": "The grid is missing.",
   "Le dimensioni della griglia devono essere comprese tra {MIN_GRID_SIZE} e {MAX_GRID_SIZE} (trovato {rows}×{cols}).":
     "The grid size must be between {MIN_GRID_SIZE} and {MAX_GRID_SIZE} (found {rows}×{cols}).",
-  "Questo caso è stato creato con una versione più recente di Murdoku (formato {schemaVersion}): aggiorna la pagina e riprova.":
-    "This case was created with a newer version of Murdoku (format {schemaVersion}): reload the page and try again.",
+  "Questo caso è stato creato con una versione più recente di Sleuthary (formato {schemaVersion}): aggiorna la pagina e riprova.":
+    "This case was created with a newer version of Sleuthary (format {schemaVersion}): reload the page and try again.",
   "Manca l'elenco personaggi.": "The character list is missing.",
   "Manca l'elenco indizi.": "The clue list is missing.",
   "Manca la soluzione.": "The solution is missing.",
@@ -262,14 +262,14 @@ export default {
   "Seleziona un personaggio e clicca una cella per piazzarlo. Non è possibile condividere riga o colonna con un altro personaggio già piazzato. Per toglierlo dalla soluzione clicca di nuovo la sua casella, oppure premi ✕ accanto al suo nome.":
     "Select a character and click a cell to place them. Sharing a row or column with an already placed character is not allowed. To take them out of the solution, click their cell again or press ✕ next to their name.",
   // --- HTML pages ---
-  "Traguardi — Murdoku": "Achievements — Murdoku",
+  "Traguardi — Sleuthary": "Achievements — Sleuthary",
   "← Torna alla home": "← Back to home",
   "Il tuo taccuino": "Your notebook",
   Traguardi: "Achievements",
   "Ogni traguardo è personale: nessun confronto con altri giocatori.": "Every achievement is personal: no comparison with other players.",
-  "Murdoku — restano solo su questo dispositivo, a meno che tu non scelga di accedere con Google per sincronizzarli su più dispositivi.":
-    "Murdoku — they stay on this device only, unless you choose to sign in with Google to sync them across devices.",
-  "Editor campagne — Murdoku": "Campaign editor — Murdoku",
+  "Sleuthary — restano solo su questo dispositivo, a meno che tu non scelga di accedere con Google per sincronizzarli su più dispositivi.":
+    "Sleuthary — they stay on this device only, unless you choose to sign in with Google to sync them across devices.",
+  "Editor campagne — Sleuthary": "Campaign editor — Sleuthary",
   "Le tue campagne": "Your campaigns",
   "+ Nuova campagna": "+ New campaign",
   "← Tutte le campagne": "← All campaigns",
@@ -280,7 +280,7 @@ export default {
   "Di cosa parla questa campagna": "What this campaign is about",
   "URL del file .murdoku.json (es. https://example.com/caso.murdoku.json)":
     "URL of the .murdoku.json file (e.g. https://example.com/case.murdoku.json)",
-  "Modalità campagna — Murdoku": "Campaign mode — Murdoku",
+  "Modalità campagna — Sleuthary": "Campaign mode — Sleuthary",
   "Scegli una campagna": "Choose a campaign",
   "← Torna all'elenco dei casi": "← Back to the list of cases",
   "↶ Annulla": "↶ Undo",
@@ -291,7 +291,7 @@ export default {
   "Clicca una casella per segnare/togliere una nota. Tieni premuto il mouse e trascinalo per segnarne più di una. Tieni premuto fermo su una casella per piazzarci il personaggio selezionato: le sue note esistenti verranno cancellate.":
     "Click a cell to add/remove a note. Hold the mouse and drag to mark several. Press and hold on a cell to place the selected character there: its existing notes will be cleared.",
   "Tieni premuto per cancellare tutto": "Hold to clear everything",
-  "Murdoku Editor": "Murdoku Editor",
+  "Sleuthary Editor": "Sleuthary Editor",
   "💾 Salva": "💾 Save",
   "⬇ Esporta": "⬇ Export",
   "⬆ Importa": "⬆ Import",
@@ -321,7 +321,7 @@ export default {
     "E.g. On the evening of 12 October, Lord Ashford's body is found in the library...",
   "Es. Con le prove raccolte, il caso è ufficialmente chiuso...": "E.g. With the evidence gathered, the case is officially closed...",
   "Archivio dei casi": "Case files",
-  "Crea e gioca i tuoi casi Murdoku": "Create and play your own Murdoku cases",
+  "Crea e gioca i tuoi casi Sleuthary": "Create and play your own Sleuthary cases",
   "Costruisci la mappa del caso, i personaggi, gli indizi — poi gioca, stampa o condividi il file del puzzle.":
     "Build the case map, the characters, the clues — then play, print or share the puzzle file.",
   "Continua l'ultimo caso": "Continue your last case",
@@ -332,11 +332,11 @@ export default {
   "Accedi per giocare le campagne a episodi.": "Sign in to play episodic campaigns.",
   "Rivedi i tuoi progressi e i traguardi sbloccati.": "Review your progress and unlocked achievements.",
   "I tuoi puzzle": "Your puzzles",
-  "Murdoku Editor — creato, giocato e stampato interamente sul tuo computer.":
-    "Murdoku Editor — created, played and printed entirely on your own device.",
-  "Gioca a Murdoku": "Play Murdoku",
+  "Sleuthary Editor — creato, giocato e stampato interamente sul tuo computer.":
+    "Sleuthary Editor — created, played and printed entirely on your own device.",
+  "Gioca a Sleuthary": "Play Sleuthary",
   "Cambia caso": "Change case",
-  "Stampa Murdoku": "Print Murdoku",
+  "Stampa Sleuthary": "Print Sleuthary",
   "← Torna indietro": "← Go back",
   "🔗 Condividi": "🔗 Share",
   "Copia un link che contiene l'intero caso: chi lo apre può giocarlo subito":
@@ -358,9 +358,9 @@ export default {
     "{count} clues can be removed without losing uniqueness. Remove them one at a time: re-run the analysis after each removal, since some are only redundant as a pair.",
   "Indizio rimosso. Rifai l'analisi per controllare gli altri.": "Clue removed. Re-run the analysis to check the others.",
   "Analisi non riuscita: {message}. Riprova.": "Analysis failed: {message}. Try again.",
-  "🔎 Ho risolto «{title}» su Murdoku in {time}, senza suggerimenti!": "🔎 I solved “{title}” on Murdoku in {time}, with no hints!",
-  "🔎 Ho risolto «{title}» su Murdoku in {time} (suggerimenti usati: {hints}).":
-    "🔎 I solved “{title}” on Murdoku in {time} (hints used: {hints}).",
+  "🔎 Ho risolto «{title}» su Sleuthary in {time}, senza suggerimenti!": "🔎 I solved “{title}” on Sleuthary in {time}, with no hints!",
+  "🔎 Ho risolto «{title}» su Sleuthary in {time} (suggerimenti usati: {hints}).":
+    "🔎 I solved “{title}” on Sleuthary in {time} (hints used: {hints}).",
   "📤 Condividi risultato": "📤 Share result",
   "✓ Copiato negli appunti": "✓ Copied to clipboard",
   "Impossibile condividere": "Could not share",
@@ -667,7 +667,7 @@ export default {
   "Prima di cominciare scegli il nickname con cui comparire in classifica.":
     "Before starting, choose the nickname to appear on the board with.",
   "Nella sfida del giorno i suggerimenti non ci sono": "There are no hints in the daily challenge",
-  "Sfida del giorno — Murdoku": "Daily challenge — Murdoku",
+  "Sfida del giorno — Sleuthary": "Daily challenge — Sleuthary",
   Home: "Home",
   "Scorciatoie: 1-9 e 0 scelgono un personaggio ([ ] scorrono) · X segna · E gomma · U annulla.":
     "Shortcuts: 1-9 and 0 pick a character ([ ] step through) · X mark · E eraser · U undo.",
@@ -684,7 +684,7 @@ export default {
     "Choose the clues to take to another case. In the file, characters and rooms are given by name.",
   Tutti: "All",
   Scarica: "Download",
-  "Questo file non è un set di indizi di Murdoku.": "This file is not a Murdoku clue set.",
+  "Questo file non è un set di indizi di Sleuthary.": "This file is not a Sleuthary clue set.",
   "Questo set di indizi è di una versione che non conosco.": "This clue set is from a version I do not know.",
   "Il file non contiene indizi.": "The file contains no clues.",
   "Il file contiene troppi indizi.": "The file contains too many clues.",

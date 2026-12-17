@@ -5,7 +5,7 @@
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
-globalThis.__MURDOKU_LANG__ = "it";
+globalThis.__SLEUTHARY_LANG__ = "it";
 
 function parseArgs(argv) {
   const out = {};

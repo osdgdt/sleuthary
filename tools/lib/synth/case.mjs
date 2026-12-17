@@ -112,7 +112,7 @@ export function synthCase({ seed = 1, theme = null, level = null, rows = null, c
   if (human.status !== "solved" || human.level !== wanted) return { failed: `human:${human.status}:${human.level}`, meta };
   puzzle.difficulty = wanted;
   puzzle.title = `${puzzle.title} ${seed}`;
-  puzzle.author = "Murdoku (sintetico)";
+  puzzle.author = "Sleuthary (sintetico)";
   setTense(puzzle, "past");
   puzzle = stableIds(puzzle, seed);
   meta.hardest = human.hardest;

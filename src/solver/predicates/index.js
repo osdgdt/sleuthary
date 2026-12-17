@@ -134,7 +134,7 @@ export function buildPredicate(clue, puzzle) {
   };
 }
 
-// Base rule of Murdoku, always on — not a user-addable/removable clue (see
+// Base rule of Sleuthary, always on — not a user-addable/removable clue (see
 // CLUE_TYPES.victimRoomRule in clueTypes.js, kept `internal: true` purely so
 // this has a describe() for validateSolution's violation messages): the
 // victim must end up in a room together with EXACTLY one other character —

@@ -101,7 +101,7 @@ export function openExportDialog(puzzle) {
 // ---- import ------------------------------------------------------------------------
 
 const ERRORS = {
-  "not-a-clue-set": () => t("Questo file non è un set di indizi di Murdoku."),
+  "not-a-clue-set": () => t("Questo file non è un set di indizi di Sleuthary."),
   "unsupported-version": () => t("Questo set di indizi è di una versione che non conosco."),
   empty: () => t("Il file non contiene indizi."),
   "too-many": () => t("Il file contiene troppi indizi."),

@@ -7,7 +7,7 @@ import { UI_ICONS, heroArt } from "./ui-icons.js";
 
 function dress() {
   for (const brand of document.querySelectorAll(".topbar .brand")) {
-    brand.innerHTML = `<span class="brand-mark">${logoMark()}</span><span>Murdoku</span>`;
+    brand.innerHTML = `<span class="brand-mark">${logoMark()}</span><span>Sleuthary</span>`;
   }
   for (const node of document.querySelectorAll("[data-icon]")) {
     const art = UI_ICONS[node.dataset.icon];

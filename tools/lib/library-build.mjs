@@ -63,7 +63,7 @@ function canonicalize(puzzle, ids) {
 function finish(spec, lang, base, clues) {
   const puzzle = JSON.parse(JSON.stringify(base));
   puzzle.id = `lib_${spec.id}_${lang}`;
-  puzzle.author = "Murdoku";
+  puzzle.author = "Sleuthary";
   puzzle.difficulty = spec.difficulty;
   puzzle.createdAt = puzzle.updatedAt = Date.UTC(2026, 0, 1);
   setTense(puzzle, spec.tense ?? "present");

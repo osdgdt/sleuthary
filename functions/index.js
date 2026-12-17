@@ -54,7 +54,7 @@ let ready = null;
 function load() {
   ready ??= (async () => {
     // casePolicy.js pulls in the app's own model, which words its messages through i18n: pin a language, no browser here.
-    globalThis.__MURDOKU_LANG__ = "it";
+    globalThis.__SLEUTHARY_LANG__ = "it";
     const policy = await import("./shared/src/community/casePolicy.js");
     const { createHandlers, CaseError } = await import("./src/handlers.js");
     return { handlers: createHandlers({ store, policy, randomInt: (n) => randomInt(n) }), CaseError };

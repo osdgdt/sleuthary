@@ -47,7 +47,7 @@ const PLAIN_PAGES = new Set(["", "index.html", "achievements.html"]);
 // The areas of the page at `pathname` (e.g. "/murdoku/glossary.html").
 export function areasForPage(pathname) {
   // Escape hatch for the browser tests that load a page only as a host for modules of OTHER pages (set before load).
-  if (globalThis.__MURDOKU_ALL_AREAS__) return Object.keys(AREA_LOADERS);
+  if (globalThis.__SLEUTHARY_ALL_AREAS__) return Object.keys(AREA_LOADERS);
   const page = String(pathname ?? "")
     .split("/")
     .pop();
