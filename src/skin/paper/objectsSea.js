@@ -27,6 +27,19 @@ export const SEA_OBJECT_ART = {
   water:
     L(`<rect x="4" y="8" width="56" height="48" rx="7"/>`, "#8fd3e6", 1) +
     `<path d="M10 22C16 16 22 28 28 22S40 16 46 22 54 28 56 24M8 38C14 32 20 44 26 38S38 32 44 38 52 44 56 40" stroke="#e8fafc" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  lion:
+    L(`<circle cx="30" cy="30" r="20"/>`, "#b8741f", 1.4) +
+    L(`<circle cx="30" cy="30" r="12"/>`, "#e8b24a", 1.4) +
+    `<circle cx="26" cy="27" r="1.8" fill="#231610"/><circle cx="34" cy="27" r="1.8" fill="#231610"/><path d="M27 34Q30 37 33 34" stroke="#231610" stroke-width="1.8" fill="none"/>`,
+  penguin:
+    L(`<ellipse cx="32" cy="34" rx="15" ry="21"/>`, "#2c3a4a", 1.4) +
+    L(`<ellipse cx="32" cy="38" rx="9" ry="15"/>`, "#f4f4ef", 1) +
+    `<circle cx="27" cy="22" r="2" fill="#fff"/><circle cx="37" cy="22" r="2" fill="#fff"/><path d="M28 27L32 31L36 27Z" fill="#e8a020"/>`,
+  elephant:
+    L(`<rect x="14" y="42" width="9" height="14" rx="3"/><rect x="38" y="42" width="9" height="14" rx="3"/>`, "#6f8fa0", 1) +
+    L(`<path d="M6 36C6 18 22 10 36 14C48 12 58 22 56 36C50 46 20 50 6 36Z"/>`, "#8fb0c0") +
+    L(`<path d="M46 30C56 30 56 44 54 56C50 58 47 57 47 54C49 46 46 42 42 40Z"/>`, "#8fb0c0", 1.4) +
+    `<circle cx="46" cy="24" r="2" fill="#231610"/>`,
   cone:
     L(`<rect x="10" y="48" width="44" height="8" rx="2"/>`, "#e07a3a", 1.4) +
     L(`<path d="M32 8L46 48H18Z"/>`, "#f08a3c", 1.4) +

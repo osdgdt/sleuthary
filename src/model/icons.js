@@ -110,6 +110,9 @@ export const OBJECT_TYPES = {
 
   // The golf course, the zoo, the street: you can stand in the water, on the flag, on a tee and in the bus.
   water: { label: t("Acqua"), article: "dell'", occupiable: true, group: "nature", icon: paperSvg(OBJECT_ART.water) },
+  lion: { label: t("Leone"), article: "un", category: "animal", group: "nature", icon: paperSvg(OBJECT_ART.lion) },
+  penguin: { label: t("Pinguino"), article: "un", category: "animal", group: "nature", icon: paperSvg(OBJECT_ART.penguin) },
+  elephant: { label: t("Elefante"), article: "un", category: "animal", group: "nature", icon: paperSvg(OBJECT_ART.elephant) },
   cone: { label: t("Cono stradale"), article: "un", group: "nature", icon: paperSvg(OBJECT_ART.cone) },
   trash_can: { label: t("Cestino"), article: "un", group: "nature", icon: paperSvg(OBJECT_ART.trash_can) },
   pond: { label: t("Laghetto"), article: "un", group: "nature", icon: paperSvg(OBJECT_ART.pond) },
