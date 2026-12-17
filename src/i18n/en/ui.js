@@ -444,6 +444,7 @@ export default {
   Sabbia: "Sand",
   Acqua: "Water",
   Bandierina: "Flag",
+  Laghetto: "Pond",
   "Piazzola di partenza": "Golf tee",
   Autobus: "Bus",
   Mosaico: "Mosaic",
