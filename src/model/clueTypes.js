@@ -196,7 +196,8 @@ function sayClue(original, puzzle, { auto = false } = {}) {
   return withTense(puzzle?.tense, () => {
     try {
       if (clue.negate) {
-        if (def.negatedDescribe) return def.negatedDescribe(said.params || {}, puzzle);
+        const own = def.negatedDescribe?.(said.params || {}, puzzle);
+        if (own) return own;
         return negateText(def.describe(said.params || {}, puzzle));
       }
       return def.describe(said.params || {}, puzzle);

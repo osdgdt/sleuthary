@@ -161,7 +161,7 @@ function cellSignature(state, row, col, selectedId) {
   const inSets = setsAt(state, row, col)
     .map((set) => `${set.color}:${set.name}`)
     .join("|");
-  const tail = (reserved ? `@${reserved}` : "") + (inSets ? `~${inSets}` : "");
+  const tail = (state.occupied?.has(k) ? "!" : "") + (reserved ? `@${reserved}` : "") + (inSets ? `~${inSets}` : "");
   const occupant = occupiedBy(state, row, col);
   if (occupant) return `o:${occupant}${tail}`;
   if (state.xMarks.has(k)) return `x${tail}`;
@@ -182,6 +182,14 @@ function paintCell(cellNode, puzzle, state, row, col, selectedId, baseLabel) {
   cellNode.setAttribute("aria-label", cellAriaLabel(baseLabel, puzzle, state, row, col));
   paintReservation(cellNode, puzzle, state.reservations.get(key(row, col)));
   paintSets(cellNode, state, row, col);
+  if (state.occupied?.has(key(row, col))) {
+    cellNode.classList.add("occupied-unknown");
+    const badge = document.createElement("span");
+    badge.className = "occupied-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "👤";
+    cellNode.appendChild(badge);
+  }
   const occupant = occupiedBy(state, row, col);
   if (occupant) {
     const character = puzzle.characters.find((c) => c.id === occupant);

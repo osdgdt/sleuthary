@@ -237,13 +237,32 @@ function amongNamedSentence(params, puzzle, count, negated) {
   if ((params.axis || "room") !== "anywhere" || params.property !== "several" || params.conditionJoiner === "or") return null;
   if (!Array.isArray(conditions) || conditions.length !== 2 || count > 1) return null;
   const [who, what] = conditions;
-  if (who?.negate || what?.negate || who?.params?.property !== "oneOf" || what?.params?.property !== "custom") return null;
+  if (who?.negate || what?.negate || who?.params?.property !== "oneOf") return null;
   const ids = who.params.personIds;
-  const nested = describeNestedClue(what.params.customClue, puzzle);
+  // the other condition, as a sentence with its verb: another clue («è in mare») or a property («è su un letto»)
+  const kind = what?.params?.property;
+  const nested =
+    kind === "custom"
+      ? describeNestedClue(what.params.customClue, puzzle)
+      : kind && kind !== "oneOf" && kind !== "several"
+        ? t("è {state}", { state: describeProperty(what.params, puzzle) })
+        : null;
   if (!Array.isArray(ids) || ids.length < 2 || !nested) return null;
   const names = joinAnd(ids.map((id) => targetLabel(puzzle, id)));
   const condition = lowerFirst(nested.replace(/\.\s*$/, ""));
   if (count === 1) {
+    // two people: «Uno tra Finn e Cali era in mare, l'altro no» / denied «Cole e Dalika erano entrambi a terra o entrambi in mare»
+    const bare = nested
+      .replace(/\.\s*$/, "")
+      .replace(/^(?:è|era|sono|erano|si trova|si trovava|si trovano|si trovavano|is|was|are|were) /i, "");
+    if (ids.length === 2 && bare !== nested.replace(/\.\s*$/, "")) {
+      const sea = kind === "custom" && what.params.customClue?.type === "inSea";
+      if (!negated) return t("Uno tra {names} {condition}, l'altro no.", { names, condition });
+      const other = sea ? t("a terra") : null;
+      return other
+        ? t("{names} sono entrambi {first} o entrambi {second}.", { names, first: other, second: bare })
+        : t("{names} sono entrambi {first} o nessuno dei due.", { names, first: bare });
+    }
     const sentence = t("Uno solo tra {names} {condition}.", { names, condition });
     return negated ? notTrue(sentence) : sentence;
   }
@@ -438,6 +457,8 @@ export const SCENE_CLUES = {
     label: t("Esattamente N persone hanno questa proprietà..."),
     params: [{ name: "count", kind: "number", min: 1, label: t("Quante persone") }, ...propertyParams],
     describe: (params, puzzle) => exactlyNWithPropertySentence(params, puzzle),
+    // only the «A e B» form has its own denial; the others are denied by the general rule (a falsy answer)
+    negatedDescribe: (params, puzzle) => amongNamedSentence({ ...params, axis: "anywhere" }, puzzle, params.count ?? 1, true),
   },
   everyObjectTypeNear: {
     scope: "generic",

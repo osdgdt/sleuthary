@@ -127,11 +127,12 @@ function updateToolbar(toolbarEl, puzzle, state) {
     setSelected(chip, tool?.kind === "character" && tool.id === character.id);
     chip.setAttribute("aria-label", chipLabel(character, placed));
   });
-  const extra = chips.length - 5; // after the characters: cross, eraser, set of cells, scroll, undo
+  const extra = chips.length - 6; // after the characters: cross, eraser, set of cells, occupied, scroll, undo
   setSelected(chips[extra], tool?.kind === "x");
   setSelected(chips[extra + 1], tool?.kind === "erase");
   setSelected(chips[extra + 2], tool?.kind === "set");
-  setSelected(chips[extra + 3], !tool);
+  setSelected(chips[extra + 3], tool?.kind === "occupied");
+  setSelected(chips[extra + 4], !tool);
   updatePenMode(toolbarEl, state);
   // the one tab stop of the toolbar: the selected tool, else the first (a chip that has the focus keeps it)
   const current = chips.find((c) => c.classList.contains("selected")) || chips.find((c) => !c.hidden);
@@ -251,6 +252,22 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         onKeydown: onActivateKey(selectSet),
       },
       t("▦ Insieme")
+    )
+  );
+  const selectOccupied = () => selectTool({ kind: "occupied" });
+  row.appendChild(
+    el(
+      "div",
+      {
+        class: "char-chip" + (state.selectedTool?.kind === "occupied" ? " selected" : ""),
+        tabindex: "-1",
+        role: "button",
+        "aria-pressed": String(state.selectedTool?.kind === "occupied"),
+        "aria-label": t("Casella occupata da qualcuno"),
+        onClick: selectOccupied,
+        onKeydown: onActivateKey(selectOccupied),
+      },
+      t("👤 Occupata")
     )
   );
   const selectScroll = () => selectTool(null);

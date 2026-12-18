@@ -22,6 +22,7 @@ export function createBoardState() {
     selectedTool: null, // {kind:'character', id} | {kind:'x'} | {kind:'erase'} | null (nothing: a finger scrolls the page)
     aidsOff: false, // the aids switch (util/aids.js) is off: nothing lit, no counts; not saved
     showLineSummary: true, // beside each row and column, who has a note there (a switch of the page; not saved with the game)
+    occupied: new Map(), // "row,col" -> the X's auto-marked with it: a cell where SOMEONE is, not known who (notes may still go there)
     nameGuesses: new Map(), // zoneId -> the name the player thinks a «???» room has (only a guess: the real one stays hidden)
     penMode: "note", // what a tap does with a character selected: "note" (a note on the cell), "place" (the character goes there) or "reserve"; not saved
     // Count of hint-button clicks that disclosed real information during
@@ -60,6 +61,7 @@ export function serializeBoardState(state) {
     ]),
     cellSets: serializeSets(state),
     nameGuesses: [...state.nameGuesses.entries()],
+    occupied: [...state.occupied.entries()],
     hintsUsed: state.hintsUsed,
     activeSeconds: state.activeSeconds,
     checks: state.checks,
@@ -88,6 +90,8 @@ export function deserializeBoardState(saved) {
         { members: new Set(room.members), cells: new Set(room.cells), added: new Map(room.added) },
       ])
     );
+    // Saved before «occupata» existed: none.
+    state.occupied = new Map((saved.occupied || []).filter(([k, marks]) => typeof k === "string" && Array.isArray(marks)));
     // Saved before the guessed names existed: none.
     state.nameGuesses = new Map((saved.nameGuesses || []).filter(([k, n]) => typeof k === "string" && typeof n === "string"));
     // Saved before the sets of cells existed: none.
@@ -334,7 +338,7 @@ export function autoMarkRowCol(state, grid, row, col) {
   const marked = [];
   const tryMark = (r, c) => {
     const k = key(r, c);
-    if (!isOccupiable(grid, r, c) || occupiedBy(state, r, c) || state.xMarks.has(k)) return;
+    if (!isOccupiable(grid, r, c) || occupiedBy(state, r, c) || state.occupied.has(k) || state.xMarks.has(k)) return;
     state.xMarks.add(k);
     marked.push({ row: r, col: c });
   };
@@ -431,8 +435,10 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
     return { ok: true };
   }
 
+  if (tool.kind === "occupied") return toggleOccupied(state, grid, row, col);
+
   if (tool.kind === "x") {
-    if (occupiedBy(state, row, col)) return { ok: false, reason: "cell-occupied" };
+    if (occupiedBy(state, row, col) || state.occupied.has(key(row, col))) return { ok: false, reason: "cell-occupied" };
     const k = key(row, col); // a cross goes on a reserved cell too: the reservation stays
     if (state.xMarks.has(k)) {
       state.xMarks.delete(k);
@@ -453,6 +459,7 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
       removePlacement(state, occupant);
       return { ok: true };
     }
+    if (state.occupied.has(key(row, col))) return toggleOccupied(state, grid, row, col);
     const k = key(row, col);
     // the eraser takes off a cross first, then a reservation (the notes stay; a further pass clears them)
     if (state.xMarks.has(k)) {
@@ -564,6 +571,8 @@ export function handleCellDrag(state, grid, row, col) {
   }
 
   if (tool.kind === "set") return toggleInActiveSet(state, row, col, { paint: true }); // a stroke only adds
+
+  if (tool.kind === "occupied") return state.occupied.has(key(row, col)) ? { ok: true } : toggleOccupied(state, grid, row, col);
 
   if (tool.kind === "erase") {
     // Erasing is already a one-way removal (no toggle), so it's inherently
@@ -751,9 +760,40 @@ export function setNameGuess(state, zoneId, name) {
   return true;
 }
 
+// «Occupata»: somebody is in this cell and nobody knows who. As with a placement, the rest of its row and column is crossed out;
+// notes of characters may still be put on it. A second tap takes the mark (and the crosses it made) off.
+function toggleOccupied(state, grid, row, col) {
+  const k = key(row, col);
+  if (occupiedBy(state, row, col) || state.xMarks.has(k)) return { ok: false, reason: "cell-occupied" };
+  if (state.occupied.has(k)) {
+    const autoX = state.occupied.get(k);
+    for (const m of autoX) state.xMarks.delete(key(m.row, m.col));
+    state.occupied.delete(k);
+    state.undoStack.push({ type: "unoccupy", row, col, autoX });
+    return { ok: true };
+  }
+  if (!isOccupiable(grid, row, col)) return { ok: false };
+  state.occupied.set(k, []);
+  const autoX = autoMarkRowCol(state, grid, row, col);
+  state.occupied.set(k, autoX);
+  state.undoStack.push({ type: "occupy", row, col, autoX });
+  return { ok: true };
+}
+
 export function undo(state) {
   const action = state.undoStack.pop();
   if (!action) return;
+  if (action.type === "occupy" || action.type === "unoccupy") {
+    const k = key(action.row, action.col);
+    if (action.type === "occupy") {
+      state.occupied.delete(k);
+      for (const m of action.autoX) state.xMarks.delete(key(m.row, m.col));
+    } else {
+      state.occupied.set(k, action.autoX);
+      for (const m of action.autoX) state.xMarks.add(key(m.row, m.col));
+    }
+    return;
+  }
   if (action.type === "nameGuess") {
     if (action.before) state.nameGuesses.set(action.zoneId, action.before);
     else state.nameGuesses.delete(action.zoneId);
@@ -878,6 +918,7 @@ export function clearAll(state) {
   state.reservedLines.clear();
   state.roomReservations.clear();
   state.autoXByCharacter.clear();
+  state.occupied.clear();
   state.undoStack = [];
   // hintsUsed is deliberately NOT reset here: "pulisci tutto" wipes the
   // board, not the player's memory of what a hint already revealed —

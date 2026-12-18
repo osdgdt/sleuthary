@@ -178,6 +178,7 @@ export function createGameScreen({
       }
     } else if (tool?.kind === "x") announce(t("Strumento: segna X"));
     else if (tool?.kind === "erase") announce(t("Strumento: gomma"));
+    else if (tool?.kind === "occupied") announce(t("Strumento: casella occupata"));
     else if (tool?.kind === "set") {
       if (state.cellSets.length === 0) createCellSet(state); // the first set is there at once: a tap on the map already adds to it
       announce(t("Strumento: insiemi di caselle"));
@@ -900,6 +901,8 @@ export function createGameScreen({
       setPenMode(state.penMode === "reserve" ? "note" : "reserve");
     } else if (key === "s") {
       selectTool({ kind: "set" });
+    } else if (key === "o") {
+      selectTool({ kind: "occupied" });
     } else if (key === "x") {
       selectTool({ kind: "x" });
     } else if (key === "e") {
