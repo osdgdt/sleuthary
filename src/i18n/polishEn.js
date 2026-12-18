@@ -9,7 +9,6 @@ const NOUN = "(?:a man|a woman)";
 
 const RULES = [
   // «Was next to a boar, or was next to a horse» → «Was next to a boar or a horse»
-  [/^(Was|Is) (next to|on|in|at) (.+?), or (?:was|is) \2 (.+)$/, (m, v, prep, a, b) => `${v} ${prep} ${a} or ${b}`],
   [/^(Was|Is) in the front of a car, or (?:was|is) in the back of a car$/, (m, v) => `${v} in a car`],
   [/^(Was|Is) in the back of a car, or (?:was|is) in the front of a car$/, (m, v) => `${v} in a car`],
   [
@@ -24,6 +23,7 @@ const RULES = [
     /^(Was|Is) (.+?) (east|west|north|south) of (.+?), or (?:was|is) \2 (east|west|north|south) of \4$/,
     (m, v, d, a, who, b) => (OPPOSITE[a] === b ? `${v} ${d} ${a < b ? `${a} or ${b}` : `${b} or ${a}`} of ${who}` : m),
   ],
+  [/^(Was|Is) (next to|on|in|at(?! least)) (.+?), or (?:was|is) \2 (.+)$/, (m, v, prep, a, b) => `${v} ${prep} ${a} or ${b}`],
   // a person with a property: «someone who was a man» → «a man»
   [new RegExp(`^(Was|Is) alone with someone who (?:was|is) (${NOUN})$`), (m, v, n) => `${v} alone with ${n}`],
   [
