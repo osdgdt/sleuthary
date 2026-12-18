@@ -2,7 +2,7 @@
 // group it is reserved for. A room is used like the label of a row: a tap notes it for the selected character, a long press
 // (or a tap in «Riserva» mode) reserves it; with nobody selected a tap shows the room on the map.
 import { el, clear, keepFocus } from "../util/dom.js";
-import { zoneDisplayName } from "../model/placeNames.js";
+import { zoneDisplayName, isNameHidden, placeNameLabels } from "../model/placeNames.js";
 import { roomCells, roomSummaries } from "./board.js";
 import { makeMark } from "./boardView.js";
 import { t } from "../i18n/i18n.js";
@@ -77,7 +77,11 @@ export function renderRoomPanel(container, puzzle, state, handlers, shown = null
     const order = new Map(people.map((p) => [p.characterId, p]));
     return {
       id: zone.id,
-      name: zoneDisplayName(zone),
+      name: isNameHidden(zone) && state.nameGuesses?.has(zone.id) ? `${state.nameGuesses.get(zone.id)}?` : zoneDisplayName(zone),
+      hidden: isNameHidden(zone),
+      guess: state.nameGuesses?.get(zone.id) ?? "",
+      taken: [...(state.nameGuesses ?? [])].filter(([id]) => id !== zone.id).map(([, n]) => n),
+      labels: isNameHidden(zone) ? placeNameLabels(puzzle.grid) : [],
       color: zone.color,
       free,
       shown: shown === zone.id,
@@ -122,6 +126,18 @@ function genderLine(label, symbol, people, byId, selected) {
   ]);
 }
 
+// «Che nome ha?»: the names still to be given, to pick the one the player believes (or none).
+function nameChooser(room, container) {
+  const select = el("select", { class: "room-name-guess", "aria-label": t("Nome che credi abbia {name}", { name: room.name }) }, [
+    el("option", { value: "" }, t("Nome: non so")),
+    ...room.labels.map((label) => el("option", { value: label }, room.taken.includes(label) ? `${label} ↔` : label)),
+  ]);
+  select.value = room.guess;
+  for (const type of ["click", "pointerdown", "keydown", "contextmenu"]) select.addEventListener(type, (e) => e.stopPropagation());
+  select.addEventListener("change", () => container.__roomsHandlers.name?.(room.id, select.value));
+  return select;
+}
+
 function build(container, puzzle, data, selected) {
   clear(container);
   container.appendChild(el("h3", { "aria-level": "2" }, t("Stanze")));
@@ -163,6 +179,7 @@ function build(container, puzzle, data, selected) {
           ),
         ]),
         ...lines,
+        room.hidden ? nameChooser(room, container) : null,
         room.members.length ? el("span", { class: "room-group" }, `🔒 ${t("Riservata a {name}", { name: names })}`) : null,
       ]
     );

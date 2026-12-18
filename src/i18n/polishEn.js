@@ -62,6 +62,19 @@ const RULES = [
     /^No one who (?:was|were|is|are) one of (.+?) and in (.+?) (?:was|is) on the map$/,
     (m, names, rooms) => `${names} were not in ${rooms}`,
   ],
+  // «exactly one of A and B is at sea»: the pair is the subject, not a property of «a person»
+  [
+    /^Exactly one person (was|is) one of (.+?) and (.+?) and (at sea|on land|in the sea)$/,
+    (m, v, a, b, where) => `Exactly one of ${a} and ${b} ${v} ${where}`,
+  ],
+  [
+    /^It (?:was|is) not true that exactly one person (was|is) one of (.+?) and (.+?) and (at sea|on land|in the sea)$/,
+    (m, v, a, b, where) =>
+      where === "on land"
+        ? `${a} and ${b} ${v === "was" ? "were" : "are"} either both on land or both at sea`
+        : `${a} and ${b} ${v === "was" ? "were" : "are"} either both at sea or both on land`,
+  ],
+  [/^Exactly (\d+) people (was|is) (at sea|on land)$/, (m, n, v, where) => `Exactly ${n} people ${v === "was" ? "were" : "are"} ${where}`],
   // roles
   [
     /^In every room there (?:was|were|is|are) at most one person for whom “(?:was|is) (?:an?) (\w+)” (?:held|holds)$/,

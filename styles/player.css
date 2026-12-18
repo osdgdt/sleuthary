@@ -787,3 +787,9 @@
 .set-chip[data-set-color="4"] { --chip-color: var(--set-4); }
 .set-chip[data-set-color="5"] { --chip-color: var(--set-5); }
 .set-name { min-width: 10rem; }
+
+.room-name-guess {
+  margin-top: 0.3rem;
+  max-width: 100%;
+  font: inherit;
+}

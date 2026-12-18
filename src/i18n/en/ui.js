@@ -448,6 +448,8 @@ export default {
   Cestino: "Trash can",
   Leone: "Lion",
   Dipendente: "Employee",
+  "Nome che credi abbia {name}": "The name you think {name} has",
+  "Nome: non so": "Name: don't know",
   Wolves: "Wolf",
   Pinguino: "Penguin",
   Elefante: "Elephant",

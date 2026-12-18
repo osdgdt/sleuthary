@@ -17,7 +17,7 @@ import { cellAriaLabel } from "./announcements.js";
 import { setsAt } from "./cellSets.js";
 import { t } from "../i18n/i18n.js";
 import { floatingShipZones, hideFloatingShips } from "../model/terrain.js";
-import { zoneDisplayName } from "../model/placeNames.js";
+import { zoneDisplayName, isNameHidden } from "../model/placeNames.js";
 
 // One note badge: a paper-colored disc ringed in the character's own color with
 // their initial on it, so it reads on ANY floor (the old bare colored letter
@@ -285,6 +285,17 @@ function paintLabel(labelNode, puzzle, state, kind, index, selectedId, summaries
 // The first call (or a different map) builds the board; every later call for the same map only redraws the cells and labels whose
 // content changed, and puts back the transient marks (hint, hover, pinned clue...) as a fresh draw would, because the page
 // applies them again right after. The handlers of the LAST call are the ones used, whichever call built the board.
+// A room shown as «???» wears the name the player guessed for it, with a «?» to say it is only a guess.
+function withGuessedNames(grid, state) {
+  if (!state.nameGuesses?.size) return grid;
+  return {
+    ...grid,
+    zones: grid.zones.map((z) =>
+      isNameHidden(z) && state.nameGuesses.has(z.id) ? { ...z, nameHidden: false, name: `${state.nameGuesses.get(z.id)}?` } : z
+    ),
+  };
+}
+
 export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHold, onCellEnter, onPressStart, onLineTap, onLineHold) {
   const handlers = { onCellTap, onCellHold, onCellEnter, onPressStart, onLineTap, onLineHold };
   const selectedId = state.selectedTool?.kind === "character" ? state.selectedTool.id : null;
@@ -313,7 +324,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
     (name) =>
     (...args) =>
       board.handlers[name]?.(...args);
-  renderBoard(container, hideFloatingShips(puzzle.grid), {
+  renderBoard(container, withGuessedNames(hideFloatingShips(puzzle.grid), state), {
     roles: puzzle.roles,
     notes: floatingShipZones(puzzle.grid).map((zone) =>
       t("⚓ {name}: nave di {w}×{h} caselle, tutta in acqua e non sugli scogli: sta a te scoprire dov'è.", {

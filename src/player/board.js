@@ -22,6 +22,7 @@ export function createBoardState() {
     selectedTool: null, // {kind:'character', id} | {kind:'x'} | {kind:'erase'} | null (nothing: a finger scrolls the page)
     aidsOff: false, // the aids switch (util/aids.js) is off: nothing lit, no counts; not saved
     showLineSummary: true, // beside each row and column, who has a note there (a switch of the page; not saved with the game)
+    nameGuesses: new Map(), // zoneId -> the name the player thinks a «???» room has (only a guess: the real one stays hidden)
     penMode: "note", // what a tap does with a character selected: "note" (a note on the cell), "place" (the character goes there) or "reserve"; not saved
     // Count of hint-button clicks that disclosed real information during
     // this solve (see gameScreen.js's onHint). Unlike undoStack/selectedTool,
@@ -58,6 +59,7 @@ export function serializeBoardState(state) {
       { members: [...room.members], cells: [...room.cells], added: [...room.added] },
     ]),
     cellSets: serializeSets(state),
+    nameGuesses: [...state.nameGuesses.entries()],
     hintsUsed: state.hintsUsed,
     activeSeconds: state.activeSeconds,
     checks: state.checks,
@@ -86,6 +88,8 @@ export function deserializeBoardState(saved) {
         { members: new Set(room.members), cells: new Set(room.cells), added: new Map(room.added) },
       ])
     );
+    // Saved before the guessed names existed: none.
+    state.nameGuesses = new Map((saved.nameGuesses || []).filter(([k, n]) => typeof k === "string" && typeof n === "string"));
     // Saved before the sets of cells existed: none.
     state.cellSets = readSets(saved.cellSets);
     state.activeSetId = state.cellSets[0]?.id ?? null;
@@ -734,9 +738,28 @@ export function roomSummaries(state, grid, only = null) {
   );
 }
 
+// The player's guess for the name of a room shown as «???» (`name` empty: no guess). One name goes to one room only.
+export function setNameGuess(state, zoneId, name) {
+  const before = state.nameGuesses.get(zoneId) ?? null;
+  const clean = name || null;
+  if (before === clean) return false;
+  const stolen = clean ? [...state.nameGuesses].find(([id, n]) => id !== zoneId && n === clean)?.[0] : null;
+  if (stolen) state.nameGuesses.delete(stolen);
+  if (clean) state.nameGuesses.set(zoneId, clean);
+  else state.nameGuesses.delete(zoneId);
+  state.undoStack.push({ type: "nameGuess", zoneId, before, stolen: stolen ? { zoneId: stolen, name: clean } : null });
+  return true;
+}
+
 export function undo(state) {
   const action = state.undoStack.pop();
   if (!action) return;
+  if (action.type === "nameGuess") {
+    if (action.before) state.nameGuesses.set(action.zoneId, action.before);
+    else state.nameGuesses.delete(action.zoneId);
+    if (action.stolen) state.nameGuesses.set(action.stolen.zoneId, action.stolen.name);
+    return;
+  }
   if (action.type === "place") {
     if (action.before) state.placements.set(action.characterId, action.before);
     else state.placements.delete(action.characterId);

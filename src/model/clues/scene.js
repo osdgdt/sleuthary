@@ -136,6 +136,8 @@ function countAndSelfSentence(params, puzzle, negated) {
 function exactlyNWithPropertySentence(params, puzzle) {
   const count = Number.isFinite(params.count) ? params.count : 1;
   const one = count === 1;
+  const among = amongNamedSentence({ ...params, axis: "anywhere" }, puzzle, count, false);
+  if (among) return among;
   switch (params.property) {
     case "male":
       return one ? t("Esattamente un uomo.") : t("Esattamente {count} uomini.", { count });
@@ -230,8 +232,31 @@ function peopleSubject(params, puzzle, count, someone) {
   return subject;
 }
 
+function amongNamedSentence(params, puzzle, count, negated) {
+  const conditions = params.conditions;
+  if ((params.axis || "room") !== "anywhere" || params.property !== "several" || params.conditionJoiner === "or") return null;
+  if (!Array.isArray(conditions) || conditions.length !== 2 || count > 1) return null;
+  const [who, what] = conditions;
+  if (who?.negate || what?.negate || who?.params?.property !== "oneOf" || what?.params?.property !== "custom") return null;
+  const ids = who.params.personIds;
+  const nested = describeNestedClue(what.params.customClue, puzzle);
+  if (!Array.isArray(ids) || ids.length < 2 || !nested) return null;
+  const names = joinAnd(ids.map((id) => targetLabel(puzzle, id)));
+  const condition = lowerFirst(nested.replace(/\.\s*$/, ""));
+  if (count === 1) {
+    const sentence = t("Uno solo tra {names} {condition}.", { names, condition });
+    return negated ? notTrue(sentence) : sentence;
+  }
+  return negated
+    ? t("Almeno uno tra {names} {condition}.", { names, condition })
+    : t("Nessuno tra {names} {condition}.", { names, condition });
+}
+
 function peopleCountSentence(params, puzzle, negated) {
   const count = Number.isFinite(params.count) ? params.count : 1;
+  // «Uno solo tra Finn e Cali è in mare»: a few named people, one more condition, counted on the whole map
+  const among = amongNamedSentence(params, puzzle, count, negated);
+  if (among) return among;
   const axis = params.axis || "room"; // the default choice
   const rooms = idsOf(params.zoneId);
   const where =

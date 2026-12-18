@@ -24,6 +24,7 @@ import {
   key,
   roomCells,
   toggleRoomReservation,
+  setNameGuess,
 } from "./board.js";
 import { renderPlayerBoard } from "./boardView.js";
 import { renderClueCards, renderSelectedClue } from "./clueCards.js";
@@ -322,6 +323,9 @@ export function createGameScreen({
     if (!shownRoomId || state.selectedTool?.kind === "character" || hintHighlight) return;
     light(roomCells(puzzle.grid, shownRoomId), "clue-pin", "spot-pick");
   }
+  function onRoomName(zoneId, name) {
+    applyBoardChange(() => setNameGuess(state, zoneId, name));
+  }
   function onRoomHold(zoneId) {
     if (state.selectedTool?.kind === "character") applyBoardChange(() => toggleRoomReservation(state, puzzle.grid, zoneId));
   }
@@ -474,7 +478,7 @@ export function createGameScreen({
     applyPinnedClue();
     applyShownRoom();
     if (!roomsEl.isConnected) selectedClueEl.after(roomsEl);
-    renderRoomPanel(roomsEl, puzzle, state, { tap: onRoomTap, hold: onRoomHold }, shownRoomId);
+    renderRoomPanel(roomsEl, puzzle, state, { tap: onRoomTap, hold: onRoomHold, name: onRoomName }, shownRoomId);
     const pin = { clueId: pinnedClueId, onToggle: togglePinnedClue };
     renderClueCards(cluesEl, puzzle, state, showClueHover, clearHover, pin);
     renderSelectedClue(selectedClueEl, puzzle, state, showClueHover, clearHover, pin);
