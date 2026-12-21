@@ -48,6 +48,20 @@
         <button id="new-campaign-btn" class="primary">+ Nuova campagna</button>
       </div>
       <div class="panel"><div id="campaign-list"></div></div>
+      <div class="panel" style="margin-top:1rem">
+        <h3>Importa un pacchetto di campagna</h3>
+        <p class="muted">Un file fatto con lo strumento per le campagne: i casi diventano casi privati e la campagna è privata, visibile solo a chi inviti. Reimportare lo stesso pacchetto aggiorna la stessa campagna.</p>
+        <div class="field-row">
+          <label for="pack-file">Pacchetto</label>
+          <input id="pack-file" type="file" accept=".json,application/json" style="flex:1" />
+        </div>
+        <div class="field-row">
+          <label for="pack-email">Invita (email Google)</label>
+          <input id="pack-email" type="email" autocomplete="off" placeholder="nome@gmail.com (facoltativo)" style="flex:1" />
+          <button id="pack-import-btn">Importa</button>
+        </div>
+        <p id="pack-status" class="muted" aria-live="polite"></p>
+      </div>
     </div>
 
     <div id="detail-view" class="hidden">
@@ -61,6 +75,7 @@
           <label for="campaign-description">Descrizione</label>
           <textarea id="campaign-description" rows="2" placeholder="Di cosa parla questa campagna" style="flex:1"></textarea>
         </div>
+        <p id="detail-private" class="muted hidden"></p>
         <p id="detail-status" class="muted"></p>
       </div>
 

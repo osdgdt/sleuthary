@@ -503,3 +503,51 @@ test("privateCases: a revoked address reads no more", async () => {
   await assertSucceeds(deleteDoc(doc(as(OWNER), "privateCases", "ABCD2345", "access", "friend@example.com")));
   await assertFails(getDoc(doc(person("friend@example.com"), "privateCases", "ABCD2345")));
 });
+
+// ============================================================================================ campaigns (public and private)
+
+const inviteToCampaign = (db, email) => setDoc(doc(db, "campaigns", "campaign_p", "access", email), { addedAt: serverTimestamp() });
+const seedCampaigns = () =>
+  seed(async (db) => {
+    await setDoc(doc(db, "campaigns", "campaign_pub"), { title: "Pub", private: false });
+    await setDoc(doc(db, "campaigns", "campaign_p"), { title: "P", private: true });
+    await inviteToCampaign(db, "friend@example.com");
+  });
+
+test("campaigns: a public one is read and listed by anybody signed in", async () => {
+  await seedCampaigns();
+  const db = as("u1");
+  await assertSucceeds(getDoc(doc(db, "campaigns", "campaign_pub")));
+  await assertSucceeds(getDoc(doc(db, "campaigns", "campaign_a"))); // saved before the field existed: still public
+  await assertSucceeds(getDoc(doc(db, "campaigns", "nope"))); // a missing campaign reads as missing
+  await assertSucceeds(getDocs(query(collection(db, "campaigns"), where("private", "==", false))));
+  await assertFails(getDocs(collection(db, "campaigns"))); // the whole list is the administrators'
+  await assertFails(getDoc(doc(anon(), "campaigns", "campaign_pub")));
+});
+
+test("campaigns: a private one is opened only by the administrators and the invited, and listed by nobody else", async () => {
+  await seedCampaigns();
+  await assertSucceeds(getDoc(doc(as(OWNER), "campaigns", "campaign_p")));
+  await assertSucceeds(getDocs(collection(as(OWNER), "campaigns")));
+  await assertSucceeds(getDocs(collection(as(OWNER), "campaigns", "campaign_p", "access")));
+  await assertSucceeds(getDoc(doc(person("friend@example.com"), "campaigns", "campaign_p")));
+  await assertSucceeds(getDoc(doc(person("Friend@Example.com"), "campaigns", "campaign_p")));
+  await assertFails(getDoc(doc(person("friend@example.com", false), "campaigns", "campaign_p")));
+  await assertFails(getDoc(doc(person("other@example.com"), "campaigns", "campaign_p")));
+  await assertFails(getDoc(doc(as("u1"), "campaigns", "campaign_p")));
+  const friend = person("friend@example.com");
+  await assertFails(getDocs(query(collection(friend, "campaigns"), where("private", "==", true))));
+  await assertFails(getDocs(collection(friend, "campaigns", "campaign_p", "access")));
+  await assertFails(inviteToCampaign(friend, "other@example.com"));
+  await assertFails(setDoc(doc(friend, "campaigns", "campaign_p"), { title: "mine", private: false }));
+});
+
+test("campaigns: only the administrators invite, with lower-case addresses and nothing else in the document", async () => {
+  await seedCampaigns();
+  const db = as(OWNER);
+  await assertSucceeds(inviteToCampaign(db, "new@example.com"));
+  await assertFails(inviteToCampaign(db, "New@example.com"));
+  await assertFails(setDoc(doc(db, "campaigns", "campaign_p", "access", "x@example.com"), { addedAt: serverTimestamp(), extra: 1 }));
+  await assertSucceeds(deleteDoc(doc(db, "campaigns", "campaign_p", "access", "friend@example.com")));
+  await assertFails(getDoc(doc(person("friend@example.com"), "campaigns", "campaign_p")));
+});

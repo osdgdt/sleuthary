@@ -2,7 +2,7 @@ import "../i18n/i18n.js";
 import { el, qs, clear } from "../util/dom.js";
 import { wireThemeToggle } from "../util/theme.js";
 import { onAuthChange, signIn, signOutUser } from "../auth/googleAuth.js";
-import { importPuzzleFromUrl } from "../storage/importExport.js";
+import { loadCampaignCase } from "./caseSource.js";
 import { validateSolution } from "../solver/validator.js";
 import { deriveSolutionAsync } from "../solver/solverClient.js";
 import { limitsFor, searchBudget } from "../solver/limits.js";
@@ -10,6 +10,7 @@ import { createCampaign, addCase, removeCase, reorderCases, touch as touchCampai
 import { createUnlockPanel } from "./unlockPanel.js";
 import { createStoryPanel, createFinalePanel } from "./storyPanel.js";
 import * as campaignStore from "./campaignStore.js";
+import { parsePack } from "./campaignPack.js";
 import { describeAuthError, renderLoginHelp } from "../auth/loginHelp.js";
 import { t } from "../i18n/i18n.js";
 
@@ -51,6 +52,11 @@ const caseListEl = qs("#case-list");
 const addCaseUrlInput = qs("#add-case-url");
 const addCaseBtn = qs("#add-case-btn");
 const addCaseStatus = qs("#add-case-status");
+const detailPrivateEl = qs("#detail-private");
+const packFileInput = qs("#pack-file");
+const packEmailInput = qs("#pack-email");
+const packImportBtn = qs("#pack-import-btn");
+const packStatus = qs("#pack-status");
 
 let currentUserState = null;
 let campaign = null;
@@ -105,7 +111,7 @@ async function loadListView() {
   campaignListEl.appendChild(el("p", { class: "muted" }, t("Caricamento…")));
   let campaigns;
   try {
-    campaigns = await campaignStore.listCampaigns();
+    campaigns = await campaignStore.listCampaigns({ all: true });
   } catch (err) {
     clear(campaignListEl);
     campaignListEl.appendChild(el("p", { class: "violation" }, t("Impossibile caricare le campagne: ") + err.message));
@@ -116,11 +122,14 @@ async function loadListView() {
     campaignListEl.appendChild(el("p", { class: "muted" }, t("Nessuna campagna ancora. Creane una.")));
     return;
   }
+  // Campaigns saved before private ones existed have no `private` field, and the players' list asks for `private: false`:
+  // writing it once (as their administrator opens this page) keeps them listed.
+  for (const c of campaigns.filter((x) => x.private === undefined)) campaignStore.saveCampaign(c).catch(() => {});
   for (const c of campaigns.sort((a, b) => b.updatedAt - a.updatedAt)) {
     campaignListEl.appendChild(
       el("div", { class: "saved-row" }, [
         el("div", {}, [
-          el("span", { class: "title" }, c.title),
+          el("span", { class: "title" }, c.private === true ? `🔒 ${c.title}` : c.title),
           el("span", { class: "meta" }, c.cases.length === 1 ? t("1 caso") : t("{count} casi", { count: c.cases.length })),
         ]),
         el("div", { class: "actions" }, [el("a", { href: `campaign-editor.html?id=${c.id}` }, t("Modifica"))]),
@@ -152,7 +161,7 @@ function loadCasePuzzle(caseEntry) {
   if (!casePuzzles.has(caseEntry.id)) {
     casePuzzles.set(
       caseEntry.id,
-      importPuzzleFromUrl(caseEntry.puzzleUrl).catch((err) => {
+      loadCampaignCase(caseEntry.puzzleUrl).catch((err) => {
         casePuzzles.delete(caseEntry.id);
         throw err;
       })
@@ -241,10 +250,59 @@ async function loadDetailView(id) {
   titleInput.value = campaign.title;
   descriptionInput.value = campaign.description || "";
   detailStatus.textContent = "";
+  renderPrivateNote();
   renderCaseList();
   clear(finaleEditorEl);
   finaleEditorEl.appendChild(createFinalePanel({ campaign, onChange: () => persistCampaign(detailStatus) }));
 }
+
+// A private campaign: who is invited, and the link to send them.
+async function renderPrivateNote() {
+  detailPrivateEl.classList.toggle("hidden", campaign.private !== true);
+  if (campaign.private !== true) return;
+  const link = new URL(`campaign.html?campaign=${campaign.id}`, location.href).href;
+  let invited = [];
+  try {
+    invited = await campaignStore.campaignInvites(campaign.id);
+  } catch {
+    // the list is only informative
+  }
+  detailPrivateEl.textContent =
+    t("🔒 Campagna privata: la aprono solo gli invitati, da questo link: {link}", { link }) +
+    " " +
+    (invited.length > 0 ? t("Invitati: {list}.", { list: invited.join(", ") }) : t("Nessun invitato ancora."));
+}
+
+packImportBtn.addEventListener("click", async () => {
+  const file = packFileInput.files?.[0];
+  if (!file) {
+    packStatus.textContent = t("Scegli prima il file del pacchetto.");
+    packStatus.className = "violation";
+    return;
+  }
+  packImportBtn.disabled = true;
+  try {
+    const { pack, errors } = parsePack(await file.text());
+    if (!pack) throw new Error(errors.join(" · "));
+    packStatus.className = "info-message";
+    const { importPack } = await import("./packImport.js");
+    const { campaign: imported, invited } = await importPack(pack, packEmailInput.value, {
+      onStep: (text) => (packStatus.textContent = text),
+    });
+    const link = new URL(`campaign.html?campaign=${imported.id}`, location.href).href;
+    packStatus.className = "ok-message";
+    packStatus.textContent = invited
+      ? t("Campagna «{title}» importata e condivisa con {email}. Link da mandare: {link}", { title: imported.title, email: invited, link })
+      : t("Campagna «{title}» importata (nessun invitato). Link: {link}", { title: imported.title, link });
+    packFileInput.value = "";
+    loadListView();
+  } catch (err) {
+    packStatus.textContent = t("Errore: ") + err.message;
+    packStatus.className = "violation";
+  } finally {
+    packImportBtn.disabled = false;
+  }
+});
 
 newCampaignBtn.addEventListener("click", async () => {
   newCampaignBtn.disabled = true;
@@ -275,7 +333,7 @@ addCaseBtn.addEventListener("click", async () => {
   addCaseStatus.textContent = t("Verifica del file…");
   addCaseStatus.className = "info-message";
   try {
-    const puzzle = await importPuzzleFromUrl(url);
+    const puzzle = await loadCampaignCase(url);
 
     addCaseStatus.textContent = t("Controllo della soluzione…");
     addCaseStatus.className = "info-message";

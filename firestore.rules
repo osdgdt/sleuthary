@@ -20,9 +20,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A campaign is public (`private: false`) or private (`private: true`: only the administrators and the email addresses
+    // in its `access` subcollection open it, from its link). The players' list asks for `private == false`, the only list a
+    // non-administrator may run, so a private campaign is never even listed. A campaign saved before the field existed has
+    // none: its own administrator writes `private: false` the next time the campaign editor lists it.
     match /campaigns/{campaignId} {
-      allow read: if isSignedIn();
+      function invitedToCampaign() {
+        return isSignedIn() && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/campaigns/$(campaignId)/access/$(request.auth.token.email.lower()));
+      }
+      allow get: if isSignedIn() && (resource == null || resource.data.get('private', false) != true || isOwner() || invitedToCampaign());
+      allow list: if isOwner() || (isSignedIn() && resource.data.private == false);
       allow write: if isOwner();
+      match /access/{email} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && email == email.lower()
+          && request.resource.data.keys().hasOnly(['addedAt']);
+      }
     }
 
     match /users/{userId}/campaignProgress/{campaignId} {

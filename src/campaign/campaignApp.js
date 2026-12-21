@@ -2,7 +2,7 @@ import "../i18n/i18n.js";
 import { el, clear, qs } from "../util/dom.js";
 import { wireThemeToggle } from "../util/theme.js";
 import { onAuthChange, signIn, signOutUser } from "../auth/googleAuth.js";
-import { importPuzzleFromUrl } from "../storage/importExport.js";
+import { loadCampaignCase } from "./caseSource.js";
 import { createBoardState, serializeBoardState, deserializeBoardState } from "../player/board.js";
 import { createGameScreen } from "../player/gameScreen.js";
 import * as campaignStore from "./campaignStore.js";
@@ -367,7 +367,7 @@ async function showGameView(campaignId, caseId) {
   // campaign's cases are unaffected.
   let fetchedPuzzle;
   try {
-    fetchedPuzzle = await importPuzzleFromUrl(currentCase.puzzleUrl);
+    fetchedPuzzle = await loadCampaignCase(currentCase.puzzleUrl);
   } catch (err) {
     clear(caseErrorPanel);
     caseErrorPanel.appendChild(
