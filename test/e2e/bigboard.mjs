@@ -79,8 +79,8 @@ try {
       };
     });
     check(
-      `${width}px: 256 cells and 16 characters + the five tools (cross, eraser, cell set, scroll, undo) are drawn`,
-      info.cells === 256 && info.chips === 21,
+      `${width}px: 256 cells and 16 characters + the six tools (cross, eraser, cell set, occupied, scroll, undo) are drawn`,
+      info.cells === 256 && info.chips === 22,
       JSON.stringify(info)
     );
     check(`${width}px: cells are at least 40px (${info.cell.toFixed(0)}px)`, info.cell >= 39.5, JSON.stringify(info));

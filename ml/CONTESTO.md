@@ -6,7 +6,7 @@ sotto mano) senza aver visto la conversazione precedente. Lo si legge insieme a 
 ## Chi, che cosa, come si lavora
 
 - Progetto: **Murdoku**, app web statica (moduli ES, nessun build; interfaccia in italiano, dizionario inglese), repository
-  `osdgdt/murdoku`, Firebase `murdoku-61284`, pubblicazione su GitHub Pages con Actions.
+  `osdgdt/sleuthary` (prima `osdgdt/murdoku`), Firebase `murdoku-61284`, pubblicazione su GitHub Pages con Actions.
 - L'autore programma soprattutto in **Python** (elaborazione di immagini, reti neurali). Si risponde **in italiano**. Si fanno domande
   sui requisiti prima di decisioni che contano.
 - **Una PR per passo**, aperta solo quando l'autore la chiede; la unisce lui. Dopo l'unione il ramo di lavoro si riporta su

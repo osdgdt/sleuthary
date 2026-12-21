@@ -27,7 +27,8 @@ def test_soluzione_stampata_uguale_e_diversa():
     wrong = [dict(p) for p in printed]
     wrong[0]["row"], wrong[1]["row"] = wrong[1]["row"], wrong[0]["row"]
     bad = validate_case(puzzle(), wrong)
-    assert bad["matchesPrinted"] is False and not bad["ok"] and bad["mismatches"]
+    # a printed solution that breaks the rules or the clues is caught before the search: the reason is in `problems`
+    assert bad["matchesPrinted"] is False and not bad["ok"] and bad["stage"] == "printed" and bad["problems"]
 
 
 def test_senza_indizi_non_e_unica():

@@ -38,7 +38,7 @@ def take_data_option(argv: list[str]) -> list[str]:
         return argv
     k = argv.index(option)
     if k + 1 >= len(argv):
-        raise ConfigError(f"{option} vuole una cartella: {option} Murdoku1  oppure  {option} C:\percorso\Murdoku1")
+        raise ConfigError(rf"{option} vuole una cartella: {option} Murdoku1  oppure  {option} C:\percorso\Murdoku1")
     value = argv[k + 1]
     path = Path(value)
     current = os.environ.get("MURDOKU_DATA")

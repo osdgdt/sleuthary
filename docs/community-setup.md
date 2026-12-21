@@ -70,11 +70,11 @@ gcloud iam workload-identity-pools create github --project=$PROJECT --location=g
 gcloud iam workload-identity-pools providers create-oidc murdoku --project=$PROJECT --location=global \
   --workload-identity-pool=github --display-name="murdoku repo" --issuer-uri="https://token.actions.githubusercontent.com" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-  --attribute-condition="assertion.repository=='osdgdt/murdoku'"
+  --attribute-condition="assertion.repository=='osdgdt/sleuthary'"
 NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
 gcloud iam service-accounts add-iam-policy-binding github-deploy@$PROJECT.iam.gserviceaccount.com --project=$PROJECT \
   --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/osdgdt/murdoku"
+  --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/osdgdt/sleuthary"
 echo "projects/$NUMBER/locations/global/workloadIdentityPools/github/providers/murdoku"
 ```
 
@@ -86,7 +86,20 @@ New repository variable**, due variabili (non sono segreti):
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | la riga stampata, `projects/…/providers/murdoku` |
 | `GCP_SERVICE_ACCOUNT` | `github-deploy@murdoku-61284.iam.gserviceaccount.com` |
 
-Poi **Actions → Backend → Run workflow**. Solo il repository `osdgdt/murdoku` può usare quell'accesso. Se le variabili sono
+**Se l'accesso esisteva già con il vecchio nome del repository** (`osdgdt/murdoku`: il rilascio fallisce con «The given
+credential is rejected by the attribute condition»), bastano due comandi da Cloud Shell, senza toccare le variabili:
+
+```bash
+PROJECT=murdoku-61284
+NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
+gcloud iam workload-identity-pools providers update-oidc murdoku --project=$PROJECT --location=global \
+  --workload-identity-pool=github --attribute-condition="assertion.repository=='osdgdt/sleuthary'"
+gcloud iam service-accounts add-iam-policy-binding github-deploy@$PROJECT.iam.gserviceaccount.com --project=$PROJECT \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/osdgdt/sleuthary"
+```
+
+Poi **Actions → Backend → Run workflow**. Solo il repository `osdgdt/sleuthary` può usare quell'accesso. Se le variabili sono
 impostate il workflow le usa e ignora il segreto `FIREBASE_SERVICE_ACCOUNT` (che si può eliminare).
 
 ## 4. Primo rilascio
