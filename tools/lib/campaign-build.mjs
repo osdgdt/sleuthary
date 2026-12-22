@@ -399,6 +399,8 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         // 3. while the anonymous pages leave room, more true things are added to them (a page naming somebody else tells
         // who did NOT write it: that is what tells people apart)
         const pick = rng(seed * 104729 + 7);
+        // (a forged page is judged with the victim on the board: her room is what says who the murderer, the forger, can be)
+        const judged = forged ? base : vless;
         const plain = await composeClues(withoutNotebook(vless), notebookPool, { random: rng(seed), ...mode });
         if (!plain) {
           skip("composizione fallita");
@@ -419,7 +421,9 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
           Object.entries(partsBy).map(([key, parts]) => pageOf(forged && key === murdererKey ? parts.map(flip) : parts));
         let ok = false;
         for (let step = 0; step <= (c.pageSteps ?? 16); step++) {
-          if (checkUniqueness(withClues(vless, [...pagesNow(), ...generic]), { maxSolutions: 2, forwardCheck: true }).solutionCount === 1) {
+          if (
+            checkUniqueness(withClues(judged, [...pagesNow(), ...generic]), { maxSolutions: 2, forwardCheck: true }).solutionCount === 1
+          ) {
             ok = true;
             break;
           }
@@ -429,11 +433,16 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
           const extra = more(key);
           if (extra) partsBy[key].push(extra);
         }
-        if (!ok) {
-          skip("pagine ambigue");
-          continue;
-        }
         clues = [...pagesNow(), ...generic];
+        if (!ok) {
+          // still room: clues about nobody, added by the composer on top of the pages
+          const rest = await composeClues(judged, pool, { random: rng(seed + 1), ...mode, fixed: clues });
+          if (!rest) {
+            skip("pagine ambigue");
+            continue;
+          }
+          clues = [...clues, ...rest];
+        }
       } else if (idol) {
         // every mad one says at least one (false) thing: else the idol has nothing to do
         const pick = rng(seed * 7907 + 3);
