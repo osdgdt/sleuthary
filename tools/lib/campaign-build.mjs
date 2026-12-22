@@ -16,6 +16,15 @@
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
 //     minMechanic?, require?, seed?, tries?, tense?, grid?, reveals?: { [caseKey]: n } }
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
+// The mechanics that are a RULE rather than clue types need a little more in the case spec:
+//   - hidden idol (`grid.idol: true`): `idol: [row, col]`, an empty cell; whoever stands in its row or column gets only FALSE
+//     clues (true clues turned around), the others only true ones; the idol must be the only cell that fits the solution;
+//   - torn notebook (`grid.notebook: true`, `forged?: true`): each suspect gets exactly one page (a clue about themselves,
+//     drawn at random among the true ones; with `forged` the murderer's page is false), then clues about nobody are added
+//     until the case has one solution;
+//   - clay court (`grid.clay: true` or `clay: { wet: [[r, c]], murderer: key }` in the case): the trails are drawn here from
+//     the solution, each from an edge to where the suspect stopped; the murderer's goes over the victim's cell (it takes the
+//     place of the room rule), the others never do; a suspect on a wet cell walked into it straight from the last footprint.
 // `io.readSeeds/writeSeeds` remember the seed that passed, per case, so a rebuild is fast and identical.
 import { buildBase, trueClues, composeClues, measure, verify, rng, addClue, withoutVictim, holdsIn, victimCellOptions } from "./author.mjs";
 import { houseRuleProblems } from "./case-report.mjs";
@@ -27,6 +36,11 @@ const { humanSolve, levelIndex } = await import("../../src/solver/techniques/eng
 const { CLUE_TYPES } = await import("../../src/model/clueTypes.js");
 const { narrowClue } = await import("../../src/model/clueUpgrade.js");
 const { PACK_FORMAT, PACK_VERSION, parsePack } = await import("../../src/campaign/campaignPack.js");
+const { isOccupiable } = await import("../../src/model/grid.js");
+const { clayOf, trailAt, walkers, INWARD } = await import("../../src/model/clay.js");
+const { idolCellsFor } = await import("../../src/solver/predicates/idol.js");
+const { buildPredicate } = await import("../../src/solver/predicates/index.js");
+const { names } = await import("../../src/model/notebook.js");
 
 export const CAMPAIGN_GENERATOR_VERSION = 1;
 const BANNED_TYPES = new Set(["closerTo"]);
@@ -40,6 +54,178 @@ export const MECHANIC_TYPES = new Set(
     .map(([type]) => type)
 );
 export const isMechanicClue = (clue) => MECHANIC_TYPES.has(clue.type) || MECHANIC_TYPES.has(narrowClue(clue).type);
+const flip = (k) => ({ ...k, negate: !k.negate });
+const { withClues } = await import("../../src/solver/composer.js");
+const withoutNotebook = (puzzle) => {
+  const copy = structuredClone(puzzle);
+  delete copy.grid.notebook;
+  delete copy.grid.forged;
+  return copy;
+};
+// One page of a torn notebook: its parts joined by «e inoltre» (a single part stays a plain clue).
+const nestedOf = (k) => ({ type: k.type, params: k.params, ...(k.negate ? { negate: true } : {}) });
+const pageOf = (parts) =>
+  parts.slice(1).reduce(
+    (page, k) => ({
+      type: "orClue",
+      characterId: page.characterId,
+      params: { joiner: "and", a: nestedOf(page), b: nestedOf(k) },
+      negate: false,
+    }),
+    parts[0]
+  );
+// The idol in the row of A and the column of B makes the same people mad as the idol in the row of B and the column of A
+// (one of them may be the victim, who says nothing): the twin cell gets something nobody can stand on, so that the idol has
+// one place only. `idolTwin: false` leaves the map alone; `idolTwinObject` chooses what goes there (default: a statue).
+function withIdolTwinBlocked(spec, c) {
+  const idolOn = (c.grid?.idol ?? spec.grid?.idol) === true;
+  if (!idolOn || !Array.isArray(c.idol) || c.idolTwin === false) return c;
+  const cells = Object.values(c.solution);
+  const rowOwner = cells.find(([r]) => r === c.idol[0]);
+  const colOwner = cells.find(([, cc]) => cc === c.idol[1]);
+  if (!rowOwner || !colOwner) return c;
+  const twin = [colOwner[0], rowOwner[1]];
+  if (twin[0] === c.idol[0] && twin[1] === c.idol[1]) return c;
+  if ((c.objects ?? []).some((o) => o.row === twin[0] && o.col === twin[1])) return c;
+  return { ...c, objects: [...(c.objects ?? []), { type: c.idolTwinObject ?? "statue", row: twin[0], col: twin[1] }] };
+}
+
+const forgedOff = (puzzle) => {
+  if (!puzzle.grid.forged) return puzzle;
+  const copy = structuredClone(puzzle);
+  delete copy.grid.forged;
+  return copy;
+};
+
+// ---- clay court: the trails, drawn from the solution ------------------------------------------------------------------
+const SIDES = ["north", "south", "west", "east"];
+const onSide = (grid, [r, c]) =>
+  SIDES.filter((side) => ({ north: r === 0, south: r === grid.size.rows - 1, west: c === 0, east: c === grid.size.cols - 1 })[side]);
+
+// A shortest path (random among the shortest ones) from `starts` to `goal` over the cells `ok` lets through, or null.
+function walk(grid, starts, goal, ok, random) {
+  const k = ([r, c]) => `${r},${c}`;
+  const prev = new Map(starts.filter(ok).map((cell) => [k(cell), null]));
+  let frontier = [...prev.keys()].map((x) => x.split(",").map(Number));
+  while (frontier.length > 0 && !prev.has(k(goal))) {
+    const next = [];
+    for (const [r, c] of frontier.sort(() => random() - 0.5))
+      for (const [dr, dc] of Object.values(INWARD).sort(() => random() - 0.5)) {
+        const cell = [r + dr, c + dc];
+        if (cell[0] < 0 || cell[1] < 0 || cell[0] >= grid.size.rows || cell[1] >= grid.size.cols) continue;
+        if (prev.has(k(cell)) || !ok(cell)) continue;
+        prev.set(k(cell), [r, c]);
+        next.push(cell);
+      }
+    frontier = next;
+  }
+  if (!prev.has(k(goal))) return null;
+  const path = [];
+  for (let cell = goal; cell; cell = prev.get(k(cell))) path.unshift(cell);
+  return path;
+}
+
+function edgeCells(grid) {
+  const out = [];
+  for (let r = 0; r < grid.size.rows; r++) for (let c = 0; c < grid.size.cols; c++) if (onSide(grid, [r, c]).length > 0) out.push([r, c]);
+  return out;
+}
+
+// The side a path enters from: the one whose first step matches, else any side of its first cell.
+function sideOf(grid, path) {
+  const sides = onSide(grid, path[0]);
+  if (path.length > 1) {
+    const step = [path[1][0] - path[0][0], path[1][1] - path[0][1]];
+    const match = sides.find((side) => INWARD[side][0] === step[0] && INWARD[side][1] === step[1]);
+    if (match) return match;
+  }
+  return sides[0];
+}
+
+// One trail for each suspect (in the order of `targets`: [{ id, cell, murderer }]), or null when this draw does not work.
+function drawTrails(grid, targets, victimCell, wetList, random) {
+  const k = ([r, c]) => `${r},${c}`;
+  const wet = new Set(wetList.map(k));
+  const taken = new Set(targets.map((t) => k(t.cell)));
+  const vk = k(victimCell);
+  const trails = [];
+  for (const t of targets) {
+    const own = k(t.cell);
+    const dry = (cell) => !wet.has(k(cell)) && isOccupiable(grid, cell[0], cell[1]);
+    const free = (cell) => dry(cell) && (!taken.has(k(cell)) || k(cell) === own) && k(cell) !== vk;
+    let path = null;
+    let wetTrail = false;
+    if (!wet.has(own)) {
+      if (t.murderer) {
+        const first = walk(grid, edgeCells(grid), victimCell, (cell) => dry(cell) && !taken.has(k(cell)), random);
+        const rest = first && walk(grid, [victimCell], t.cell, (cell) => (dry(cell) && !taken.has(k(cell))) || k(cell) === own, random);
+        if (first && rest && new Set([...first, ...rest.slice(1)].map(k)).size === first.length + rest.length - 1)
+          path = [...first, ...rest.slice(1)];
+      } else path = walk(grid, edgeCells(grid), t.cell, free, random);
+    } else {
+      if (t.murderer) return null;
+      // walked into the wet ground straight ahead: find the last footprint behind the cell
+      for (const [dr, dc] of Object.values(INWARD).sort(() => random() - 0.5)) {
+        let [r, c] = [t.cell[0] - dr, t.cell[1] - dc];
+        while (wet.has(k([r, c]))) [r, c] = [r - dr, c - dc];
+        if (r < 0 || c < 0 || r >= grid.size.rows || c >= grid.size.cols || !free([r, c])) continue;
+        const last = [r, c];
+        const behind = [r - dr, c - dc];
+        const entering = onSide(grid, last).find((side) => INWARD[side][0] === dr && INWARD[side][1] === dc);
+        if (entering) {
+          path = [last];
+          break;
+        }
+        if (behind[0] < 0 || behind[1] < 0 || behind[0] >= grid.size.rows || behind[1] >= grid.size.cols || !free(behind)) continue;
+        const before = walk(grid, edgeCells(grid), behind, (cell) => free(cell) && k(cell) !== k(last), random);
+        if (before) {
+          path = [...before, last];
+          break;
+        }
+      }
+      wetTrail = true;
+    }
+    if (!path) return null;
+    let from = sideOf(grid, path);
+    if (wetTrail && path.length === 1)
+      from =
+        onSide(grid, path[0]).find((side) => {
+          const [dr, dc] = INWARD[side];
+          return wet.has(k([path[0][0] + dr, path[0][1] + dc]));
+        }) ?? from;
+    const trail = { from, path };
+    if (wetTrail) trail.wet = true;
+    trails.push(trail);
+  }
+  return trails;
+}
+
+// Draws trails until each suspect's cell ends their own trail and only the murderer walked over the victim.
+function clayTrails(grid, spec, c, ids, victimKey) {
+  const clay = c.clay ?? {};
+  const wetList = clay.wet ?? [];
+  if (!clay.murderer) throw new Error(`${c.key}: sulla terra battuta serve clay.murderer (la chiave dell'assassino)`);
+  const victimCell = c.solution[victimKey];
+  const targets = Object.entries(c.solution)
+    .filter(([key]) => key !== victimKey)
+    .map(([key, cell]) => ({ key, id: ids[key], cell, murderer: key === clay.murderer }));
+  for (let attempt = 1; attempt <= 300; attempt++) {
+    const random = rng((clay.seed ?? 1) * 1000 + attempt);
+    const trails = drawTrails(grid, targets, victimCell, wetList, random);
+    if (!trails) continue;
+    const g = { ...grid, clay: { wet: wetList.map(([r, cc]) => [r, cc]), trails } };
+    const found = clayOf(g);
+    const owns = targets.every((t, i) => trailAt(g, { row: t.cell[0], col: t.cell[1] })?.index === i);
+    if (!owns) continue;
+    const pm = new Map(targets.map((t) => [t.id, { row: t.cell[0], col: t.cell[1] }]));
+    pm.set(ids[victimKey], { row: victimCell[0], col: victimCell[1] });
+    const who = walkers({ grid: g, characters: [...targets.map((t) => ({ id: t.id })), { id: ids[victimKey], isVictim: true }] }, pm);
+    if (who.length !== 1 || who[0] !== ids[clay.murderer]) continue;
+    if (found.puddles.size > 0 && targets.some((t) => found.puddles.has(`${t.cell[0]},${t.cell[1]}`))) continue;
+    return g.clay;
+  }
+  throw new Error(`${c.key}: non riesco a disegnare le scie (prova un altro clay.seed o meno caselle bagnate)`);
+}
 
 function fingerprint(spec, caseSpec, pool) {
   const text = JSON.stringify([
@@ -113,9 +299,17 @@ function finish(spec, c, base, clues) {
   });
   const victim = puzzle.characters.find((x) => x.isVictim);
   const vp = puzzle.solution.placements.find((p) => p.characterId === victim.id);
-  const vzone = zoneOfCell(puzzle.grid, vp.row, vp.col);
-  const other = puzzle.solution.placements.find((p) => p.characterId !== victim.id && zoneOfCell(puzzle.grid, p.row, p.col) === vzone);
-  const murderer = other ? puzzle.characters.find((x) => x.id === other.characterId).name : "";
+  let murdererId;
+  if (puzzle.grid.clay) {
+    const pm = new Map(puzzle.solution.placements.map((p) => [p.characterId, { row: p.row, col: p.col }]));
+    murdererId = walkers(puzzle, pm)[0];
+  } else {
+    const vzone = zoneOfCell(puzzle.grid, vp.row, vp.col);
+    murdererId = puzzle.solution.placements.find(
+      (p) => p.characterId !== victim.id && zoneOfCell(puzzle.grid, p.row, p.col) === vzone
+    )?.characterId;
+  }
+  const murderer = murdererId ? puzzle.characters.find((x) => x.id === murdererId).name : "";
   const fill = (s = "") => s.replaceAll("{murderer}", murderer).replaceAll("{victim}", victim.name);
   puzzle.briefing = fill(c.briefing);
   puzzle.resolutionNote = fill(c.resolution);
@@ -134,26 +328,61 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
   const seeds = (await io.readSeeds()) ?? {};
   const out = [];
   const report = [];
-  for (const [index, c] of spec.cases.entries()) {
+  for (const [index, original] of spec.cases.entries()) {
+    const c = withIdolTwinBlocked(spec, original);
     const levels = c.levels ?? [spec.level];
     const mode = { ...MODES[c.mode ?? LEVEL_MODE[levels[levels.length - 1]] ?? "medium"] };
     const allowBase = mode.allowType;
     mode.allowType = (k) => isMechanicClue(k) || allowBase(k);
     const { puzzle: base, ids } = baseOf(spec, c);
     const victimKey = c.cast.find((m) => m.victim).key;
+    if (base.grid.clay || c.clay) base.grid.clay = clayTrails(base.grid, spec, c, ids, victimKey);
+    const idol = base.grid.idol === true;
+    const notebook = base.grid.notebook === true;
+    const forged = notebook && base.grid.forged === true;
+    const minMechanic = c.minMechanic ?? (idol || notebook ? 0 : 1);
+    if (idol && !Array.isArray(c.idol)) throw new Error(`${c.key}: con l'idolo serve idol: [riga, colonna]`);
+    const madIds = new Set(
+      idol
+        ? Object.entries(c.solution)
+            .filter(([key, [r, cc]]) => key !== victimKey && (r === c.idol[0] || cc === c.idol[1]))
+            .map(([key]) => ids[key])
+        : []
+    );
+    if (idol && madIds.size === 0) throw new Error(`${c.key}: nessuno vede l'idolo (stessa riga o colonna)`);
+    if (idol && Object.values(c.solution).some(([r, cc]) => r === c.idol[0] && cc === c.idol[1]))
+      throw new Error(`${c.key}: l'idolo è su una casella occupata`);
     const withoutKey = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== victimKey));
     const vless = withoutVictim(base);
     const idsNoV = withoutKey(ids);
     const fullPlacements = new Map(Object.entries(c.solution).map(([key, [row, col]]) => [ids[key], { row, col }]));
     const suspects = new Map([...fullPlacements].filter(([id]) => id !== ids[victimKey]));
-    const options = victimCellOptions(base, suspects);
+    // (a forged notebook needs pages to judge who can be the murderer: the empty case is looked at without it)
+    const options = victimCellOptions(forgedOff(base), suspects);
     if (options !== 1) throw new Error(`${c.key}: con i sospettati piazzati la vittima ha ${options} caselle possibili (deve essere 1)`);
-    const pool = trueClues(vless, idsNoV, withoutKey(c.solution)).filter(
+    let pool = trueClues(vless, idsNoV, withoutKey(c.solution)).filter(
       (k) => !BANNED_TYPES.has(k.type) && holdsIn(k, base, fullPlacements)
     );
+    // the mad ones (who see the idol) say only false things: their true clues turned around
+    if (idol) pool = pool.map((k) => (madIds.has(k.characterId) ? flip(k) : k));
+    // the torn notebook: one page about each suspect (never naming them twice), the rest are clues about nobody
+    const murdererKey = (() => {
+      const vzone = zoneOfCell(base.grid, ...c.solution[victimKey]);
+      return Object.keys(c.solution).find((key) => key !== victimKey && zoneOfCell(base.grid, ...c.solution[key]) === vzone);
+    })();
+    const pagesBy = notebook
+      ? Object.fromEntries(
+          Object.keys(idsNoV).map((key) => {
+            const id = ids[key];
+            const own = pool.filter((k) => k.characterId === id && !names({ params: k.params }, id));
+            return [key, own];
+          })
+        )
+      : null;
+    const notebookPool = pool;
+    if (notebook) pool = pool.filter((k) => !k.characterId);
     const mechanicPool = pool.filter(isMechanicClue).length;
-    if (mechanicPool === 0 && (c.minMechanic ?? 1) > 0)
-      throw new Error(`${c.key}: nessun indizio della meccanica è vero in questa soluzione`);
+    if (mechanicPool === 0 && minMechanic > 0) throw new Error(`${c.key}: nessun indizio della meccanica è vero in questa soluzione`);
     const key = fingerprint(spec, c, pool);
     const stored = seeds[c.key]?.key === key ? seeds[c.key] : null;
     const rebuild = only.length > 0 && only.includes(c.key);
@@ -164,13 +393,66 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     const why = {};
     const skip = (reason) => (why[reason] = (why[reason] ?? 0) + 1);
     for (const seed of order) {
-      let clues = await composeClues(vless, pool, { random: rng(seed), ...mode });
+      let clues;
+      if (notebook) {
+        // 1. an ordinary case first (clues with their owner shown), then 2. each suspect's clues become their page, and
+        // 3. while the anonymous pages leave room, more true things are added to them (a page naming somebody else tells
+        // who did NOT write it: that is what tells people apart)
+        const pick = rng(seed * 104729 + 7);
+        const plain = await composeClues(withoutNotebook(vless), notebookPool, { random: rng(seed), ...mode });
+        if (!plain) {
+          skip("composizione fallita");
+          continue;
+        }
+        const partsBy = Object.fromEntries(Object.keys(pagesBy).map((key) => [key, plain.filter((k) => k.characterId === ids[key])]));
+        const generic = plain.filter((k) => !k.characterId);
+        const others = (k) => Object.values(idsNoV).some((id) => id !== k.characterId && names({ params: k.params }, id));
+        const more = (key) => {
+          const used = new Set(partsBy[key].map((k) => JSON.stringify([k.type, k.params, !!k.negate])));
+          const left = pagesBy[key].filter((k) => !used.has(JSON.stringify([k.type, k.params, !!k.negate])) && (!k.negate || pick() < 0.4));
+          const naming = left.filter(others);
+          const from = naming.length > 0 && pick() < 0.7 ? naming : left;
+          return from.length > 0 ? from[Math.floor(pick() * from.length)] : null;
+        };
+        for (const key of Object.keys(partsBy)) if (partsBy[key].length === 0) partsBy[key].push(more(key));
+        const pagesNow = () =>
+          Object.entries(partsBy).map(([key, parts]) => pageOf(forged && key === murdererKey ? parts.map(flip) : parts));
+        let ok = false;
+        for (let step = 0; step <= (c.pageSteps ?? 16); step++) {
+          if (checkUniqueness(withClues(vless, [...pagesNow(), ...generic]), { maxSolutions: 2, forwardCheck: true }).solutionCount === 1) {
+            ok = true;
+            break;
+          }
+          const open = Object.keys(partsBy).filter((key) => partsBy[key].length < (c.maxPageParts ?? 4));
+          if (open.length === 0) break;
+          const key = open[Math.floor(pick() * open.length)];
+          const extra = more(key);
+          if (extra) partsBy[key].push(extra);
+        }
+        if (!ok) {
+          skip("pagine ambigue");
+          continue;
+        }
+        clues = [...pagesNow(), ...generic];
+      } else if (idol) {
+        // every mad one says at least one (false) thing: else the idol has nothing to do
+        const pick = rng(seed * 7907 + 3);
+        // (and so does everybody else, true things: an idol that fits elsewhere too would make an ending to argue about)
+        const fixed = Object.values(idsNoV).map((id) => {
+          const own = pool.filter((k) => k.characterId === id && (!k.negate || pick() < 0.5));
+          return own[Math.floor(pick() * own.length)];
+        });
+        if (fixed.some((k) => !k)) throw new Error(`${c.key}: qualcuno non ha indizi possibili`);
+        // (on the whole case: without the victim the idol could stand on her empty cell)
+        const rest = await composeClues(base, pool, { random: rng(seed), ...mode, fixed });
+        clues = rest && [...fixed, ...rest];
+      } else clues = await composeClues(vless, pool, { random: rng(seed), ...mode });
       // the composer rarely picks enough clues of the mechanic on its own: then the same seed again, with some of them fixed
-      if (clues && clues.filter(isMechanicClue).length < (c.minMechanic ?? 1)) {
+      if (!notebook && clues && clues.filter(isMechanicClue).length < minMechanic) {
         const pick = rng(seed * 7919 + 1);
         const mech = pool.filter((k) => isMechanicClue(k) && (!k.negate || pick() < mode.negateChance));
         const fixed = [];
-        while (fixed.length < (c.minMechanic ?? 1) && mech.length > 0) fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
+        while (fixed.length < minMechanic && mech.length > 0) fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
         const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed });
         clues = rest && [...fixed, ...rest];
       }
@@ -179,7 +461,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         continue;
       }
       const m = measure(vless, clues, idsNoV);
-      if (!Object.values(m.perChar).every((n) => n >= 1)) {
+      if (!Object.values(m.perChar).every((n) => n >= 1) && (c.everyoneHasClues ?? true)) {
         skip("qualcuno senza indizi");
         continue;
       }
@@ -188,7 +470,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         skip("tipi richiesti mancanti");
         continue;
       }
-      if (clues.filter(isMechanicClue).length < (c.minMechanic ?? 1)) {
+      if (clues.filter(isMechanicClue).length < minMechanic) {
         skip("pochi indizi della meccanica");
         continue;
       }
@@ -200,6 +482,14 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       if (checkUniqueness(puzzle, { maxSolutions: 2, forwardCheck: true }).solutionCount !== 1) {
         skip("soluzione non unica");
         continue;
+      }
+      if (idol) {
+        const checks = puzzle.clues.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) }));
+        const spots = idolCellsFor(puzzle, checks, fullPlacements);
+        if (spots.length !== 1 || spots[0].row !== c.idol[0] || spots[0].col !== c.idol[1]) {
+          skip("idolo non individuabile");
+          continue;
+        }
       }
       const measured = levelOf(puzzle);
       if (measured.status !== "solved" || !levels.includes(measured.level)) {
@@ -221,7 +511,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     const rules = houseRuleProblems(puzzle, "it");
     if (rules.length > 0) throw new Error(`${c.key}: ${rules.join("; ")}`);
     const mechanic = puzzle.clues.filter(isMechanicClue);
-    out.push({ c, puzzle, mechanic });
+    out.push({ c, puzzle, mechanic, notebook });
     const line = {
       n: index + 1,
       key: c.key,
@@ -229,7 +519,11 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       size: `${c.map.length}×${c.map[0].length}`,
       seed: chosen.seed,
       clues: puzzle.clues.length,
-      mechanic: mechanic.length,
+      mechanic: idol
+        ? `${madIds.size} folli`
+        : notebook
+          ? `${Object.keys(pagesBy).length} pagine${forged ? ", una falsa" : ""}`
+          : mechanic.length,
       level: chosen.measured.level,
       hardest: chosen.measured.hardest,
       redundant,
@@ -242,12 +536,13 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
   }
 
   // hidden clues: n mechanic clues of a case wait for an earlier case
-  const cases = out.map(({ c, puzzle, mechanic }) => {
+  const cases = out.map(({ c, puzzle, mechanic, notebook }) => {
     const entry = { key: c.key, label: c.label ?? c.title, puzzle };
     if (c.intro) entry.intro = c.intro;
     if (c.outro) entry.outro = c.outro;
     const unlocks = {};
-    const free = [...mechanic, ...puzzle.clues.filter((k) => !isMechanicClue(k))];
+    // (never a page of a torn notebook: each suspect must have theirs in sight)
+    const free = notebook ? puzzle.clues.filter((k) => !k.characterId) : [...mechanic, ...puzzle.clues.filter((k) => !isMechanicClue(k))];
     for (const [byKey, n] of Object.entries(c.reveals ?? {}))
       for (let i = 0; i < n && free.length > 0; i++) unlocks[free.shift().id] = byKey;
     if (Object.keys(unlocks).length > 0) entry.unlocks = unlocks;
