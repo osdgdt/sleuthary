@@ -14,7 +14,7 @@
 //     case's grid, e.g. { rings: true } }, cases: [CaseSpec] }
 //   CaseSpec: { key, title, map, zones: { A: "Name" | { name, sinks?, … } }, objects?, cast: [{ key, name, icon?, gender?, bio?,
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
-//     minMechanic?, require?, seed?, tries?, tense?, grid?, reveals?: { [caseKey]: n } }
+//     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n } }
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
 // The mechanics that are a RULE rather than clue types need a little more in the case spec:
 //   - hidden idol (`grid.idol: true`): `idol: [row, col]`, an empty cell; whoever stands in its row or column gets only FALSE
@@ -292,6 +292,7 @@ function finish(spec, c, base, clues) {
   puzzle.author = spec.author ?? "Sleuthary";
   puzzle.difficulty = c.difficulty ?? spec.level;
   setTense(puzzle, c.tense ?? spec.tense ?? "past");
+  if (c.story) puzzle.story = c.story; // "theft": same rules, the victim is the one robbed
   clues.forEach((k, i) => {
     const clue = addClue(puzzle, k.characterId, k.type, k.params);
     clue.id = `k${i + 1}`;
