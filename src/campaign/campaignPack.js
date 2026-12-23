@@ -10,7 +10,7 @@
 // campaign and the same private cases instead of making new ones. No Firebase here, so the tests and the builder use it too.
 import { migratePuzzle } from "../model/migrations.js";
 import { validatePuzzleShape } from "../model/puzzle.js";
-import { validateCampaignShape, STORY_TEXT_MAX, CAMPAIGN_SCHEMA_VERSION } from "./campaignModel.js";
+import { validateCampaignShape, finaleShapeOk, STORY_TEXT_MAX, CAMPAIGN_SCHEMA_VERSION } from "./campaignModel.js";
 import { PRIVATE_MAX_CHARS, privatePuzzleId } from "../community/privateCasePolicy.js";
 import { t } from "../i18n/i18n.js";
 
@@ -43,6 +43,7 @@ export function parsePack(text) {
   if (typeof data.title !== "string" || !data.title.trim()) errors.push(t("Manca il titolo della campagna."));
   if (!Array.isArray(data.cases) || data.cases.length === 0 || data.cases.length > PACK_MAX_CASES)
     errors.push(t("Il pacchetto deve avere da 1 a {n} casi.", { n: PACK_MAX_CASES }));
+  if (data.finale !== undefined && !finaleShapeOk(data.finale)) errors.push(t("Il finale della campagna non è valido."));
   if (errors.length > 0) return { pack: null, errors };
 
   const keys = new Set();

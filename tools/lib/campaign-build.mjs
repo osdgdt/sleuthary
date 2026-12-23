@@ -14,7 +14,8 @@
 //     case's grid, e.g. { rings: true } }, cases: [CaseSpec] }
 //   CaseSpec: { key, title, map, zones: { A: "Name" | { name, sinks?, … } }, objects?, cast: [{ key, name, icon?, gender?, bio?,
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
-//     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n } }
+//     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n },
+//     hardest?: [technique ids allowed as the hardest reasoning], maxRedundant? }
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
 // The mechanics that are a RULE rather than clue types need a little more in the case spec:
 //   - hidden idol (`grid.idol: true`): `idol: [row, col]`, an empty cell; whoever stands in its row or column gets only FALSE
@@ -36,15 +37,16 @@ const { humanSolve, levelIndex } = await import("../../src/solver/techniques/eng
 const { CLUE_TYPES } = await import("../../src/model/clueTypes.js");
 const { narrowClue } = await import("../../src/model/clueUpgrade.js");
 const { PACK_FORMAT, PACK_VERSION, parsePack } = await import("../../src/campaign/campaignPack.js");
-const { isOccupiable } = await import("../../src/model/grid.js");
+const { isOccupiable, setSeal } = await import("../../src/model/grid.js");
 const { clayOf, trailAt, walkers, INWARD } = await import("../../src/model/clay.js");
+const { checkers } = await import("../../src/model/mate.js");
 const { idolCellsFor } = await import("../../src/solver/predicates/idol.js");
 const { buildPredicate } = await import("../../src/solver/predicates/index.js");
 const { names } = await import("../../src/model/notebook.js");
 
 export const CAMPAIGN_GENERATOR_VERSION = 1;
 const BANNED_TYPES = new Set(["closerTo"]);
-const MECHANIC_FLAGS = ["rings", "tides", "clay", "idol", "notebook", "lights", "mate", "timeline"];
+const MECHANIC_FLAGS = ["rings", "tides", "clay", "idol", "notebook", "lights", "mate", "timeline", "floors"];
 const LEVEL_MODE = { easy: "easy", medium: "medium", hard: "hard", expert: "expert" };
 
 // The clue types that only exist with a mechanic (the ones `suggestions.js` offers only when the map has it).
@@ -256,7 +258,8 @@ function baseOf(spec, c) {
       key: m.key,
       names: { it: m.name },
       icon: m.icon ?? (m.victim ? "victim" : "person1"),
-      gender: m.gender ?? null,
+      gender: GENDERS[m.gender] ?? m.gender ?? null,
+      piece: m.piece,
       bio: { it: m.bio ?? "" },
       victim: !!m.victim,
     })),
@@ -265,6 +268,14 @@ function baseOf(spec, c) {
   };
   const { puzzle, ids } = buildBase(lib, "it");
   Object.assign(puzzle.grid, structuredClone(spec.grid ?? {}), structuredClone(c.grid ?? {}));
+  // seals on cells: [[row, col, "anubis" | "ra"]]
+  for (const [row, col, kind] of c.seals ?? [])
+    if (!setSeal(puzzle.grid, row, col, kind)) throw new Error(`${c.key}: sigillo non valido in ${row},${col}`);
+  // hidden roles: `roles` as the model has them (model/roles.js), `roleOf` = { castKey: roleId | null } the true answer
+  if (c.roles) {
+    puzzle.roles = structuredClone(c.roles);
+    puzzle.solution.roles = Object.fromEntries(c.cast.map((m) => [ids[m.key], c.roleOf?.[m.key] ?? null]));
+  }
   const letters = Object.keys(c.zones);
   puzzle.grid.zones.forEach((zone, i) => {
     const z = c.zones[letters[i]];
@@ -287,6 +298,9 @@ function baseOf(spec, c) {
   return { puzzle: JSON.parse(json), ids: Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, map.get(v)])) };
 }
 
+// the model's genders are "male" / "female": a spec may say "m" / "f"
+const GENDERS = { m: "male", f: "female" };
+
 function finish(spec, c, base, clues) {
   const puzzle = structuredClone(base);
   puzzle.author = spec.author ?? "Sleuthary";
@@ -301,9 +315,9 @@ function finish(spec, c, base, clues) {
   const victim = puzzle.characters.find((x) => x.isVictim);
   const vp = puzzle.solution.placements.find((p) => p.characterId === victim.id);
   let murdererId;
-  if (puzzle.grid.clay) {
+  if (puzzle.grid.clay || puzzle.grid.mate) {
     const pm = new Map(puzzle.solution.placements.map((p) => [p.characterId, { row: p.row, col: p.col }]));
-    murdererId = walkers(puzzle, pm)[0];
+    murdererId = (puzzle.grid.mate ? checkers : walkers)(puzzle, pm)[0];
   } else {
     const vzone = zoneOfCell(puzzle.grid, vp.row, vp.col);
     murdererId = puzzle.solution.placements.find(
@@ -384,12 +398,25 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     if (notebook) pool = pool.filter((k) => !k.characterId);
     const mechanicPool = pool.filter(isMechanicClue).length;
     if (mechanicPool === 0 && minMechanic > 0) throw new Error(`${c.key}: nessun indizio della meccanica è vero in questa soluzione`);
-    const key = fingerprint(spec, c, pool);
+    // (a notebook's pages are drawn from the whole pool: it is part of the fingerprint too)
+    const key = fingerprint(spec, c, notebook ? notebookPool : pool);
     const stored = seeds[c.key]?.key === key ? seeds[c.key] : null;
     const rebuild = only.length > 0 && only.includes(c.key);
     const tries = c.tries ?? 400;
     const start = c.seed ?? 1;
-    const order = stored && !rebuild ? [stored.seed] : Array.from({ length: tries }, (_, i) => start + i);
+    // the stored seed first; should it no longer pass (the engine changed), the search goes on from the start
+    const range = Array.from({ length: tries }, (_, i) => start + i);
+    // (a changed fingerprint — only the texts, say — still tries the seed that passed before: it usually still does)
+    const previous = stored ?? seeds[c.key] ?? null;
+    const order = previous && !rebuild ? [previous.seed, ...range.filter((seed) => seed !== previous.seed)] : range;
+    // clues every set holds, about nobody (the rules of the evening: «in ogni stanza al massimo due persone»…)
+    const given = (c.given ?? []).map((k) => ({
+      type: k.type,
+      params: structuredClone(k.params ?? {}),
+      negate: !!k.negate,
+      characterId: null,
+    }));
+    for (const k of given) if (!holdsIn(k, base, fullPlacements)) throw new Error(`${c.key}: l'indizio fisso ${k.type} è falso`);
     let chosen = null;
     const why = {};
     const skip = (reason) => (why[reason] = (why[reason] ?? 0) + 1);
@@ -402,7 +429,8 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         const pick = rng(seed * 104729 + 7);
         // (a forged page is judged with the victim on the board: her room is what says who the murderer, the forger, can be)
         const judged = forged ? base : vless;
-        const plain = await composeClues(withoutNotebook(vless), notebookPool, { random: rng(seed), ...mode });
+        const composed = await composeClues(withoutNotebook(vless), notebookPool, { random: rng(seed), ...mode, fixed: given });
+        const plain = composed && [...given, ...composed];
         if (!plain) {
           skip("composizione fallita");
           continue;
@@ -456,18 +484,27 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         // (on the whole case: without the victim the idol could stand on her empty cell)
         const rest = await composeClues(base, pool, { random: rng(seed), ...mode, fixed });
         clues = rest && [...fixed, ...rest];
-      } else clues = await composeClues(vless, pool, { random: rng(seed), ...mode });
+      } else {
+        const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed: given });
+        clues = rest && [...given, ...rest];
+      }
       // the composer rarely picks enough clues of the mechanic on its own: then the same seed again, with some of them fixed
       if (!notebook && clues && clues.filter(isMechanicClue).length < minMechanic) {
         const pick = rng(seed * 7919 + 1);
         const mech = pool.filter((k) => isMechanicClue(k) && (!k.negate || pick() < mode.negateChance));
-        const fixed = [];
-        while (fixed.length < minMechanic && mech.length > 0) fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
+        const fixed = [...given];
+        while (fixed.length < minMechanic + given.length && mech.length > 0)
+          fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
         const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed });
         clues = rest && [...fixed, ...rest];
       }
       if (!clues) {
         skip("composizione fallita");
+        continue;
+      }
+      // «tra Gilbert e Gilbert»: the same target twice says nothing a reader can follow
+      if (/"targetAId":("[^"]*"),"targetBId":\1/.test(JSON.stringify(clues))) {
+        skip("bersaglio doppio");
         continue;
       }
       const m = measure(vless, clues, idsNoV);
@@ -504,6 +541,14 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       const measured = levelOf(puzzle);
       if (measured.status !== "solved" || !levels.includes(measured.level)) {
         skip(`livello ${measured.status === "solved" ? measured.level : measured.status}`);
+        continue;
+      }
+      if (c.hardest && !c.hardest.includes(measured.hardest)) {
+        skip(`ragionamento ${measured.hardest}`);
+        continue;
+      }
+      if (c.maxRedundant != null && (await verify(puzzle)).redundant > c.maxRedundant) {
+        skip("troppi indizi superflui");
         continue;
       }
       chosen = { clues, seed, measured };

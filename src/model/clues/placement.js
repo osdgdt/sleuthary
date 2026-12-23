@@ -431,10 +431,13 @@ export const PLACEMENT_CLUES = {
             to: params.to,
           })
         : params.parity === "odd" || params.parity === "even"
-          ? t("Si trova in una {axis} {parity} (contando da 1, come le etichette {labels}).", {
+          ? // «in una colonna pari (C2, C4…)»: the labels on the board say which ones
+            t("Si trova in una {axis} {parity} ({labels}…).", {
               axis: axisNoun(params.axis),
               parity: params.parity === "odd" ? t("dispari") : t("pari"),
-              labels: params.axis === "row" ? "R1, R2..." : "C1, C2...",
+              labels: [params.parity === "odd" ? 1 : 2, params.parity === "odd" ? 3 : 4]
+                .map((n) => (params.axis === "row" ? "R" : "C") + n)
+                .join(", "),
             })
           : t("Si trova nella {axis} {index}.", { axis: axisNoun(params.axis), index: params.index }),
   },

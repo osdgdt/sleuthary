@@ -28,7 +28,7 @@ export const MATE_CLUES = {
     params: countParam(),
     describe: (params) => {
       const count = Number.isFinite(params.count) ? params.count : 1;
-      if (count === 0 && !params._loose) return t("Nessuno lo tiene sotto tiro.");
+      if (count === 0 && !params._loose) return t("Non è sotto il tiro di nessuno.");
       return count === 1 ? t("È sotto il tiro di esattamente un pezzo.") : t("È sotto il tiro di esattamente {count} pezzi.", { count });
     },
   },

@@ -61,6 +61,12 @@ export const tests = [
       const broken = aPack();
       broken.cases[0].puzzle = { title: "rotto" };
       assert(!parsePack(broken).pack, "un caso non valido");
+      const longPrompt = aPack();
+      longPrompt.finale.prompt = "x".repeat(201);
+      assert(!parsePack(longPrompt).pack, "una domanda finale troppo lunga");
+      const oneEnding = aPack();
+      oneEnding.finale.endings.pop();
+      assert(!parsePack(oneEnding).pack, "un finale con un solo esito");
     },
   },
   {

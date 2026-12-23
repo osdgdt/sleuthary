@@ -153,7 +153,9 @@ async function showCampaignListView() {
   campaignListEl.appendChild(el("p", { class: "muted" }, t("Caricamento…")));
   let campaigns;
   try {
-    campaigns = await campaignStore.listCampaigns();
+    // an administrator sees the private campaigns too (the rules let them read every one), to play them like a guest
+    const admin = currentUserState ? await campaignStore.isCampaignAdmin(currentUserState.uid) : false;
+    campaigns = await campaignStore.listCampaigns({ all: admin });
   } catch (err) {
     clear(campaignListEl);
     campaignListEl.appendChild(el("p", { class: "violation" }, t("Impossibile caricare le campagne: ") + err.message));
@@ -168,7 +170,7 @@ async function showCampaignListView() {
     campaignListEl.appendChild(
       el("div", { class: "saved-row" }, [
         el("div", {}, [
-          el("span", { class: "title" }, c.title),
+          el("span", { class: "title" }, c.private === true ? `${c.title} · ${t("privata")}` : c.title),
           c.description ? el("span", { class: "meta" }, c.description) : null,
           el("span", { class: "meta" }, c.cases.length === 1 ? t("1 caso") : t("{count} casi", { count: c.cases.length })),
         ]),

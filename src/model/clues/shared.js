@@ -125,6 +125,8 @@ export function axisNoun(axis, plural = false) {
 export function distancePhrase(direction, distance, dirLabel) {
   const isRowAxis = direction === "north" || direction === "south";
   const unit = axisNoun(isRowAxis ? "row" : "col", distance !== 1);
+  // «a una riga a nord», not «a 1 riga»
+  if (distance === 1) return t("a una {unit} {dirLabel}", { unit, dirLabel });
   return t("a {distance} {unit} {dirLabel}", { distance, unit, dirLabel });
 }
 

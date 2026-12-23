@@ -8,6 +8,7 @@ import { checkUniqueness, validateSolution } from "../src/solver/validator.js";
 import { dependenciesOf } from "../src/solver/predicates/dependencies.js";
 import { propagate } from "../src/solver/propagation.js";
 import { suggestClues } from "../src/solver/suggestions.js";
+import { conjugate } from "../src/i18n/tense.js";
 import { assert, assertEqual } from "./assert.js";
 
 // The unified form of the old "not…" clue types: the positive type + `negate`.
@@ -3026,9 +3027,67 @@ export const tests = [
       const othersWomen = pred({ property: "female", includeSelf: false });
       assertEqual(othersWomen(at([a, 0, 0], [b, 2, 2], [c, 1, 1]), true), true, "senza di lui: gli altri nella stanza sono donne");
       const clue = addClue(puzzle, a.id, "allInOwnRoom", { property: "male", includeSelf: true });
-      assertEqual(describeClue(clue, puzzle), "Tutti nella sua stanza sono uomini, lui/lei compreso.");
+      assertEqual(describeClue(clue, puzzle), "Tutti nella sua stanza sono uomini, lui compreso.", "A è un uomo: «lui»");
+      a.gender = null;
+      assertEqual(describeClue(clue, puzzle), "Tutti nella sua stanza sono uomini, lui/lei compreso.", "genere non detto: «lui/lei»");
+      a.gender = "female";
+      assertEqual(describeClue(clue, puzzle), "Tutti nella sua stanza sono uomini, lei compresa.", "una donna: «lei compresa»");
+      puzzle.grid.notebook = true;
+      assertEqual(
+        describeClue(clue, puzzle),
+        "Tutti nella sua stanza sono uomini, lui/lei compreso.",
+        "taccuino: il pronome non tradisce chi scrive"
+      );
+      delete puzzle.grid.notebook;
+      a.gender = "male";
       clue.params.includeSelf = false;
       assertEqual(describeClue(clue, puzzle), "Tutti gli altri nella sua stanza sono uomini.");
+    },
+  },
+  {
+    name: "testi: quante persone in una direzione (zero, una, uomini), negazione per intero e «c'erano» al passato",
+    fn: () => {
+      const puzzle = basePuzzle(5, 5);
+      const a = addCharacter(puzzle, "A", "person1");
+      a.gender = "male";
+      const say = (type, params, negate = false) => {
+        const clue = addClue(puzzle, a.id, type, params);
+        if (negate) clue.negate = true;
+        return describeClue(clue, puzzle);
+      };
+      assertEqual(say("countInDirection", { direction: "west", count: 2, property: "male" }), "Esattamente 2 uomini sono a ovest di lui.");
+      assertEqual(say("countInDirection", { direction: "west", count: 1 }), "Esattamente una persona è a ovest di lui.");
+      assertEqual(say("countInDirection", { direction: "north", count: 0 }), "Nessuno è a nord di lui.");
+      assertEqual(say("countInDirection", { direction: "north", count: 0 }, true), "Non è vero che nessuno è a nord di lui.");
+      assertEqual(
+        say("peopleInOwnRoom", { count: 2, property: "female" }, true),
+        "Non è vero che nella sua stanza ci sono esattamente 2 donne."
+      );
+      assertEqual(
+        conjugate("Nella sua stanza ci sono esattamente 2 donne.", "it", "past"),
+        "Nella sua stanza c'erano esattamente 2 donne."
+      );
+    },
+  },
+  {
+    name: "testi: una stanza come bersaglio di riga, colonna o stanza («la sua riga attraversa», «si trova nella stanza»)",
+    fn: () => {
+      const puzzle = basePuzzle(5, 5);
+      const a = addCharacter(puzzle, "A", "person1");
+      const room = addZone(puzzle.grid, "Cantina", "#ccc");
+      const say = (params, negate = false) => {
+        const clue = addClue(puzzle, a.id, "sharesWith", { targetId: room.id, ...params });
+        if (negate) clue.negate = true;
+        return describeClue(clue, puzzle);
+      };
+      assertEqual(say({ relation: "same", axis: "row" }), 'La sua riga attraversa "Cantina".');
+      assertEqual(say({ relation: "notSame", axis: "col" }), 'La sua colonna non attraversa "Cantina".');
+      assertEqual(say({ relation: "notSame", axis: "room" }, true), 'Si trova nella stanza "Cantina".');
+      assertEqual(
+        say({ relation: "same", axis: "row", where: "otherRoom" }),
+        'Non si trova nella stanza "Cantina", ma la sua riga la attraversa.'
+      );
+      assertEqual(conjugate('La sua riga attraversa "Cantina".', "it", "past"), 'La sua riga attraversava "Cantina".');
     },
   },
   {
@@ -3068,9 +3127,9 @@ export const tests = [
       assertEqual(check({ colDirection: "west", cols: 2 }, { row: 0, col: 0 }), true, "solo le colonne: la riga è libera");
       assertEqual(check({ rowDirection: "", rows: 2 }, { row: 1, col: 4 }), true, "solo le righe, da una parte o dall'altra");
       const clue = addClue(puzzle, a.id, "someoneAtOffset", { ...exact, property: "female" });
-      assertEqual(describeClue(clue, puzzle), "C'è una donna a 1 colonna a ovest e a 2 righe a nord di lui/lei.");
+      assertEqual(describeClue(clue, puzzle), "C'è una donna a una colonna a ovest e a 2 righe a nord di lui/lei.");
       clue.negate = true;
-      assertEqual(describeClue(clue, puzzle), "Nessuna donna si trova a 1 colonna a ovest e a 2 righe a nord di lui/lei.");
+      assertEqual(describeClue(clue, puzzle), "Nessuna donna si trova a una colonna a ovest e a 2 righe a nord di lui/lei.");
       const loose = addClue(puzzle, a.id, "someoneAtOffset", { colDirection: "", cols: 2, rowDirection: "south" });
       assertEqual(describeClue(loose, puzzle), "C'è qualcuno a 2 colonne di distanza e a sud di lui/lei.");
     },

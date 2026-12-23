@@ -26,7 +26,12 @@ export function buildBase(spec, lang) {
   const textures = ["hatch", "wood", "stone", "carpet", "grass", "marble", "water"];
   const colors = ["#f4c2c2", "#c2e0f4", "#c9f4c2", "#f4ecc2", "#e0c2f4", "#f4d3c2", "#c2f4e8", "#e8e8e8", "#d6e8a4"];
   Object.entries(spec.zones).forEach(([letter, names], i) => {
-    zoneIds[letter] = addZone(puzzle.grid, names[lang], colors[i % colors.length], spec.textures?.[letter] ?? textures[i % textures.length]).id;
+    zoneIds[letter] = addZone(
+      puzzle.grid,
+      names[lang],
+      colors[i % colors.length],
+      spec.textures?.[letter] ?? textures[i % textures.length]
+    ).id;
   });
   spec.map.forEach((line, r) => {
     [...line].forEach((ch, c) => {
@@ -42,6 +47,7 @@ export function buildBase(spec, lang) {
   cast.forEach((member) => {
     const c = addCharacter(puzzle, member.names[lang], member.icon, !!member.victim);
     c.gender = member.gender ?? null;
+    if (member.piece) c.piece = member.piece; // a case that ends in checkmate: the chess piece the person is
     c.bio = member.bio?.[lang] ?? "";
     ids[member.key] = c.id;
   });
@@ -71,7 +77,14 @@ export function measure(puzzle, clues, ids) {
   const p = composer.withClues(puzzle, clues);
   const prop = propagate(p, new Map());
   const perChar = Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, clues.filter((c) => c.characterId === id).length]));
-  return { nClues: clues.length, forcedByPropagation: prop.forced.length, nChars: puzzle.characters.length, perChar, generic: clues.filter((c) => c.generic).length, types: new Set(clues.map((c) => c.type)).size };
+  return {
+    nClues: clues.length,
+    forcedByPropagation: prop.forced.length,
+    nChars: puzzle.characters.length,
+    perChar,
+    generic: clues.filter((c) => c.generic).length,
+    types: new Set(clues.map((c) => c.type)).size,
+  };
 }
 
 export async function verify(puzzle) {
@@ -79,7 +92,9 @@ export async function verify(puzzle) {
   if (report.solutionCount !== 1) throw new Error(`not unique (${report.solutionCount})`);
   const check = validateSolution(puzzle);
   if (!check.valid) throw new Error("declared solution violates: " + check.violations.map((v) => v.message).join("; "));
-  const redundancy = await findRedundantClues(puzzle, async (candidate) => checkUniqueness(candidate, { maxSolutions: 2, forwardCheck: true }));
+  const redundancy = await findRedundantClues(puzzle, async (candidate) =>
+    checkUniqueness(candidate, { maxSolutions: 2, forwardCheck: true })
+  );
   return { redundant: redundancy.redundant.length };
 }
 

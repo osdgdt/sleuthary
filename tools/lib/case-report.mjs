@@ -12,6 +12,8 @@ import { migratePuzzle } from "../../src/model/migrations.js";
 import { validateSolution, checkUniqueness } from "../../src/solver/validator.js";
 import { analyzePuzzle } from "../../src/solver/analysis.js";
 import { findRedundantClues } from "../../src/solver/redundancy.js";
+import { sharedAxes } from "../../src/model/sectors.js";
+import { isUsable } from "../../src/model/grid.js";
 
 // House rules of the bundled cases (see tools/cases/library.mjs): the victim is the last character, her name starts
 // with V, the suspects are in alphabetical order, one character per row, no clue about the victim, no "closer to",
@@ -29,8 +31,18 @@ export function houseRuleProblems(puzzle, lang) {
     if (suspects[i - 1].localeCompare(suspects[i], lang) >= 0)
       problems.push(`i sospettati vanno in ordine alfabetico: «${suspects[i - 1]}» prima di «${suspects[i]}»`);
   }
-  if (puzzle.grid.size.rows !== puzzle.characters.length) {
-    problems.push("serve un personaggio per riga (righe = personaggi), così alla vittima resta una sola casella");
+  // (the lines that count: the rows, or the columns of a train; a line with no usable cell holds nobody)
+  const { rows, cols } = puzzle.grid.size;
+  const byCol = sharedAxes(puzzle.grid)[0] === "col";
+  const lines = Array.from({ length: byCol ? cols : rows }, (_, i) =>
+    Array.from({ length: byCol ? rows : cols }, (_, j) => (byCol ? isUsable(puzzle.grid, j, i) : isUsable(puzzle.grid, i, j))).some(Boolean)
+  ).filter(Boolean).length;
+  if (lines !== puzzle.characters.length) {
+    problems.push(
+      byCol
+        ? "serve un personaggio per colonna (colonne = personaggi), così alla vittima resta una sola casella"
+        : "serve un personaggio per riga (righe = personaggi), così alla vittima resta una sola casella"
+    );
   }
   const zones = new Set(puzzle.grid.zones.map((z) => z.id));
   for (const k of puzzle.clues) {

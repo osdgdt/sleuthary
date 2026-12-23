@@ -120,8 +120,11 @@ function peopleNearSentence(params, puzzle, negated) {
 // «In tutto 2 persone sono sedute su un tappeto, ma lui/lei non è tra queste» (one: «…, ma non è lui/lei»)
 function countAndSelfSentence(params, puzzle, negated) {
   const count = Number.isFinite(params.count) ? params.count : 1;
-  const base = lowerFirst(exactlyNWithPropertySentence(params, puzzle).replace(/\.$/, "")).replace(/^esattamente\s+/i, "");
+  let base = lowerFirst(exactlyNWithPropertySentence(params, puzzle).replace(/\.$/, "")).replace(/^esattamente\s+/i, "");
   const one = count === 1;
+  // «In tutto c'è una donna, ma non è lei» (a bare «una donna» has no verb of its own)
+  const bare = ["male", "female"].includes(params.property) && !amongNamedSentence({ ...params, axis: "anywhere" }, puzzle, count, false);
+  if (bare) base = one ? t("c'è {who}", { who: base }) : t("ci sono {who}", { who: base });
   const self =
     params.self === "in"
       ? one

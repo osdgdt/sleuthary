@@ -31,7 +31,7 @@ export const tests = [
       assertEqual(describeClue(clue({ direction: "north", property: "male" }), puzzle), "È a nord dell'unico uomo.");
       assertEqual(
         describeClue(clue({ direction: "east", distance: 1, property: "sittingOn", objectTypeId: "chair" }), puzzle),
-        "È a 1 colonna a est dell'unica persona seduta su una sedia."
+        "È a una colonna a est dell'unica persona seduta su una sedia."
       );
       assertEqual(describeClue(clue(onBed, true), puzzle), "Non è vero che è a 2 colonne a ovest dell'unica persona su un letto.");
     },

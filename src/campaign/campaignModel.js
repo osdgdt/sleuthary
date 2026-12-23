@@ -197,7 +197,7 @@ export function splitParagraphs(text) {
 }
 
 const textOk = (value, max) => typeof value === "string" && value.length <= max;
-function finaleShapeOk(finale) {
+export function finaleShapeOk(finale) {
   if (!finale || typeof finale !== "object" || Array.isArray(finale)) return false;
   if (finale.prompt !== undefined && !textOk(finale.prompt, FINALE_PROMPT_MAX)) return false;
   return (

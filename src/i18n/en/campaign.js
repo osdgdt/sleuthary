@@ -10,6 +10,7 @@ export default {
     "Sign in with Google to play episodic campaigns and keep your progress on any device.",
   "Impossibile caricare le campagne: ": "Could not load campaigns: ",
   "Nessuna campagna disponibile ancora.": "No campaigns available yet.",
+  privata: "private",
   "1 caso": "1 case",
   "{count} casi": "{count} cases",
   "campagna non trovata.": "campaign not found.",

@@ -147,6 +147,8 @@ export function suggestClues(puzzle, placementMap, { ownerId, limit = 3000, maxE
     if (!hasMate(puzzle.grid) && def.mate) continue;
     if (!hasClay(puzzle.grid) && def.clay) continue;
     if (!hasTimeline(puzzle.grid) && def.timeline) continue;
+    // «È in un'auto…» only where there is a car: elsewhere it is always false (and its denial always true, so useless)
+    if (type === "carNeighbours" && !puzzle.grid.objects.some((o) => carPartOf(o.typeId))) continue;
     // the clues about chess pieces only when some role is one
     if (!hasPieces(puzzle) && def.pieces) continue;
     const owners = def.scope === "generic" ? [null] : puzzle.characters.map((c) => c.id);

@@ -19,6 +19,7 @@ export function isTense(value) {
 // a witness would say "era in cucina".
 const IT = [
   ["c'è", "c'era", "ci sarà"],
+  ["ci sono", "c'erano", "ci saranno"],
   ["scia parte", "scia partiva", "scia partirà"],
   ["scia non parte", "scia non partiva", "scia non partirà"],
   ["si trovano", "si trovavano", "si troveranno"],
@@ -26,6 +27,7 @@ const IT = [
   ["condivide", "condivideva", "condividerà"],
   ["verifica", "verificava", "verificherà"],
   ["incrocia", "incrociava", "incrocerà"],
+  ["attraversa", "attraversava", "attraverserà"],
   ["finisce", "finiva", "finirà"],
   ["svolta", "svoltava", "svolterà"],
   ["tiene", "teneva", "terrà"],

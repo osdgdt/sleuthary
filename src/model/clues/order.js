@@ -79,16 +79,37 @@ export const ORDER_CLUES = {
       ...withCompare({ name: "count", kind: "number", min: 0, default: 1, label: t("Quante persone") }),
       ...optionalPropertyParams,
     ],
-    describe: (params, puzzle) => {
-      const side = SUPERLATIVE_DIRECTION_LABELS[params.direction] || params.direction;
-      const n = params.count;
-      const exact = params.countCompare === "atLeast" ? t("almeno") : params.countCompare === "atMost" ? t("al massimo") : t("esattamente");
-      if (params.property === "custom") {
-        const nested = describeNestedClue(params.customClue, puzzle);
-        return t("{exact} {n} persone {side} di lui/lei verificano: {nested}.", { exact, n, side, nested: nested ?? "?" });
-      }
-      const who = params.property ? propertyAfterSomeone(params, puzzle) : "";
-      return t("{exact} {n} persone {who} sono {side} di lui/lei.", { exact, n, who, side });
-    },
+    describe: (params, puzzle) => tidy(countInDirectionText(params, puzzle)),
   },
 };
+
+const tidy = (text) => text.replace(/ {2,}/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+function countInDirectionText(params, puzzle) {
+  const side = SUPERLATIVE_DIRECTION_LABELS[params.direction] || params.direction;
+  const n = params.count;
+  const exact = params.countCompare === "atLeast" ? t("almeno") : params.countCompare === "atMost" ? t("al massimo") : t("esattamente");
+  if (params.property === "custom") {
+    const nested = describeNestedClue(params.customClue, puzzle);
+    if (n === 1) return t("{exact} una persona {side} di lui/lei verifica: {nested}.", { exact, side, nested: nested ?? "?" });
+    return t("{exact} {n} persone {side} di lui/lei verificano: {nested}.", { exact, n, side, nested: nested ?? "?" });
+  }
+  // «esattamente 2 uomini», «nessuna donna»: the gender is the noun, not «persone un uomo»
+  const gender = params.property === "male" || params.property === "female" ? params.property : null;
+  const who = params.property && !gender ? propertyAfterSomeone(params, puzzle) : "";
+  if (n === 0 && (!params.countCompare || params.countCompare === "exactly" || params.countCompare === "atMost")) {
+    if (gender)
+      return gender === "male" ? t("Nessun uomo è {side} di lui/lei.", { side }) : t("Nessuna donna è {side} di lui/lei.", { side });
+    return t("Nessuno {who} è {side} di lui/lei.", { who, side });
+  }
+  if (gender === "male")
+    return n === 1
+      ? t("{exact} un uomo è {side} di lui/lei.", { exact, side })
+      : t("{exact} {n} uomini sono {side} di lui/lei.", { exact, n, side });
+  if (gender === "female")
+    return n === 1
+      ? t("{exact} una donna è {side} di lui/lei.", { exact, side })
+      : t("{exact} {n} donne sono {side} di lui/lei.", { exact, n, side });
+  if (n === 1) return t("{exact} una persona {who} è {side} di lui/lei.", { exact, who, side });
+  return t("{exact} {n} persone {who} sono {side} di lui/lei.", { exact, n, who, side });
+}

@@ -139,7 +139,22 @@ const inOtherRoomSentence = (params, puzzle, negated) => {
     ? t("Non è mai nella stessa {noun} di {target} che si trova in un'altra stanza.", { noun, target })
     : t("È nella stessa {noun} di {target} che si trova in un'altra stanza.", { noun, target });
 };
+// A room as the target: «la sua riga attraversa "Cantina"», «Si trova nella stanza "Cantina"» (not «nella stessa stanza di "Cantina"»).
+const isZoneTarget = (puzzle, id) => typeof id === "string" && puzzle.grid.zones.some((z) => z.id === id);
+const zoneLineSentence = (params, puzzle, yes) => {
+  const v = targetLabel(puzzle, params.targetId);
+  if (params.axis === "room" || params.where === "ownRoom")
+    return yes ? t("Si trova nella stanza {v}.", { v }) : t("Non si trova nella stanza {v}.", { v });
+  const noun = LINE_NOUN()[params.axis];
+  if (params.where === "otherRoom")
+    return yes
+      ? t("Non si trova nella stanza {v}, ma la sua {noun} la attraversa.", { v, noun })
+      : t("Se la sua {noun} attraversa {v}, è perché si trova lì.", { v, noun });
+  return yes ? t("La sua {noun} attraversa {v}.", { v, noun }) : t("La sua {noun} non attraversa {v}.", { v, noun });
+};
 const lineSentence = (params, puzzle, negated) => {
+  if (["room", "row", "col"].includes(params.axis) && isZoneTarget(puzzle, params.targetId))
+    return zoneLineSentence(params, puzzle, (params.relation !== "notSame") !== negated);
   if (params.where === "otherRoom" && (params.axis === "row" || params.axis === "col")) return inOtherRoomSentence(params, puzzle, negated);
   if (params.relation === "notSame") return notLineSentence(params, puzzle, negated);
   if (params.axis === "floor") {

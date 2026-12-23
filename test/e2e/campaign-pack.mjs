@@ -160,6 +160,17 @@ try {
   check("the players' list does not show the private campaign", !(await friend.page.textContent("#campaign-list")).includes("rinominata"));
   await friend.context.close();
 
+  // the administrator sees it in the players' list too, marked as private, and can open it to play
+  const adminPlayer = await newPerson(ADMIN, shared);
+  await adminPlayer.page.goto(`${base}/campaign.html`);
+  await signIn(adminPlayer.page);
+  await adminPlayer.page.waitForSelector("#campaign-list .saved-row", { timeout: 20000 });
+  check(
+    "an administrator's players' list shows the private campaign",
+    (await adminPlayer.page.textContent("#campaign-list")).includes("Campagna rinominata · privata")
+  );
+  await adminPlayer.context.close();
+
   check("no uncaught errors", errors.length === 0, errors.join(" | "));
 } catch (err) {
   failures++;

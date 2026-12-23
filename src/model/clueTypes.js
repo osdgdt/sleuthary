@@ -78,13 +78,29 @@ export function genericClueTypeIds() {
 // tense. The few built around a quantifier or a subject ("Nessuno...", "A e
 // B...") override this with their own `negatedDescribe` instead, since a blind
 // prefix would misplace the negation or double it up ("non nessuno...").
+const WHOLE_DENIAL = new Set([
+  "esattamente",
+  "uno",
+  "almeno",
+  "nella",
+  "nel",
+  "nello",
+  "nei",
+  "nelle",
+  "nessuno",
+  "nessun",
+  "nessuna",
+  "tutti",
+  "ogni",
+]);
 function negateText(text) {
   if (!text) return text;
   if (getLanguage() === "en") return negateEnglish(text);
   // A sentence that opens with a quantity ("Esattamente una persona...", "2 stanze...")
   // cannot take a bare "Non" ("Non esattamente..."): it is denied as a whole.
+  // So can one that opens with a place or a quantifier ("Nella sua stanza c'è…", "Nessuno accanto a X è…").
   const first = text.split(" ")[0].toLowerCase();
-  if (first === "esattamente" || first === "uno" || /^\d/.test(first))
+  if (WHOLE_DENIAL.has(first) || /^\d/.test(first))
     return t("Non è vero che {text}", { text: text.charAt(0).toLowerCase() + text.slice(1) });
   return "Non " + text.charAt(0).toLowerCase() + text.slice(1);
 }
@@ -161,12 +177,25 @@ function rewordNumber(text, cmp, n) {
 
 // (in a case told backwards every clue says first which minute it speaks of)
 export function describeClue(original, puzzle, options) {
-  const said = getLanguage() === "en" ? polishEn(sayClue(original, puzzle, options)) : sayClue(original, puzzle, options);
+  const said =
+    getLanguage() === "en"
+      ? polishEn(sayClue(original, puzzle, options))
+      : pronounsOf(sayClue(original, puzzle, options), original, puzzle);
   if (!puzzle?.grid || !hasTimeline(puzzle.grid)) return said;
   const owner = puzzle.characters.find((c) => c.id === original.characterId);
   return owner && !CLUE_TYPES[original.type]?.internal
     ? t("{moment}, {clue}", { moment: momentPrefix(momentOf(owner)), clue: lowerFirst(said) })
     : said;
+}
+
+// «lui/lei» is the one who gives the clue: said as «lui» or «lei» when the character's gender is known. Not in a torn
+// notebook, where the pages have no name and the pronoun would tell who wrote them.
+function pronounsOf(text, clue, puzzle) {
+  if (!text.includes("lui/lei") || puzzle?.grid?.notebook) return text;
+  const gender = puzzle?.characters?.find((c) => c.id === clue.characterId)?.gender;
+  if (gender !== "male" && gender !== "female") return text;
+  const she = gender === "female";
+  return text.replaceAll("lui/lei compreso", she ? "lei compresa" : "lui compreso").replaceAll("lui/lei", she ? "lei" : "lui");
 }
 
 function sayClue(original, puzzle, { auto = false } = {}) {
