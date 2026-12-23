@@ -11,7 +11,7 @@
 import { migratePuzzle } from "../model/migrations.js";
 import { validatePuzzleShape } from "../model/puzzle.js";
 import { validateCampaignShape, finaleShapeOk, STORY_TEXT_MAX, CAMPAIGN_SCHEMA_VERSION } from "./campaignModel.js";
-import { PRIVATE_MAX_CHARS, privatePuzzleId } from "../community/privateCasePolicy.js";
+import { PRIVATE_MAX_CHARS, privatePuzzleId, normalizeEmail } from "../community/privateCasePolicy.js";
 import { t } from "../i18n/i18n.js";
 
 export const PACK_FORMAT = "sleuthary-campaign-pack";
@@ -109,4 +109,28 @@ export function campaignFromPack(pack, codes, existing = null, now = Date.now())
   const { valid, errors } = validateCampaignShape(campaign);
   if (!valid) throw new Error(errors.join(" "));
   return campaign;
+}
+
+// The import itself, whatever writes it: the campaign editor (src/campaign/packImport.js, the page's Firestore) and
+// tools/import-campaign-pack.mjs (firebase-admin) give their own `store`, so both write exactly the same documents.
+//   store: { getCampaign(id), savePrivateCase(puzzle, existingCode | null) -> code, grantAccess(code, email),
+//            saveCampaign(campaign), inviteToCampaign(campaignId, email) }
+// -> { campaign, invited: email | null }. `onStep(text)` says what is being done (one step per case).
+export async function importPackWith(store, pack, rawEmail, { onStep = () => {} } = {}) {
+  const email = rawEmail?.trim() ? normalizeEmail(rawEmail) : null;
+  if (rawEmail?.trim() && !email) throw new Error(t("Indirizzo email non valido."));
+  const existing = await store.getCampaign(packCampaignId(pack.key));
+  const codes = {};
+  for (const [i, c] of pack.cases.entries()) {
+    onStep(t("Caso {v} di {n}: «{title}»…", { v: i + 1, n: pack.cases.length, title: c.label || c.puzzle.title }));
+    const before = existing?.cases.find((x) => x.packKey === c.key);
+    const code = await store.savePrivateCase(c.puzzle, before ? privateCodeOfUrl(before.puzzleUrl) : null);
+    if (email) await store.grantAccess(code, email);
+    codes[c.key] = code;
+  }
+  onStep(t("Salvataggio della campagna…"));
+  const campaign = campaignFromPack(pack, codes, existing);
+  await store.saveCampaign(campaign);
+  if (email) await store.inviteToCampaign(campaign.id, email);
+  return { campaign, invited: email };
 }

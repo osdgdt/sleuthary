@@ -11,3 +11,6 @@ firestore-debug.log
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Firebase service-account keys (tools/import-campaign-pack.mjs): never in the repository
+*-firebase-adminsdk-*.json
