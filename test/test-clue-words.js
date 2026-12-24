@@ -1,6 +1,7 @@
 import { WORDS, keyWords } from "../src/player/clueEmphasis.js";
 import { WORD_KEYS, wordEntry } from "../src/player/clueWords.js";
 import { buildTutorialCase } from "../src/tutorial/tutorialCase.js";
+import { describeClue } from "../src/model/clueTypes.js";
 import { assert, assertEqual } from "./assert.js";
 
 export const tests = [
@@ -21,6 +22,19 @@ export const tests = [
       const zone = puzzle.grid.zones[0];
       const keys = keyWords(`Era accanto a ${zone.name}, nella riga di Anna.`, puzzle).map((w) => w.key);
       assertEqual(JSON.stringify(keys), JSON.stringify(["next", `zone:${zone.id}`, "row"]));
+    },
+  },
+  {
+    name: "indizi: «È seduto/a» segue il genere di chi parla",
+    fn: () => {
+      const { puzzle } = buildTutorialCase();
+      const who = puzzle.characters[0];
+      const say = (gender) => {
+        who.gender = gender;
+        return describeClue({ id: "x", type: "onObjectType", characterId: who.id, params: { objectTypeId: "anySeat" } }, puzzle);
+      };
+      assert(/sedut[ao]\.$/.test(say("female")) && say("female").includes("seduta"), say("female"));
+      assert(say("male").includes("seduto."), say("male"));
     },
   },
 ];

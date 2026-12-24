@@ -525,6 +525,7 @@ body.playing .footer-note { display: none; }
   border-radius: 14px;
 }
 :root:not([data-theme="contrast"]) .play-shell #board .board-label,
+:root:not([data-theme="contrast"]) .play-shell #board .trail-note,
 :root:not([data-theme="contrast"]) .play-shell #board .cell-info { color: #f1e3c6; }
 :root:not([data-theme="contrast"]) .play-shell #board .line-free.none { color: #ff9d8c; }
 :root:not([data-theme="contrast"]) .play-shell #board .board-label.line-hover,

@@ -1,4 +1,4 @@
-import { bookAllows, bookDraw, BOOK_WEIGHTS } from "../tools/lib/book-style.mjs";
+import { bookAllows, bookDraw, searchWeight } from "../tools/lib/book-style.mjs";
 import { contrastFloors, floorGap, MIN_DELTA } from "../tools/lib/floor-contrast.mjs";
 import { createGrid, addZone } from "../src/model/grid.js";
 import { rng } from "../src/solver/composer.js";
@@ -29,7 +29,7 @@ export const tests = [
       const random = rng(1);
       let first = 0;
       for (let i = 0; i < 1000; i++) if (draw(pool, random)[0].type === "adjacent") first++;
-      const share = BOOK_WEIGHTS.adjacent / (BOOK_WEIGHTS.adjacent + BOOK_WEIGHTS.nextToWall);
+      const share = searchWeight("adjacent") / (searchWeight("adjacent") + searchWeight("nextToWall"));
       assert(Math.abs(first / 1000 - share) < 0.05, `«accanto» ${first / 1000}, atteso circa ${share}`);
     },
   },

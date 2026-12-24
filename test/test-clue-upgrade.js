@@ -217,7 +217,7 @@ export const tests = [
       assertEqual(say("inRoom", { zoneId: north.id, count: 1 }), 'Nelle stanze "Nord" c\'è solo lui.');
       assertEqual(say("inCorner", { scope: "room" }), "Si trova in un angolo della sua stanza.");
       assertEqual(say("inCorner", {}), "Si trova in un angolo della mappa.");
-      assertEqual(say("onObjectType", { objectTypeId: "anySeat" }), "È seduto/a.");
+      assertEqual(say("onObjectType", { objectTypeId: "anySeat" }), "È seduta.");
       assertEqual(say("diagonal", { targetId: b.id, reach: "any" }), "È sulla stessa diagonale di B.");
       assertEqual(say("inRowOrCol", { axis: "row", parity: "even" }).startsWith("Si trova in una riga pari"), true);
       assertEqual(say("sharesWith", { relation: "same", axis: "floor", targetId: b.id }), "È allo stesso piano di B.");

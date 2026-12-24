@@ -20,6 +20,19 @@ export const BOOK_WEIGHTS = {
   sameRoomTogether: 0.08,
   nextToWall: 0.07,
 };
+// The clues that say little are the ones the last pass finds superfluous and drops, so while searching the kinds are drawn with
+// these corrections, measured on the finished campaigns: what comes out has the proportions above.
+const SEARCH_BIAS = {
+  adjacent: 1.45,
+  onlyOneWithProperty: 1.5,
+  peopleCount: 1.9,
+  onObjectType: 1.25,
+  inRowOrCol: 1.8,
+  directionDistance: 0.38,
+  sharesWith: 0.2,
+  someoneAtOffset: 0.22,
+  inCorner: 0.6,
+};
 export const BOOK_NEGATE = 0.083; // share of clues said as «non»
 export const BOOK_CLUES_PER_SUSPECT = { easy: 1.0, medium: 1.2, hard: 1.3, expert: 1.4 };
 const NEGATABLE = new Set(["adjacent", "onObjectType", "inRoom", "nextToWall", "inCorner"]);
@@ -51,7 +64,7 @@ export function bookAllows(clue, puzzle) {
     case "sharesWith":
       return p.relation !== "notSame" && (isPerson(p.targetId) || isKind(p.targetId));
     case "inRowOrCol":
-      return p.parity === undefined;
+      return p.parity === undefined || p.parity === "index";
     default:
       // any other target (of a property, of a count) must be a person or a kind of object, never one object or a room
       return p.targetId === undefined || isKind(p.targetId) || isPerson(p.targetId);
@@ -59,6 +72,7 @@ export function bookAllows(clue, puzzle) {
 }
 
 // -> draw(usable, random): the candidates of one kind, drawn with the weights among the kinds present.
+export const searchWeight = (kind) => BOOK_WEIGHTS[kind] * (SEARCH_BIAS[kind] ?? 1);
 export function bookDraw(puzzle, sample = 10) {
   const zones = new Set(puzzle.grid.zones.map((z) => z.id));
   let groups = null;
@@ -74,7 +88,7 @@ export function bookDraw(puzzle, sample = 10) {
       }
     }
     const keys = [...groups.keys()];
-    const weight = (key) => BOOK_WEIGHTS[key.replace("!", "")] * (key.endsWith("!") ? BOOK_NEGATE : 1 - BOOK_NEGATE);
+    const weight = (key) => searchWeight(key.replace("!", "")) * (key.endsWith("!") ? BOOK_NEGATE : 1 - BOOK_NEGATE);
     let at = random() * keys.reduce((sum, k) => sum + weight(k), 0);
     const key = keys.find((k) => (at -= weight(k)) <= 0) ?? keys[keys.length - 1];
     const list = groups.get(key) ?? [];
