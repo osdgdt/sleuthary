@@ -72,6 +72,7 @@ export function arrangePlayLayout() {
   if (typeof ResizeObserver === "function") {
     const watcher = new ResizeObserver(update);
     watcher.observe(dock);
+    watcher.observe(board); // the counts beside rows and columns can widen the map's labels as the player goes
     if (topbar) watcher.observe(topbar);
     watcher.observe(shell);
   }

@@ -322,7 +322,11 @@ body.playing .footer-note { display: none; }
     box-shadow: var(--shadow-md);
   }
   .play-dock .chip-row { justify-content: center; flex-wrap: wrap; padding: 0.15rem 0 0.35rem; }
-  .play-dock .pen-mode { flex: 1 1 100%; justify-content: center; }
+  .play-dock .pen-mode { flex: 1 1 100%; justify-content: center; border: 0; background: none; overflow: visible; }
+  .play-dock .pen-mode button { border: 1px solid var(--border); background: var(--panel); min-width: 6.5rem; }
+  .play-dock .pen-mode button:first-child { border-radius: 999px 0 0 999px; }
+  .play-dock .pen-mode button:last-child { border-radius: 0 999px 999px 0; }
+  .play-dock .pen-mode button + button { border-left: 0; }
   .play-dock .pen-mode.hidden { display: inline-flex; visibility: hidden; } /* keeps its room: the map must not jump */
   .play-dock .pen-mode button { min-height: 32px; }
   .play-dock .tool-row { flex: 5 1 0; }
