@@ -78,6 +78,10 @@ export function arrangePlayLayout() {
   }
   window.addEventListener("resize", update);
 
+  // the case's introduction, on a phone, shows its first lines and a tap opens the whole of it (play.css). Only the look: the
+  // text is all there for a screen reader, so the panel is not made a control.
+  document.getElementById("briefing-panel")?.addEventListener("click", (e) => e.currentTarget.classList.toggle("expanded"));
+
   // a new hint or result is shown where the eye is: the top of the clue column
   if (typeof MutationObserver === "function") {
     new MutationObserver(() => {
