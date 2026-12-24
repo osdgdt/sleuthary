@@ -147,6 +147,12 @@ export default {
   "c'è {who}": "there is {who}",
   "ci sono {who}": "there are {who}",
   "La sua {noun} non attraversa {v}.": "Their {noun} does not cross {v}.",
+  "Se si trova nella stanza {v}, {v} sta tutta nella sua {noun}.": "If they are in {v}, all of {v} is in their {noun}.",
+  "Si trova nella stanza {v}, e {v} non sta tutta nella sua {noun}.": "Is in {v}, and not all of {v} is in their {noun}.",
+  "Se non si trova nella stanza {v}, {v} sta tutta nella sua {noun}.": "If they are not in {v}, all of {v} is in their {noun}.",
+  "Non si trova nella stanza {v}, e {v} non sta tutta nella sua {noun}.": "Is not in {v}, and not all of {v} is in their {noun}.",
+  "{v} sta tutta nella sua {noun}.": "All of {v} is in their {noun}.",
+  "Una parte di {v} è fuori dalla sua {noun}.": "Part of {v} is outside their {noun}.",
   "È nella stessa {noun} di {target} che si trova nella sua stanza.": "Is in the same {noun} as {target} that is in their room.",
   "Non è mai nella stessa {noun} di {target}.": "Is never in the same {noun} as {target}.",
   "Non è mai nella stessa {noun} di {target} che si trova nella sua stanza.":

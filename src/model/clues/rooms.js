@@ -20,6 +20,7 @@ import {
   SUPERLATIVE_DIRECTION_LABELS,
 } from "./shared.js";
 import { DIRECTIONS } from "../../util/geometry.js";
+import { sameFloor } from "../sectors.js";
 
 function splitRoomsParts(params, puzzle) {
   return {
@@ -152,9 +153,43 @@ const zoneLineSentence = (params, puzzle, yes) => {
       : t("Se la sua {noun} attraversa {v}, è perché si trova lì.", { v, noun });
   return yes ? t("La sua {noun} attraversa {v}.", { v, noun }) : t("La sua {noun} non attraversa {v}.", { v, noun });
 };
+// A room as the target with `relation: "notSame"`: true when SOME cell of the room (of those that count: all of it, the part
+// in the person's own room, the part outside it) is NOT in the person's line. That is not the denial of «la sua riga
+// attraversa…» (that one is the clue's "no" box), so it gets sentences of its own. When the room cannot lie in one line (the
+// usual case), they come down to «si trova / non si trova nella stanza…».
+const zoneInOneLine = (puzzle, zoneId, axis) => {
+  const cells = [];
+  puzzle.grid.cells.forEach((row, r) => row.forEach((cell, c) => cell.zoneId === zoneId && cells.push({ row: r, col: c })));
+  return axis === "row"
+    ? cells.every((x) => x.row === cells[0].row)
+    : cells.every((x) => x.col === cells[0].col && sameFloor(puzzle.grid, x, cells[0]));
+};
+const zoneNotLineSentence = (params, puzzle, negated) => {
+  const v = targetLabel(puzzle, params.targetId);
+  // the line's own room (a cell of the room outside the person's room is never in it)
+  if (params.axis === "room") return negated ? t("Si trova nella stanza {v}.", { v }) : t("Non si trova nella stanza {v}.", { v });
+  const noun = LINE_NOUN()[params.axis];
+  const oneLine = zoneInOneLine(puzzle, params.targetId, params.axis);
+  if (params.where === "ownRoom") {
+    if (!oneLine) return negated ? t("Non si trova nella stanza {v}.", { v }) : t("Si trova nella stanza {v}.", { v });
+    return negated
+      ? t("Se si trova nella stanza {v}, {v} sta tutta nella sua {noun}.", { v, noun })
+      : t("Si trova nella stanza {v}, e {v} non sta tutta nella sua {noun}.", { v, noun });
+  }
+  if (params.where === "otherRoom") {
+    if (!oneLine) return negated ? t("Si trova nella stanza {v}.", { v }) : t("Non si trova nella stanza {v}.", { v });
+    return negated
+      ? t("Se non si trova nella stanza {v}, {v} sta tutta nella sua {noun}.", { v, noun })
+      : t("Non si trova nella stanza {v}, e {v} non sta tutta nella sua {noun}.", { v, noun });
+  }
+  if (oneLine) return negated ? t("La sua {noun} attraversa {v}.", { v, noun }) : t("La sua {noun} non attraversa {v}.", { v, noun });
+  return negated ? t("{v} sta tutta nella sua {noun}.", { v, noun }) : t("Una parte di {v} è fuori dalla sua {noun}.", { v, noun });
+};
 const lineSentence = (params, puzzle, negated) => {
+  if (params.relation === "notSame" && ["room", "row", "col"].includes(params.axis) && isZoneTarget(puzzle, params.targetId))
+    return zoneNotLineSentence(params, puzzle, negated);
   if (["room", "row", "col"].includes(params.axis) && isZoneTarget(puzzle, params.targetId))
-    return zoneLineSentence(params, puzzle, (params.relation !== "notSame") !== negated);
+    return zoneLineSentence(params, puzzle, !negated);
   if (params.where === "otherRoom" && (params.axis === "row" || params.axis === "col")) return inOtherRoomSentence(params, puzzle, negated);
   if (params.relation === "notSame") return notLineSentence(params, puzzle, negated);
   if (params.axis === "floor") {
