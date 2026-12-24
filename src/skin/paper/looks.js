@@ -28,6 +28,9 @@ const ACCESSORY = {
   longEars: (c) =>
     `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M22 18C14 14 12 4 14 1c6 1 11 8 12 15Z"/><path d="M42 18c8-4 10-14 8-17-6 1-11 8-12 15Z"/></g>`,
   catEars: (c) => `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M20 20l-1-13 10 7Z"/><path d="M44 20l1-13-10 7Z"/></g>`,
+  // a mouse: two big round ears in the colour of the accessory (the fur's, usually), whiskers and a pink nose
+  mouseEars: (c) =>
+    `<g fill="${c}" stroke="rgba(0,0,0,.3)"><circle cx="18" cy="13" r="8"/><circle cx="46" cy="13" r="8"/></g><g fill="#f0b3ad"><circle cx="18" cy="13" r="4.600"/><circle cx="46" cy="13" r="4.600"/><ellipse cx="32" cy="30" rx="2.200" ry="1.600"/></g><path d="M24 30l-9-2m9 4l-9 2m25-4l9-2m-9 4l9 2" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".9" stroke-linecap="round"/>`,
   crown: (c) => `<path d="M21 16l-2-12 7 6 6-8 6 8 7-6-2 12Z" fill="${c}" stroke="rgba(0,0,0,.3)"/>`,
   featherHat: (c) =>
     `<path d="M22 16C23 8 27 5 32 5s10 3 10 11Z" fill="${c}"/><ellipse cx="32" cy="17" rx="19" ry="3.5" fill="${c}" stroke="rgba(0,0,0,.25)"/><path d="M38 13C42 3 52 3 55 6c-6 0-11 4-13 10Z" fill="#f2c14e" stroke="rgba(0,0,0,.2)"/>`,

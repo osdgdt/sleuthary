@@ -847,7 +847,6 @@ export default {
   "pagina falsificata": "forged page",
   "Nessuno parla di sé in terza persona: una pagina che nomina qualcuno non è sua.":
     "Nobody speaks of themselves in the third person: a page that names someone is not theirs.",
-  "La terra rossa": "Red clay",
   "Restano solo le orme. Ogni sospettato è entrato da un bordo e si è fermato: sta in fondo alla sua scia, una scia a testa.":
     "Only footprints are left. Every suspect walked in from an edge and stopped: they stand at the end of their trail, one trail each.",
   "Una scia asciutta finisce sul cerchio. Sul bagnato le orme sono sparite: chi ci è entrato ha tirato dritto e sta più avanti, nella stessa fila.":

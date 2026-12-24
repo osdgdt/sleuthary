@@ -15,7 +15,9 @@
 //   CaseSpec: { key, title, map, zones: { A: "Name" | { name, sinks?, … } }, objects?, cast: [{ key, name, icon?, gender?, bio?,
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
 //     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n },
-//     hardest?: [technique ids allowed as the hardest reasoning], maxRedundant? }
+//     hardest?: [technique ids allowed as the hardest reasoning], maxRedundant?, essential?: true | { clues?, open?, spare? } }
+//   `essential` (book style, a mechanic with clue types of its own): the case cannot be solved without the mechanic's clues, and
+//   none of them is too many (essential.mjs).
 //   `style: "book"` (on the spec): the clues come in the proportions of a puzzle book (book-style.mjs), with 1 or 2 clues of
 //   the mechanic in each case and, for each level, as many clues per suspect as the books have.
 //   `mechanicObjects` (on the spec): object types that ARE the mechanic (["gem"] for a game of gem grabbing): a clue that speaks
@@ -35,6 +37,7 @@ import { buildBase, trueClues, composeClues, measure, verify, rng, addClue, with
 import { houseRuleProblems } from "./case-report.mjs";
 import { contrastFloors } from "./floor-contrast.mjs";
 import { bookAllows, bookDraw, BOOK_CLUES_PER_SUSPECT } from "./book-style.mjs";
+import { clumsy, distill, giveEveryoneAClue, notEssential, ESSENTIAL_CLUES } from "./essential.mjs";
 const { setTense } = await import("../../src/model/puzzle.js");
 const { checkUniqueness } = await import("../../src/solver/validator.js");
 const { zoneOfCell } = await import("../../src/model/grid.js");
@@ -488,7 +491,15 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         const others = (k) => Object.values(idsNoV).some((id) => id !== k.characterId && names({ params: k.params }, id));
         const more = (key) => {
           const used = new Set(partsBy[key].map((k) => JSON.stringify([k.type, k.params, !!k.negate])));
-          const left = pagesBy[key].filter((k) => !used.has(JSON.stringify([k.type, k.params, !!k.negate])) && (!k.negate || pick() < 0.4));
+          // («a nord di Lucrezia, a una riga a nord di Lucrezia»: the same thing twice on one page)
+          const again = (k) =>
+            k.type === "directionDistance" &&
+            partsBy[key].some(
+              (x) => x.type === k.type && x.params.targetId === k.params.targetId && x.params.direction === k.params.direction
+            );
+          const left = pagesBy[key].filter(
+            (k) => !used.has(JSON.stringify([k.type, k.params, !!k.negate])) && !again(k) && (!k.negate || pick() < 0.4)
+          );
           const naming = left.filter(others);
           const from = naming.length > 0 && pick() < 0.7 ? naming : left;
           return from.length > 0 ? from[Math.floor(pick() * from.length)] : null;
@@ -536,12 +547,32 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         const pick = rng(seed * 7919 + 1);
         const fixed = [...given];
         // one or two clues of the mechanic (none where the mechanic is a rule of the map: mate, floors without such clues)
-        const wanted = mechanicClues.length === 0 ? 0 : Math.max(minMechanic, pick() < 0.5 ? 1 : 2);
-        const mech = mechanicClues.filter((k) => !k.negate || pick() < 0.15);
+        // (an essential mechanic starts with more of them than it needs: the spare ones are dropped below)
+        const least = c.essential ? (c.essential.clues ?? ESSENTIAL_CLUES) + (c.essential.spare ?? 4) : minMechanic;
+        const wanted = mechanicClues.length === 0 ? 0 : Math.max(least, pick() < 0.5 ? 1 : 2);
+        const mech = mechanicClues.filter((k) => !(c.essential && clumsy([k])) && (!k.negate || pick() < (c.essential ? 0.4 : 0.15)));
         while (fixed.length < wanted + given.length && mech.length > 0) fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
         const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed });
         clues = rest && [...fixed, ...rest];
-        if (clues) topUp(clues, pool, Object.values(idsNoV), BOOK_CLUES_PER_SUSPECT[level] ?? 1.2, mode.draw, pick);
+        if (clues && c.essential) {
+          const count = (set, max) => checkUniqueness(withClues(base, set), { maxSolutions: max, forwardCheck: true }).solutionCount;
+          if (count(clues, 2) !== 1) {
+            skip("soluzione non unica");
+            continue;
+          }
+          clues = distill(clues, isMechanicClue, count, pick);
+          const people = Object.values(idsNoV);
+          const ok = clues.filter(isMechanicClue).length >= (c.essential.clues ?? ESSENTIAL_CLUES);
+          if (!ok || !giveEveryoneAClue(clues, pool, people, isMechanicClue, count, pick)) {
+            skip(ok ? "qualcuno senza indizi" : "pochi indizi della meccanica");
+            continue;
+          }
+          const reason = notEssential(clues, isMechanicClue, count, c.essential === true ? {} : c.essential);
+          if (reason) {
+            skip(reason);
+            continue;
+          }
+        } else if (clues) topUp(clues, pool, Object.values(idsNoV), BOOK_CLUES_PER_SUSPECT[level] ?? 1.2, mode.draw, pick);
       } else {
         const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed: given });
         clues = rest && [...given, ...rest];

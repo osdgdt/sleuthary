@@ -78,7 +78,7 @@ export function caseMechanics(puzzle) {
   if (hasClay(grid))
     found.push({
       id: "clay",
-      title: t("La terra rossa"),
+      title: t("Le orme"),
       lines: [
         t("Restano solo le orme. Ogni sospettato è entrato da un bordo e si è fermato: sta in fondo alla sua scia, una scia a testa."),
         t(
