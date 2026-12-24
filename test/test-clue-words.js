@@ -37,4 +37,24 @@ export const tests = [
       assert(say("male").includes("seduto."), say("male"));
     },
   },
+  {
+    name: "indizi: chi parla conta tra le persone della sua stanza, e la frase lo dice",
+    fn: () => {
+      const { puzzle } = buildTutorialCase();
+      const who = puzzle.characters[0];
+      const conditions = [
+        { type: "hasProperty", params: { property: "female" } },
+        { type: "hasProperty", params: { property: "sittingOn", objectTypeId: "carpet" } },
+      ];
+      const params = { who: "count", count: 1, property: "several", conditionJoiner: "and", conditions };
+      const say = (gender, p) => {
+        who.gender = gender;
+        return describeClue({ id: "x", type: "inOwnRoom", characterId: who.id, params: p }, puzzle);
+      };
+      assert(say("female", params).endsWith(", contando anche lei."), say("female", params));
+      assert(!say("male", params).includes("contando"), say("male", params));
+      assert(say("male", { who: "count", count: 2, property: "male" }).endsWith(", contando anche lui."), "due uomini");
+      assert(!say("male", { who: "count", count: 2, property: "female" }).includes("contando"), "due donne, detto da un uomo");
+    },
+  },
 ];

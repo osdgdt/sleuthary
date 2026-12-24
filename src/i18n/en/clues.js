@@ -406,6 +406,7 @@ export default {
   "Si trova in un angolo della sua stanza": "Is in a corner of their room",
   "Si trova in un angolo della sua stanza.": "Is in a corner of their room.",
   "Nella sua stanza ci sono esattamente N persone...": "In their room there are exactly N people...",
+  "{clue}, contando anche lui/lei.": "{clue}, counting them too.",
   "Nella sua stanza c'è esattamente un uomo": "In their room there is exactly one man",
   "Nella sua stanza c'è esattamente una donna": "In their room there is exactly one woman",
   "Nella sua stanza c'è esattamente una persona": "In their room there is exactly one person",

@@ -177,15 +177,32 @@ function rewordNumber(text, cmp, n) {
 
 // (in a case told backwards every clue says first which minute it speaks of)
 export function describeClue(original, puzzle, options) {
-  const said =
-    getLanguage() === "en"
-      ? polishEn(sayClue(original, puzzle, options))
-      : pronounsOf(sayClue(original, puzzle, options), original, puzzle);
+  const plain = sayClue(original, puzzle, options);
+  // (said only here, where the one who gives the clue is known)
+  const full = countsOwner(original, puzzle) ? t("{clue}, contando anche lui/lei.", { clue: plain.replace(/\.$/, "") }) : plain;
+  const said = getLanguage() === "en" ? polishEn(full) : pronounsOf(full, original, puzzle);
   if (!puzzle?.grid || !hasTimeline(puzzle.grid)) return said;
   const owner = puzzle.characters.find((c) => c.id === original.characterId);
   return owner && !CLUE_TYPES[original.type]?.internal
     ? t("{moment}, {clue}", { moment: momentPrefix(momentOf(owner)), clue: lowerFirst(said) })
     : said;
+}
+
+// «Nella sua stanza c'era esattamente una donna su un tappeto»: the one who gives the clue is counted too, and may be that very
+// woman, so the sentence says it, unless only people of the other gender are counted.
+function countsOwner(clue, puzzle) {
+  const p = clue.params ?? {};
+  if (clue.type !== "peopleInOwnRoom" && !(clue.type === "inOwnRoom" && p.who === "count")) return false;
+  const owner = puzzle?.characters?.find((c) => c.id === clue.characterId);
+  if (!owner) return false;
+  const other = { male: "female", female: "male" }[owner.gender];
+  if (!other) return true;
+  const all = p.property === "several" && p.conditionJoiner !== "or" ? (p.conditions ?? []) : [];
+  return (
+    p.property !== other &&
+    p.onlyGender !== other &&
+    !all.some((c) => c?.type === "hasProperty" && c.params?.property === other && !c.negate)
+  );
 }
 
 // «lui/lei» is the one who gives the clue: said as «lui» or «lei» when the character's gender is known. Not in a torn
