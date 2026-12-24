@@ -23,12 +23,12 @@ export const BOOK_WEIGHTS = {
 // The clues that say little are the ones the last pass finds superfluous and drops, so while searching the kinds are drawn with
 // these corrections, measured on the finished campaigns: what comes out has the proportions above.
 const SEARCH_BIAS = {
-  adjacent: 1.45,
+  adjacent: 1.7,
   onlyOneWithProperty: 1.5,
   peopleCount: 1.9,
   onObjectType: 1.25,
-  inRowOrCol: 1.8,
-  directionDistance: 0.38,
+  inRowOrCol: 0.55,
+  directionDistance: 0.42,
   sharesWith: 0.2,
   someoneAtOffset: 0.22,
   inCorner: 0.6,
