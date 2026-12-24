@@ -1,5 +1,6 @@
 // The screen reader strings live in their own file, to keep this one within the size budget.
 import spoken from "../enSpoken.js";
+import daily from "../enDaily.js";
 
 export default {
   // --- model / validation ---
@@ -93,28 +94,37 @@ export default {
   "Tasto destro (o pressione lunga) per la spiegazione": "Right click (or long press) for an explanation",
   "Che cosa vuol dire": "What it means",
   "Una stanza di questa mappa: le caselle di questo colore.": "A room of this map: the cells of this colour.",
-  "Sta sul bordo di una casella: chi è in quella casella le è accanto.": "It sits on the edge of a cell: whoever is in that cell is next to it.",
+  "Sta sul bordo di una casella: chi è in quella casella le è accanto.":
+    "It sits on the edge of a cell: whoever is in that cell is next to it.",
   "Ci si può stare sopra: «era su» vuol dire nella sua stessa casella.": "One can stand on it: «was on» means in its own cell.",
   "Occupa la casella: nessuno può starci sopra, si può solo stare accanto.": "It fills the cell: nobody can stand on it, only beside it.",
-  "Accanto": "Next to",
-  "Nella casella a nord, sud, est o ovest, nella stessa stanza. In diagonale non conta.": "In the cell north, south, east or west, in the same room. Diagonals do not count.",
-  "Una porta o una finestra è accanto a chi sta nelle caselle che ha ai lati. Di una stanza si è accanto stando fuori, contro la sua parete.": "A door or a window is next to whoever stands in a cell on either side of it. One is next to a room from outside it, against its wall.",
+  Accanto: "Next to",
+  "Nella casella a nord, sud, est o ovest, nella stessa stanza. In diagonale non conta.":
+    "In the cell north, south, east or west, in the same room. Diagonals do not count.",
+  "Una porta o una finestra è accanto a chi sta nelle caselle che ha ai lati. Di una stanza si è accanto stando fuori, contro la sua parete.":
+    "A door or a window is next to whoever stands in a cell on either side of it. One is next to a room from outside it, against its wall.",
   "Più vicino": "Closer",
-  "La distanza si conta in passi: righe di differenza più colonne di differenza.": "Distance is counted in steps: rows apart plus columns apart.",
-  "Una fila orizzontale. Le righe si contano dall'alto: R1 è la prima.": "A horizontal line. Rows are counted from the top: R1 is the first.",
+  "La distanza si conta in passi: righe di differenza più colonne di differenza.":
+    "Distance is counted in steps: rows apart plus columns apart.",
+  "Una fila orizzontale. Le righe si contano dall'alto: R1 è la prima.":
+    "A horizontal line. Rows are counted from the top: R1 is the first.",
   "In ogni riga c'è al massimo una persona.": "There is at most one person in each row.",
-  "Una fila verticale. Le colonne si contano da sinistra: C1 è la prima.": "A vertical line. Columns are counted from the left: C1 is the first.",
+  "Una fila verticale. Le colonne si contano da sinistra: C1 è la prima.":
+    "A vertical line. Columns are counted from the left: C1 is the first.",
   "In ogni colonna c'è al massimo una persona.": "There is at most one person in each column.",
-  "Le caselle dello stesso colore chiuse dalle linee spesse. Il nome è sulla mappa o nella legenda.": "The cells of one colour inside the thick lines. The name is on the map or in the legend.",
-  "Una casella con il bordo (o il muro) su due lati che si toccano: in un angolo della stanza o della mappa.": "A cell with the edge (or a wall) on two sides that meet: in a corner of the room or of the map.",
+  "Le caselle dello stesso colore chiuse dalle linee spesse. Il nome è sulla mappa o nella legenda.":
+    "The cells of one colour inside the thick lines. The name is on the map or in the legend.",
+  "Una casella con il bordo (o il muro) su due lati che si toccano: in un angolo della stanza o della mappa.":
+    "A cell with the edge (or a wall) on two sides that meet: in a corner of the room or of the map.",
   "Da solo": "Alone",
   "Nella sua stanza non c'è nessun'altra persona.": "There is nobody else in their room.",
-  "Insieme": "Together",
-  "Vale anche per qualcun altro: per esempio un'altra persona è accanto allo stesso oggetto.": "It holds for somebody else too: for example another person is next to the same object.",
+  Insieme: "Together",
+  "Vale anche per qualcun altro: per esempio un'altra persona è accanto allo stesso oggetto.":
+    "It holds for somebody else too: for example another person is next to the same object.",
   "Nessuna persona: se l'indizio dice «nessuno», quel posto è libero.": "No person: when a clue says «nobody», that place is free.",
-  "Bordo": "Edge",
+  Bordo: "Edge",
   "Le righe e le colonne più esterne della mappa.": "The outermost rows and columns of the map.",
-  "Centro": "Centre",
+  Centro: "Centre",
   "La parte più interna della mappa, lontana dal bordo.": "The innermost part of the map, away from the edge.",
   "Personaggi e indizi": "Characters and clues",
   Pulisci: "Clear",
@@ -670,63 +680,7 @@ export default {
   "Hai risolto un caso in meno di 2 minuti.": "You solved a case in under 2 minutes.",
   "🔒 Indizio nascosto: risolvi «{caso}» per scoprirlo": "🔒 Hidden clue: solve “{caso}” to discover it",
   "🔒 Indizio nascosto": "🔒 Hidden clue",
-  // daily challenge
-  "Sfida del giorno": "Daily challenge",
-  "Un caso al giorno, uguale per tutti, senza suggerimenti. Accedi con Google per giocarlo e comparire in classifica con un nickname a tua scelta.":
-    "One case a day, the same for everybody, no hints. Sign in with Google to play it and appear on the board with a nickname of your choice.",
-  "Il nickname deve avere almeno {n} caratteri.": "The nickname must have at least {n} characters.",
-  "Il nickname può avere al massimo {n} caratteri.": "The nickname can have at most {n} characters.",
-  "Sono ammessi lettere, cifre, spazi e . _ ' -": "Letters, digits, spaces and . _ ' - are allowed",
-  "Questo nickname è già preso: scegline un altro.": "This nickname is already taken: pick another.",
-  Nickname: "Nickname",
-  "Il tuo nickname": "Your nickname",
-  "Non sono riuscito a salvare il nickname: {message}": "I could not save the nickname: {message}",
-  Scegli: "Choose",
-  "Scegli un nickname": "Choose a nickname",
-  "È il nome che gli altri vedranno in classifica (non l'indirizzo email). Puoi cambiarlo o cancellarlo dalla pagina Privacy.":
-    "It is the name others will see on the board (not your email address). You can change or delete it from the Privacy page.",
-  Oggi: "Today",
-  Ieri: "Yesterday",
-  Classifica: "Leaderboard",
-  "Nessuno ha ancora giocato.": "Nobody has played yet.",
-  "Sei {rank}° su {of}.": "You are {rank} of {of}.",
-  "Pos.": "Pos.",
-  Giocatore: "Player",
-  Tempo: "Time",
-  "Verifiche sbagliate": "Wrong checks",
-  "(tu)": "(you)",
-  "Non riesco a caricare la classifica: {message}": "I cannot load the board: {message}",
-  "Sfida di oggi completata": "Today's challenge completed",
-  "Il tuo tempo: {time} · verifiche sbagliate: {checks}": "Your time: {time} · wrong checks: {checks}",
-  "Una sola partita valida al giorno: torna domani per il prossimo caso, o gioca gli altri casi nel gioco libero.":
-    "One scored game a day: come back tomorrow for the next case, or play the other cases in free play.",
-  "Gioco libero": "Free play",
-  "Non riesco a caricare il caso di oggi: {message}": "I cannot load today's case: {message}",
-  "🏆 Risultato inviato alla classifica.": "🏆 Result sent to the board.",
-  "Non sono riuscito a inviare il risultato: {message}": "I could not send the result: {message}",
-  "Riprova a inviare": "Try sending again",
-  "Sfida del giorno · {date}": "Daily challenge · {date}",
-  "{count} personaggi": "{count} characters",
-  "Niente suggerimenti.": "No hints.",
-  "Conta il tempo in cui la pagina è aperta e visibile; una sola partita valida al giorno.":
-    "The time counts while the page is open and visible; one scored game a day.",
-  "A parità di tempo vince chi ha sbagliato meno verifiche.": "On equal time, whoever made fewer wrong checks wins.",
-  "Riprendi la sfida": "Resume the challenge",
-  "Inizia la sfida": "Start the challenge",
-  "Nessuna sfida oggi": "No challenge today",
-  "La libreria dei casi non ne ha ancora, quindi oggi non c'è un caso del giorno. Intanto puoi giocare i tuoi casi.":
-    "The case library has none yet, so there is no case of the day today. Meanwhile you can play your own cases.",
-  "Non riesco a leggere il tuo profilo: {message}": "I cannot read your profile: {message}",
-  "Non riesco a leggere la tua partita di oggi: {message}": "I cannot read your game of today: {message}",
-  "Prima di cominciare scegli il nickname con cui comparire in classifica.":
-    "Before starting, choose the nickname to appear on the board with.",
-  "Nella sfida del giorno i suggerimenti non ci sono": "There are no hints in the daily challenge",
-  "Sfida del giorno — Sleuthary": "Daily challenge — Sleuthary",
-  Home: "Home",
-  "Scorciatoie: 1-9 e 0 scelgono un personaggio ([ ] scorrono) · X segna · E gomma · U annulla.":
-    "Shortcuts: 1-9 and 0 pick a character ([ ] step through) · X mark · E eraser · U undo.",
-  "Un caso al giorno, uguale per tutti, senza suggerimenti: chi lo risolve prima?":
-    "One case a day, the same for everybody, no hints: who solves it first?",
+  ...daily,
   // clue sets
   "Salva degli indizi in un file, per usarli in un altro caso": "Save clues to a file, to use them in another case",
   "Aggiungi a questo caso gli indizi di un file": "Add the clues of a file to this case",

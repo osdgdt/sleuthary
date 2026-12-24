@@ -19,7 +19,14 @@ if (spawnSync("java", ["-version"], { stdio: "ignore" }).status !== 0) skip("Jav
 
 const result = spawnSync(
   path.join(here, "node_modules", ".bin", "firebase"),
-  ["emulators:exec", "--only", "firestore", "--project", "demo-murdoku", "node --test --test-concurrency=1 test/rules/rules.test.mjs test/rules/pack-import.test.mjs"],
+  [
+    "emulators:exec",
+    "--only",
+    "firestore",
+    "--project",
+    "demo-murdoku",
+    "node --test --test-concurrency=1 test/rules/rules.test.mjs test/rules/pack-import.test.mjs",
+  ],
   { cwd: path.resolve(here, "../.."), stdio: "inherit", env: { ...process.env, FIREBASE_TOOLS_DISABLE_UPDATE_CHECK: "true" } }
 );
 process.exit(result.status ?? 1);
