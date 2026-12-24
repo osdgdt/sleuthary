@@ -610,7 +610,9 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     if (c.outro) entry.outro = c.outro;
     const unlocks = {};
     // (never a page of a torn notebook: each suspect must have theirs in sight)
-    const free = notebook ? puzzle.clues.filter((k) => !k.characterId) : [...mechanic, ...puzzle.clues.filter((k) => !mechanic.includes(k))];
+    const free = notebook
+      ? puzzle.clues.filter((k) => !k.characterId)
+      : [...mechanic, ...puzzle.clues.filter((k) => !mechanic.includes(k))];
     for (const [byKey, n] of Object.entries(c.reveals ?? {}))
       for (let i = 0; i < n && free.length > 0; i++) unlocks[free.shift().id] = byKey;
     if (Object.keys(unlocks).length > 0) entry.unlocks = unlocks;
