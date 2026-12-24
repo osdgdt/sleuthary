@@ -77,7 +77,7 @@ function mechanicsSection(puzzle) {
   ]);
 }
 
-function loadStyle() {
+export function loadStyle() {
   if (document.querySelector('link[href="styles/glossary.css"]')) return;
   document.head.appendChild(el("link", { rel: "stylesheet", href: "styles/glossary.css" }));
 }

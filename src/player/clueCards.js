@@ -155,23 +155,69 @@ function clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin) {
   const text = describeClue(clue, puzzle);
   if (!pin) return el("li", props, emphasize(text, puzzle));
   // The button lives INSIDE the <li>: a role on the <li> itself would break the list semantics.
-  return el(
-    "li",
-    props,
-    el(
-      "span",
-      {
-        class: "clue-line" + (pinned ? " pinned" : ""),
-        role: "button",
-        tabindex: "0",
-        "aria-pressed": String(pinned),
-        title: pinned ? t("Clic per togliere l'evidenziazione") : t("Clic per tenere evidenziate le caselle di questo indizio"),
-        onClick: () => pin.onToggle(clue),
-        onKeydown: onActivateKey(() => pin.onToggle(clue)),
-      },
-      emphasize(text, puzzle)
-    )
+  const button = el(
+    "span",
+    {
+      class: "clue-line" + (pinned ? " pinned" : ""),
+      role: "button",
+      tabindex: "0",
+      "aria-pressed": String(pinned),
+      title:
+        (pinned ? t("Clic per togliere l'evidenziazione") : t("Clic per tenere evidenziate le caselle di questo indizio")) +
+        " · " +
+        t("Tasto destro (o pressione lunga) per la spiegazione"),
+      onKeydown: onActivateKey(() => pin.onToggle(clue)),
+    },
+    emphasize(text, puzzle)
   );
+  wireExplain(button, puzzle, clue, () => pin.onToggle(clue));
+  return el("li", props, button);
+}
+
+// Left click pins the clue; a right click (or the Menu key, Shift+F10) or a long press of a finger explains it, or the word in
+// bold that was pointed at (cluePopover.js, loaded at the first use).
+const HOLD_MS = 500;
+function wireExplain(button, puzzle, clue, onClick) {
+  let timer = null;
+  let held = false;
+  let start = null;
+  let word = null;
+  const wordAt = (node) => (node instanceof Element ? (node.closest(".clue-key")?.dataset.word ?? null) : null);
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
+  const explain = (key) =>
+    import("./cluePopover.js").then(({ openCluePopover }) => openCluePopover({ puzzle, clue, word: key, anchor: button }));
+  button.addEventListener("pointerdown", (e) => {
+    held = false;
+    if (e.pointerType === "mouse") return;
+    word = wordAt(e.target);
+    start = { x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => {
+      timer = null;
+      held = true;
+      explain(word);
+    }, HOLD_MS);
+  });
+  button.addEventListener("pointermove", (e) => {
+    if (timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel(); // the finger is scrolling
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(type, cancel);
+  button.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (held || timer) return; // the long press of a finger raises this too: the timer above opens the window
+    explain(wordAt(e.target));
+  });
+  button.addEventListener("click", (e) => {
+    if (held) {
+      held = false; // the click that ends a long press is not a tap
+      e.stopPropagation();
+      return;
+    }
+    onClick();
+  });
 }
 
 // A box of its own, always beside the board (it sticks while the page scrolls):

@@ -529,3 +529,40 @@ body.playing .footer-note { display: none; }
 :root:not([data-theme="contrast"]) .play-shell #board .line-free.none { color: #ff9d8c; }
 :root:not([data-theme="contrast"]) .play-shell #board .board-label.line-hover,
 :root:not([data-theme="contrast"]) .play-shell #board .board-label:hover { background: rgba(255, 235, 200, 0.12); }
+
+/* ---- the explanation of a clue (player/cluePopover.js): beside it on a computer, a sheet at the bottom on a phone -------- */
+.play-shell .clue-card .clue-line { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.clue-pop {
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: min(80dvh, 40rem);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+}
+.clue-pop::backdrop { background: rgba(30, 18, 8, 0.22); }
+.clue-pop-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem 0.4rem 1rem;
+  background: var(--panel);
+}
+.clue-pop-head h3 { margin: 0; font-size: 1.1rem; }
+.clue-pop-close { min-width: 2.2rem; min-height: 2.2rem; padding: 0; font-size: 1.3rem; line-height: 1; }
+.clue-pop-body { padding: 0 1rem 1rem; }
+.clue-pop-body > p { margin: 0 0 0.6rem; font-size: 1rem; line-height: 1.45; }
+.clue-pop-body .gl-card { margin: 0 0 0.75rem; }
+.clue-pop-art { display: block; width: 56px; height: 56px; margin: 0 0 0.6rem; border-radius: 10px; }
+.clue-pop-art svg { width: 100%; height: 100%; }
+@media (max-width: 899.98px) {
+  .clue-pop { width: 100%; max-width: 100%; max-height: 75dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+}

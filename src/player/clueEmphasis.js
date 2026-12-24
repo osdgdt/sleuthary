@@ -4,8 +4,9 @@
 import { el } from "../util/dom.js";
 import { OBJECT_TYPES } from "../model/icons.js";
 import { getLanguage } from "../i18n/i18n.js";
+import { WORD_KEYS } from "./clueWords.js";
 
-const WORDS = {
+export const WORDS = {
   it: [
     "accanto",
     "vicino",
@@ -57,16 +58,23 @@ const stem = (label) => {
 const cache = new WeakMap();
 function patternFor(puzzle) {
   if (cache.has(puzzle)) return cache.get(puzzle);
-  const parts = new Set();
-  for (const name of puzzle.grid?.zones?.map((z) => z.name) ?? []) if (name?.trim()) parts.add(escape(name.trim()).replace(/\s+/g, "\\s+"));
+  // part of the pattern -> what a word matched by it is: "zone:<id>", "obj:<type>" or an idea of clueWords.js
+  const parts = new Map();
+  for (const zone of puzzle.grid?.zones ?? [])
+    if (zone.name?.trim()) parts.set(escape(zone.name.trim()).replace(/\s+/g, "\\s+"), `zone:${zone.id}`);
   for (const typeId of new Set(puzzle.grid?.objects?.map((o) => o.typeId) ?? [])) {
     const label = OBJECT_TYPES[typeId]?.label;
-    if (label) for (const piece of label.split(/\s+/).filter((w) => w.length > 2)) parts.add(stem(piece));
+    if (label) for (const piece of label.split(/\s+/).filter((w) => w.length > 2)) parts.set(stem(piece), `obj:${typeId}`);
   }
-  for (const word of WORDS[getLanguage()] ?? WORDS.it) parts.add(escape(word));
+  for (const word of WORDS[getLanguage()] ?? WORDS.it) parts.set(escape(word), WORD_KEYS[word]);
   // the longest first, so that "Camera da letto" wins over "letto"; whole words only
-  const alternatives = [...parts].sort((a, b) => b.length - a.length);
-  const pattern = alternatives.length ? new RegExp(`(?<![\\p{L}\\p{N}])(${alternatives.join("|")})(?![\\p{L}\\p{N}])`, "giu") : null;
+  const sources = [...parts.keys()].sort((a, b) => b.length - a.length);
+  const pattern = sources.length
+    ? {
+        all: new RegExp(`(?<![\\p{L}\\p{N}])(${sources.join("|")})(?![\\p{L}\\p{N}])`, "giu"),
+        keyOf: (word) => parts.get(sources.find((s) => new RegExp(`^(?:${s})$`, "iu").test(word))),
+      }
+    : null;
   cache.set(puzzle, pattern);
   return pattern;
 }
@@ -77,9 +85,9 @@ export function emphasize(text, puzzle) {
   if (!pattern || typeof text !== "string") return [text];
   const nodes = [];
   let last = 0;
-  for (const match of text.matchAll(pattern)) {
+  for (const match of text.matchAll(pattern.all)) {
     if (match.index > last) nodes.push(text.slice(last, match.index));
-    nodes.push(el("b", { class: "clue-key" }, match[0]));
+    nodes.push(el("b", { class: "clue-key", "data-word": pattern.keyOf(match[0]) }, match[0]));
     last = match.index + match[0].length;
   }
   if (last < text.length) nodes.push(text.slice(last));
