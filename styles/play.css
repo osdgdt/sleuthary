@@ -504,3 +504,15 @@ body.playing .footer-note { display: none; }
   body.playing .topbar .aids-toggle { font-size: 0; }
   body.playing .topbar .aids-toggle::before { content: "💡"; font-size: 0.95rem; }
 }
+
+/* ---- the map's frame: dark, like the cover of a case file, so that the rooms stand out ---------------------------------- */
+:root:not([data-theme="contrast"]) .play-shell #board.board-grid {
+  background: radial-gradient(120% 90% at 50% 0%, #4a3829 0%, #33261c 55%, #261c15 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 0 rgba(255, 235, 200, 0.12) inset, 0 18px 34px -12px rgba(40, 20, 5, 0.6);
+  border-radius: 14px;
+}
+:root:not([data-theme="contrast"]) .play-shell #board .board-label,
+:root:not([data-theme="contrast"]) .play-shell #board .cell-info { color: #f1e3c6; }
+:root:not([data-theme="contrast"]) .play-shell #board .line-free.none { color: #ff9d8c; }
+:root:not([data-theme="contrast"]) .play-shell #board .board-label.line-hover,
+:root:not([data-theme="contrast"]) .play-shell #board .board-label:hover { background: rgba(255, 235, 200, 0.12); }
