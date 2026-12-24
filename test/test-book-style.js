@@ -1,5 +1,5 @@
 import { bookAllows, bookDraw, searchWeight } from "../tools/lib/book-style.mjs";
-import { contrastFloors, floorGap, MIN_DELTA } from "../tools/lib/floor-contrast.mjs";
+import { contrastFloors, floorGap, floorSpread, MIN_DELTA } from "../tools/lib/floor-contrast.mjs";
 import { createGrid, addZone } from "../src/model/grid.js";
 import { rng } from "../src/solver/composer.js";
 import { assert, assertEqual } from "./assert.js";
@@ -46,6 +46,7 @@ export const tests = [
       contrastFloors(grid);
       assert(floorGap(grid) >= MIN_DELTA, `ancora troppo vicini: ${floorGap(grid)}`);
       assertEqual(new Set(grid.zones.map((z) => z.color)).size, 4);
+      assert(floorSpread(grid) >= MIN_DELTA, `due stanze lontane si confondono: ${floorSpread(grid)}`);
     },
   },
 ];

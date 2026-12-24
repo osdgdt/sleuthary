@@ -6,6 +6,8 @@ const { ZONE_TEXTURES } = await import("../../src/model/textures.js");
 const { roomColor } = await import("../../src/skin/paper/rooms.js");
 
 export const MIN_DELTA = 20;
+// rooms that do not touch are told apart too (two blues on one map look like one room), a little less strictly
+const FAR_SHARE = 0.8;
 // what a room may be stored as (the editor's pastels, and more hues): each is shown as roomColor() makes it
 const COLORS = [
   "#f4c2c2", "#c2e0f4", "#c9f4c2", "#f4ecc2", "#e0c2f4", "#f4d3c2", "#c2f4e8", "#e8e8e8",
@@ -65,7 +67,7 @@ export function contrastFloors(grid) {
   const tones = COLORS.map(shown);
   const order = [...grid.zones].sort((a, b) => near.get(b.id).size - near.get(a.id).size);
   const cost = order.map((z) => tones.map((tone) => offTheme(z.textureId, tone)));
-  for (let min = 30; min >= 6; min -= 2) {
+  for (let min = 36; min >= 6; min -= 2) {
     let best = null;
     let bestCost = Infinity;
     let steps = 0;
@@ -79,7 +81,8 @@ export function contrastFloors(grid) {
       }
       const byCost = tones.map((_, k) => k).sort((a, b) => cost[i][a] - cost[i][b]);
       for (const k of byCost) {
-        const clash = picked.some((p, j) => k === p || (near.get(order[i].id).has(order[j].id) && delta(tones[k], tones[p]) < min));
+        const far = min * FAR_SHARE;
+        const clash = picked.some((p, j) => delta(tones[k], tones[p]) < (near.get(order[i].id).has(order[j].id) ? min : far));
         if (clash) continue;
         picked.push(k);
         search(i + 1, sum + cost[i][k]);
@@ -99,4 +102,10 @@ export function contrastFloors(grid) {
 export function floorGap(grid) {
   const tone = new Map(grid.zones.map((z) => [z.id, shown(z.color)]));
   return Math.min(Infinity, ...[...roomNeighbours(grid)].flatMap(([a, set]) => [...set].map((b) => delta(tone.get(a), tone.get(b)))));
+}
+
+// The same between any two rooms of the map, touching or not.
+export function floorSpread(grid) {
+  const tones = grid.zones.map((z) => shown(z.color));
+  return Math.min(Infinity, ...tones.flatMap((a, i) => tones.slice(i + 1).map((b) => delta(a, b))));
 }
