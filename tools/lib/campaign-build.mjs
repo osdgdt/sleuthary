@@ -16,6 +16,8 @@
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
 //     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n },
 //     hardest?: [technique ids allowed as the hardest reasoning], maxRedundant? }
+//   `mechanicObjects` (on the spec): object types that ARE the mechanic (["gem"] for a game of gem grabbing): a clue that speaks
+//   of them counts as a clue of the mechanic, always allowed and counted for `minMechanic`.
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
 // The mechanics that are a RULE rather than clue types need a little more in the case spec:
 //   - hidden idol (`grid.idol: true`): `idol: [row, col]`, an empty cell; whoever stands in its row or column gets only FALSE
@@ -338,6 +340,16 @@ const levelOf = (puzzle) => {
   return { status: result.status, level: result.level ?? "easy", hardest: result.hardest };
 };
 
+// The clues of the mechanic in one case: the mechanic's own clue types, and the clues that speak of the spec's
+// `mechanicObjects` (by type, "any gem", or by one object of that type on this map).
+function mechanicTest(spec, base) {
+  const types = new Set(spec.mechanicObjects ?? []);
+  if (types.size === 0) return isMechanicClue;
+  const objectIds = base.grid.objects.filter((o) => types.has(o.typeId)).map((o) => o.id);
+  const marks = [...[...types].map((type) => `"objtype:${type}"`), ...objectIds.map((id) => `"${id}"`)];
+  return (clue) => isMechanicClue(clue) || marks.some((mark) => JSON.stringify(clue.params ?? {}).includes(mark));
+}
+
 // -> { pack, report }: report = one line per case (seed, clues, level, hardest reasoning, murderer).
 export async function buildCampaign(spec, { io, only = [], log = console.log }) {
   const seeds = (await io.readSeeds()) ?? {};
@@ -348,8 +360,9 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     const levels = c.levels ?? [spec.level];
     const mode = { ...MODES[c.mode ?? LEVEL_MODE[levels[levels.length - 1]] ?? "medium"] };
     const allowBase = mode.allowType;
-    mode.allowType = (k) => isMechanicClue(k) || allowBase(k);
     const { puzzle: base, ids } = baseOf(spec, c);
+    const isMechanicClue = mechanicTest(spec, base);
+    mode.allowType = (k) => isMechanicClue(k) || allowBase(k);
     const victimKey = c.cast.find((m) => m.victim).key;
     if (base.grid.clay || c.clay) base.grid.clay = clayTrails(base.grid, spec, c, ids, victimKey);
     const idol = base.grid.idol === true;
@@ -597,7 +610,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     if (c.outro) entry.outro = c.outro;
     const unlocks = {};
     // (never a page of a torn notebook: each suspect must have theirs in sight)
-    const free = notebook ? puzzle.clues.filter((k) => !k.characterId) : [...mechanic, ...puzzle.clues.filter((k) => !isMechanicClue(k))];
+    const free = notebook ? puzzle.clues.filter((k) => !k.characterId) : [...mechanic, ...puzzle.clues.filter((k) => !mechanic.includes(k))];
     for (const [byKey, n] of Object.entries(c.reveals ?? {}))
       for (let i = 0; i < n && free.length > 0; i++) unlocks[free.shift().id] = byKey;
     if (Object.keys(unlocks).length > 0) entry.unlocks = unlocks;

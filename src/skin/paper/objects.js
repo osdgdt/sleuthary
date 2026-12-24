@@ -49,6 +49,13 @@ export const OBJECT_ART = {
     `<path d="M24 10H40M24 42H40" stroke="#d9715e" stroke-width="2"/>` +
     L(`<circle cx="32" cy="26" r="7"/>`, "#5a9788", 1) +
     `<circle cx="32" cy="26" r="4" fill="#7fb7a8"/><circle cx="30.5" cy="24.5" r="1.4" fill="#e8b84a"/><circle cx="33.6" cy="27" r="1.4" fill="#d9715e"/>`,
+  // a cut gem, purple, with its facets and a glint
+  gem:
+    L(`<path d="M32 6L53 24 32 58 11 24Z"/>`, "#5b2a86") +
+    L(`<path d="M32 9L49 24 32 53 15 24Z"/>`, "#9b4fd6", 1) +
+    `<path d="M15 24H49M32 9L24 24 32 53M32 9L40 24 32 53" stroke="#c99bf2" stroke-width="1.6" stroke-linejoin="round" fill="none"/>` +
+    `<path d="M24 24L32 9 40 24Z" fill="#b97ae8"/><path d="M15 24L24 24 32 53Z" fill="#7c3bb8"/>` +
+    `<path d="M21 17L25 13" stroke="#f3e6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="44" cy="15" r="1.6" fill="#f3e6ff"/>`,
   plant:
     L(`<path d="M32 34 C12 32 8 14 14 6 C26 10 34 20 32 34Z"/>`, "#5fa05a") +
     L(`<path d="M32 34 C52 32 56 14 50 6 C38 10 30 20 32 34Z"/>`, "#7cc070") +

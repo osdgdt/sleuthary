@@ -19,6 +19,8 @@ export const OBJECT_TYPES = {
   stool: { label: t("Sgabello"), article: "uno", occupiable: true, seat: true, icon: paperSvg(OBJECT_ART.stool) },
   table: { label: t("Tavolo"), article: "un", icon: paperSvg(OBJECT_ART.table) },
   lamp: { label: t("Lampada"), article: "una", icon: paperSvg(OBJECT_ART.lamp) },
+  // a gem on the floor: one can stand on it («si trovava su una gemma»: who holds it, in a game of gem grabbing)
+  gem: { label: t("Gemma"), article: "una", occupiable: true, icon: paperSvg(OBJECT_ART.gem) },
   // `edge: true` types (doors, windows) are NOT furniture filling a cell: they
   // sit on ONE side of a cell (object.side: "N"|"E"|"S"|"W"), are drawn thin on
   // that edge from `edgeIcon` (horizontal; rotated by CSS for E/W), never block

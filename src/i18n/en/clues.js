@@ -578,6 +578,7 @@ export default {
   Sgabello: "Stool",
   Tavolo: "Table",
   Lampada: "Lamp",
+  Gemma: "Gem",
   Porta: "Door",
   Finestra: "Window",
   Televisore: "TV",
