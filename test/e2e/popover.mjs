@@ -54,7 +54,15 @@ try {
   await pc.page.waitForSelector("dialog.clue-pop .gl-card", { timeout: 10000 });
   check("a right click on a clue shows its glossary card", (await pc.page.locator("dialog.clue-pop .gl-card").count()) > 0);
   await pc.page.keyboard.press("Escape");
-  check("Esc closes it", (await pc.page.locator("dialog.clue-pop").count()) === 0);
+  // (the «close» event, which takes the window away, comes a moment after the key)
+  const closed = pc.page.locator("dialog.clue-pop").waitFor({ state: "detached", timeout: 3000 });
+  check(
+    "Esc closes it",
+    await closed.then(
+      () => true,
+      () => false
+    )
+  );
   const word = (await line.locator(".clue-key").first().textContent()).toLowerCase();
   await line.locator(".clue-key").first().click({ button: "right" });
   await pc.page.waitForSelector("dialog.clue-pop", { timeout: 10000 });
