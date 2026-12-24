@@ -1,14 +1,14 @@
 // Press, hold, tap and drag on the board cells — mouse and touch.
 //
-// One press at a time is tracked in module-level state (only one board is ever
-// interactive); renderBoard() (boardRender.js) wires the cells to the exported
-// functions below and refreshes the callbacks on every render.
+// One press at a time is tracked in module-level state (there is one mouse, and one finger that counts); what a press does
+// belongs to the board it began on. renderBoard() (boardRender.js) wires the cells to the exported functions below and
+// refreshes that board's callbacks on every render.
 import { el } from "./dom.js";
 
 // Shared "is the mouse button currently held while over the board" flag, so a
 // press-and-drag across cells can paint each one it enters (candidates, X
 // marks…) instead of requiring a separate click per cell. Module-level and
-// reset on release, since only one board is ever interactive at a time.
+// reset on release, since only one press is followed at a time.
 let dragActive = false;
 // The cell that received the mousedown/touchstart starting this press.
 let dragDownCell = null;
@@ -32,15 +32,13 @@ let activeTouchId = null;
 // even after a re-render has removed it from the page, so document-level
 // listeners alone would lose the finger as soon as the first cell is painted.
 let followTouch = null;
-// Which render's onCellEnter/onCellTap a press should call — touchmove is
-// handled by ONE document-level listener (registered once below, not
-// per-cell like mouseenter can be, since it needs `elementFromPoint` to
-// find the actual cell under the finger), so these need to be module-level
-// pointers to know which board is currently interactive, refreshed on every
-// renderBoard() call under the same "only one board interactive at a time"
-// assumption `dragActive` itself already relies on.
-let currentOnCellEnter = null;
-let currentOnCellTap = null;
+// board container -> the onCellEnter/onCellTap of its last render. Per board, because a page may draw others: the little map of an
+// example in a window over the game has no callbacks, and must not take away those of the board being played.
+const callbacks = new WeakMap();
+// The board the current press began on: its callbacks answer for the whole press, also when a drag has replaced its cells.
+let pressBoard = null;
+const cellEntered = (row, col) => callbacks.get(pressBoard)?.onCellEnter?.(row, col);
+const boardOf = (node) => node.closest?.(".board-grid") ?? null;
 
 // Threshold for "hold" vs "tap": press-and-release before this elapses (and
 // without leaving the pressed cell) is a tap; staying down past it, still on
@@ -94,7 +92,7 @@ function convertToDrag() {
   dragConverted = true;
   clearHoldTimer();
   clearHoldingVisual();
-  if (currentOnCellEnter) currentOnCellEnter(dragDownCell.row, dragDownCell.col);
+  cellEntered(dragDownCell.row, dragDownCell.col);
 }
 
 function resetPressState() {
@@ -102,6 +100,7 @@ function resetPressState() {
   followTouch = null;
   dragActive = false;
   dragDownCell = null;
+  pressBoard = null;
   lastTouchCell = null;
   activeTouchId = null;
   clearHoldTimer();
@@ -112,8 +111,8 @@ function resetPressState() {
 // A genuine release (mouseup/touchend) that never moved off the down-cell
 // and never held long enough to trigger onCellHold is a completed tap.
 function releasePress() {
-  if (dragActive && dragDownCell && !holdFired && !dragConverted && currentOnCellTap) {
-    currentOnCellTap(dragDownCell.row, dragDownCell.col);
+  if (dragActive && dragDownCell && !holdFired && !dragConverted) {
+    callbacks.get(pressBoard)?.onCellTap?.(dragDownCell.row, dragDownCell.col);
   }
   resetPressState();
 }
@@ -135,7 +134,7 @@ function onTouchMove(e) {
   if (!touch) return;
   e.preventDefault(); // a drag in progress must never also scroll the page, even briefly off-board
   const targetCell = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(".board-cell");
-  if (!targetCell) return;
+  if (!targetCell || boardOf(targetCell) !== pressBoard) return; // off the board, or over another one
   const tRow = Number(targetCell.dataset.row);
   const tCol = Number(targetCell.dataset.col);
   if (lastTouchCell && lastTouchCell.row === tRow && lastTouchCell.col === tCol) return;
@@ -144,7 +143,7 @@ function onTouchMove(e) {
   // fed through convertToDrag() instead, exactly once.
   if (dragDownCell && dragDownCell.row === tRow && dragDownCell.col === tCol) return;
   convertToDrag();
-  if (currentOnCellEnter) currentOnCellEnter(tRow, tCol);
+  cellEntered(tRow, tCol);
 }
 
 if (typeof document !== "undefined") {
@@ -168,9 +167,8 @@ if (typeof document !== "undefined") {
   document.addEventListener("touchmove", onTouchMove, { passive: false });
 }
 
-export function setGestureCallbacks({ onCellEnter, onCellTap }) {
-  currentOnCellEnter = onCellEnter || null;
-  currentOnCellTap = onCellTap || null;
+export function setGestureCallbacks(board, { onCellEnter, onCellTap }) {
+  callbacks.set(board, { onCellEnter, onCellTap });
 }
 
 export function isPressActive() {
@@ -190,6 +188,7 @@ export function startPress(r, c, node, { onPressStart, onCellHold }) {
   if (dragActive) return;
   if (node.closest?.(".board-grid.no-tool")) return; // nothing selected: a press only scrolls
   dragActive = true;
+  pressBoard = boardOf(node);
   dragDownCell = { row: r, col: c };
   holdFired = false;
   dragConverted = false;
@@ -215,12 +214,12 @@ export function startPress(r, c, node, { onPressStart, onCellHold }) {
   }
 }
 
-// The mouse pointer entered cell (r,c) while a button is held: a drag.
-export function enterCell(r, c) {
-  if (!dragActive || holdFired) return;
+// The mouse pointer entered cell (r,c) while a button is held: a drag, if it is a cell of the same board.
+export function enterCell(r, c, node) {
+  if (!dragActive || holdFired || boardOf(node) !== pressBoard) return;
   if (dragDownCell && dragDownCell.row === r && dragDownCell.col === c) return;
   convertToDrag();
-  if (currentOnCellEnter) currentOnCellEnter(r, c);
+  cellEntered(r, c);
 }
 
 // A finger went down on cell (r,c). Besides starting the press, follow this

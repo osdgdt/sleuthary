@@ -58,6 +58,30 @@ async function readable(page, where) {
   });
   check(`the explanation is readable ${where}`, seen.share >= 0.8 && seen.under && seen.fits, JSON.stringify(seen));
 }
+// The game goes on after a window with a little map in it: that map must not take the taps away from the real one.
+const notesOn = (cell) => cell.locator(".candidate-grid").count();
+async function plays(page, after, tap = (locator) => locator.click()) {
+  const cell = page.locator("#board .board-cell").nth(1);
+  await tap(page.locator(".play-dock .char-chip").first());
+  const before = await notesOn(cell);
+  await tap(cell);
+  await page.waitForTimeout(150);
+  const marked = (await notesOn(cell)) !== before;
+  await tap(cell); // as it was, for the next check
+  await page.waitForTimeout(150);
+  check(`a note can be written after ${after}`, marked, `${before} notes before and after`);
+}
+async function drags(page, after) {
+  const [from, to] = [page.locator("#board .board-cell").nth(4), page.locator("#board .board-cell").nth(5)];
+  await page.locator(".play-dock .char-chip").first().click();
+  const was = (await notesOn(from)) + (await notesOn(to));
+  await from.hover();
+  await page.mouse.down();
+  await to.hover();
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  check(`a drag marks the cells after ${after}`, (await notesOn(from)) + (await notesOn(to)) === was + 2, `${was} notes`);
+}
 try {
   const pc = await open({ viewport: { width: 1280, height: 800 } });
   const line = pc.page
@@ -92,6 +116,31 @@ try {
   check("a left click still pins the clue", (await pc.page.locator("#clues-panel .clue-line.pinned").count()) === 1);
   await pc.context.close();
 
+  const game = await open({ viewport: { width: 1280, height: 800 } });
+  await plays(game.page, "nothing");
+  const clue = game.page.locator("#clues-panel .clue-line").first();
+  const ways = {
+    "×": () => game.page.locator(".clue-pop-close").click(),
+    Esc: () => game.page.keyboard.press("Escape"),
+    "a click outside": () => game.page.mouse.click(1270, 790),
+  };
+  for (const [how, shut] of Object.entries(ways)) {
+    await clue.click({ button: "right", position: { x: 3, y: 3 } });
+    await game.page.waitForSelector("dialog.clue-pop .gl-board", { timeout: 10000 });
+    await shut();
+    await game.page.locator("dialog.clue-pop").waitFor({ state: "detached", timeout: 3000 });
+    await plays(game.page, `the window is closed with ${how}`);
+  }
+  await drags(game.page, "the window is closed");
+  await game.page.reload();
+  await game.page.waitForSelector("#clues-panel .clue-line");
+  await game.page.locator("button:has-text('Glossario di questo caso')").first().click();
+  await game.page.waitForSelector("dialog.case-glossary .gl-board", { timeout: 10000 });
+  await game.page.locator("dialog.case-glossary .case-glossary-head button").click();
+  await game.page.locator("dialog.case-glossary").waitFor({ state: "detached", timeout: 3000 });
+  await plays(game.page, "the glossary of the case is closed");
+  await game.context.close();
+
   const phone = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const finger = await touchOn(phone.page);
   const touchLine = phone.page.locator("#clues-panel .clue-line").first();
@@ -101,6 +150,9 @@ try {
   check("a finger held on a clue opens it", true);
   await readable(phone.page, "on a phone");
   check("…and does not pin the clue", (await phone.page.locator("#clues-panel .clue-line.pinned").count()) === 0);
+  await finger.tap(phone.page.locator(".clue-pop-close"));
+  await phone.page.locator("dialog.clue-pop").waitFor({ state: "detached", timeout: 3000 });
+  await plays(phone.page, "the window is closed, with a finger", (locator) => finger.tap(locator));
   await phone.context.close();
   check("no uncaught errors", errors.length === 0, errors.join(" | "));
 } catch (err) {

@@ -233,7 +233,7 @@ export function renderBoard(
   clear(container);
   container.classList.add("board-grid");
   container.setAttribute("role", "grid");
-  setGestureCallbacks({ onCellEnter, onCellTap });
+  setGestureCallbacks(container, { onCellEnter, onCellTap });
   const pressHooks = { onPressStart, onCellHold };
 
   // Enter/Space on a focused cell replicates a single click/tap: `onCellClick`
@@ -531,7 +531,7 @@ export function renderBoard(
           e.preventDefault();
           startPress(r, c, cellNode, pressHooks);
         },
-        onMouseenter: () => enterCell(r, c),
+        onMouseenter: () => enterCell(r, c, cellNode),
       });
 
       // Touch equivalent of onMousedown above — only wired for boards that
