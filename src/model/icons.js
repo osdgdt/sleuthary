@@ -353,7 +353,7 @@ export function isObjectTypeOccupiable(typeId) {
 // A clue can target "any object of this type" (e.g. "a door") instead of one
 // specific placed instance. These are encoded as synthetic target ids so they
 // slot into the existing character/zone/object target-id parameter shape.
-const OBJECT_TYPE_TARGET_PREFIX = "objtype:";
+export const OBJECT_TYPE_TARGET_PREFIX = "objtype:";
 
 export function objectTypeTargetId(typeId) {
   return OBJECT_TYPE_TARGET_PREFIX + typeId;

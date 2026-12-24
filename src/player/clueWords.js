@@ -46,13 +46,26 @@ export function wordEntry(key) {
     next: () => [
       t("Accanto"),
       t("Nella casella a nord, sud, est o ovest, nella stessa stanza. In diagonale non conta."),
-      t("Una porta o una finestra è accanto a chi sta nelle caselle che ha ai lati. Di una stanza si è accanto stando fuori, contro la sua parete."),
+      t(
+        "Una porta o una finestra è accanto a chi sta nelle caselle che ha ai lati. Di una stanza si è accanto stando fuori, contro la sua parete."
+      ),
     ],
     near: () => [t("Più vicino"), t("La distanza si conta in passi: righe di differenza più colonne di differenza.")],
-    row: () => [t("Riga"), t("Una fila orizzontale. Le righe si contano dall'alto: R1 è la prima."), t("In ogni riga c'è al massimo una persona.")],
-    column: () => [t("Colonna"), t("Una fila verticale. Le colonne si contano da sinistra: C1 è la prima."), t("In ogni colonna c'è al massimo una persona.")],
+    row: () => [
+      t("Riga"),
+      t("Una fila orizzontale. Le righe si contano dall'alto: R1 è la prima."),
+      t("In ogni riga c'è al massimo una persona."),
+    ],
+    column: () => [
+      t("Colonna"),
+      t("Una fila verticale. Le colonne si contano da sinistra: C1 è la prima."),
+      t("In ogni colonna c'è al massimo una persona."),
+    ],
     room: () => [t("Stanza"), t("Le caselle dello stesso colore chiuse dalle linee spesse. Il nome è sulla mappa o nella legenda.")],
-    corner: () => [t("Angolo"), t("Una casella con il bordo (o il muro) su due lati che si toccano: in un angolo della stanza o della mappa.")],
+    corner: () => [
+      t("Angolo"),
+      t("Una casella con il bordo (o il muro) su due lati che si toccano: in un angolo della stanza o della mappa."),
+    ],
     alone: () => [t("Da solo"), t("Nella sua stanza non c'è nessun'altra persona.")],
     together: () => [t("Insieme"), t("Vale anche per qualcun altro: per esempio un'altra persona è accanto allo stesso oggetto.")],
     nobody: () => [t("Nessuno"), t("Nessuna persona: se l'indizio dice «nessuno», quel posto è libero.")],

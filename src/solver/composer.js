@@ -97,6 +97,7 @@ export function composeClues(
     maxClues = 40,
     pruneChance = 1,
     fixed = [],
+    draw = null, // optional: draw(usable, random) -> the candidates to choose among at this step (a style of clues)
     maxNodes = 3_000_000,
     deadline = null,
     report = null,
@@ -127,8 +128,14 @@ export function composeClues(
     if (clues.length >= maxClues) return fail("too-many");
     let best = null;
     let bestScore = Infinity;
-    for (let k = 0; k < sample; k++) {
-      const cand = usable[Math.floor(random() * usable.length)];
+    // (with `draw`, a kind whose candidates are all taken already is drawn again)
+    let batch = null;
+    for (let tries = 0; draw && tries < 8; tries++) {
+      batch = draw(usable, random).filter((c) => !clues.some((o) => sameClue(o, c)) && !fixed.some((o) => sameClue(o, c)));
+      if (batch.length) break;
+    }
+    for (let k = 0; k < (batch ? batch.length : sample); k++) {
+      const cand = batch ? batch[k] : usable[Math.floor(random() * usable.length)];
       if (!cand) break;
       if (clues.some((c) => sameClue(c, cand)) || fixed.some((c) => sameClue(c, cand))) continue;
       const score = domainTotal(withClues(base, [...fixed, ...clues, cand])) + random() * 0.5;

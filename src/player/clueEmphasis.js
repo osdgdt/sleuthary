@@ -79,17 +79,22 @@ function patternFor(puzzle) {
   return pattern;
 }
 
+// -> the words of the text that carry the clue: [{ word, key, index }]
+export function keyWords(text, puzzle) {
+  const pattern = patternFor(puzzle);
+  if (!pattern || typeof text !== "string") return [];
+  return [...text.matchAll(pattern.all)].map((m) => ({ word: m[0], key: pattern.keyOf(m[0]), index: m.index }));
+}
+
 // -> the text as nodes: plain strings and <b> for the words that carry it
 export function emphasize(text, puzzle) {
-  const pattern = patternFor(puzzle);
-  if (!pattern || typeof text !== "string") return [text];
   const nodes = [];
   let last = 0;
-  for (const match of text.matchAll(pattern.all)) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
-    nodes.push(el("b", { class: "clue-key", "data-word": pattern.keyOf(match[0]) }, match[0]));
-    last = match.index + match[0].length;
+  for (const { word, key, index } of keyWords(text, puzzle)) {
+    if (index > last) nodes.push(text.slice(last, index));
+    nodes.push(el("b", { class: "clue-key", "data-word": key }, word));
+    last = index + word.length;
   }
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < (text?.length ?? 0)) nodes.push(text.slice(last));
   return nodes;
 }

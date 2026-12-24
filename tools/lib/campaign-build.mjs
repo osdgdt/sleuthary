@@ -16,6 +16,8 @@
 //     victim?, look?, extra? }], solution: { key: [row, col] }, briefing, resolution, intro?, outro?, levels?, mode?,
 //     minMechanic?, require?, seed?, tries?, tense?, story?, grid?, reveals?: { [caseKey]: n },
 //     hardest?: [technique ids allowed as the hardest reasoning], maxRedundant? }
+//   `style: "book"` (on the spec): the clues come in the proportions of a puzzle book (book-style.mjs), with 1 or 2 clues of
+//   the mechanic in each case and, for each level, as many clues per suspect as the books have.
 //   `mechanicObjects` (on the spec): object types that ARE the mechanic (["gem"] for a game of gem grabbing): a clue that speaks
 //   of them counts as a clue of the mechanic, always allowed and counted for `minMechanic`.
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
@@ -31,6 +33,8 @@
 // `io.readSeeds/writeSeeds` remember the seed that passed, per case, so a rebuild is fast and identical.
 import { buildBase, trueClues, composeClues, measure, verify, rng, addClue, withoutVictim, holdsIn, victimCellOptions } from "./author.mjs";
 import { houseRuleProblems } from "./case-report.mjs";
+import { contrastFloors } from "./floor-contrast.mjs";
+import { bookAllows, bookDraw, BOOK_CLUES_PER_SUSPECT } from "./book-style.mjs";
 const { setTense } = await import("../../src/model/puzzle.js");
 const { checkUniqueness } = await import("../../src/solver/validator.js");
 const { zoneOfCell } = await import("../../src/model/grid.js");
@@ -289,6 +293,7 @@ function baseOf(spec, c) {
     if (m.look) character.look = structuredClone(m.look);
     Object.assign(character, structuredClone(m.extra ?? {}));
   }
+  if (spec.style === "book") contrastFloors(puzzle.grid);
   // stable ids, the same at every build (the clue unlocks of the pack refer to clue ids)
   const map = new Map();
   puzzle.id = `camp_${spec.key}_${c.key}`;
@@ -346,8 +351,30 @@ function mechanicTest(spec, base) {
   const types = new Set(spec.mechanicObjects ?? []);
   if (types.size === 0) return isMechanicClue;
   const objectIds = base.grid.objects.filter((o) => types.has(o.typeId)).map((o) => o.id);
-  const marks = [...[...types].map((type) => `"objtype:${type}"`), ...objectIds.map((id) => `"${id}"`)];
+  const marks = [
+    ...[...types].flatMap((type) => [`"objtype:${type}"`, `"objectTypeId":"${type}"`]),
+    ...objectIds.map((id) => `"${id}"`),
+  ];
   return (clue) => isMechanicClue(clue) || marks.some((mark) => JSON.stringify(clue.params ?? {}).includes(mark));
+}
+
+// More true clues until everybody has one and there are as many per suspect as the books have (the case stays unique).
+function topUp(clues, pool, suspectIds, perSuspect, draw, random) {
+  const have = new Set(clues.map((k) => JSON.stringify([k.characterId, k.type, k.params, !!k.negate])));
+  const add = (k) => {
+    const key = k && JSON.stringify([k.characterId, k.type, k.params, !!k.negate]);
+    if (!key || have.has(key)) return false;
+    have.add(key);
+    clues.push(k);
+    return true;
+  };
+  for (const id of suspectIds) {
+    if (clues.some((k) => k.characterId === id)) continue;
+    const own = pool.filter((k) => k.characterId === id && !k.negate);
+    for (let i = 0; i < 20 && !add(draw(own, random)[0]); i++);
+  }
+  const wanted = Math.round(perSuspect * suspectIds.length);
+  for (let i = 0; i < 60 && clues.length < wanted; i++) add(draw(pool, random)[0]);
 }
 
 // -> { pack, report }: report = one line per case (seed, clues, level, hardest reasoning, murderer).
@@ -363,6 +390,11 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     const { puzzle: base, ids } = baseOf(spec, c);
     const isMechanicClue = mechanicTest(spec, base);
     mode.allowType = (k) => isMechanicClue(k) || allowBase(k);
+    const book = spec.style === "book";
+    const level = levels[levels.length - 1];
+    // (a wider choice and no redundancy kept on purpose: the weak clues of the books need more of them to close a case, and
+    // the top-up below already brings them to the books' number)
+    if (book) Object.assign(mode, { allowType: () => true, negateChance: 1, pruneChance: 1, sample: 24, draw: bookDraw(base, 24) });
     const victimKey = c.cast.find((m) => m.victim).key;
     if (base.grid.clay || c.clay) base.grid.clay = clayTrails(base.grid, spec, c, ids, victimKey);
     const idol = base.grid.idol === true;
@@ -391,6 +423,9 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     let pool = trueClues(vless, idsNoV, withoutKey(c.solution)).filter(
       (k) => !BANNED_TYPES.has(k.type) && holdsIn(k, base, fullPlacements)
     );
+    // the book style: the mechanic's clues apart (1 or 2 of them in each case), the others only as the books say them
+    const mechanicClues = pool.filter((k) => isMechanicClue(k) && (MECHANIC_TYPES.has(narrowClue(k).type) || MECHANIC_TYPES.has(k.type) || bookAllows(k, vless)));
+    if (book) pool = pool.filter((k) => !isMechanicClue(k) && bookAllows(k, vless));
     // the mad ones (who see the idol) say only false things: their true clues turned around
     if (idol) pool = pool.map((k) => (madIds.has(k.characterId) ? flip(k) : k));
     // the torn notebook: one page about each suspect (never naming them twice), the rest are clues about nobody
@@ -409,7 +444,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       : null;
     const notebookPool = pool;
     if (notebook) pool = pool.filter((k) => !k.characterId);
-    const mechanicPool = pool.filter(isMechanicClue).length;
+    const mechanicPool = book ? mechanicClues.length : pool.filter(isMechanicClue).length;
     if (mechanicPool === 0 && minMechanic > 0) throw new Error(`${c.key}: nessun indizio della meccanica è vero in questa soluzione`);
     // (a notebook's pages are drawn from the whole pool: it is part of the fingerprint too)
     const key = fingerprint(spec, c, notebook ? notebookPool : pool);
@@ -497,12 +532,22 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         // (on the whole case: without the victim the idol could stand on her empty cell)
         const rest = await composeClues(base, pool, { random: rng(seed), ...mode, fixed });
         clues = rest && [...fixed, ...rest];
+      } else if (book) {
+        const pick = rng(seed * 7919 + 1);
+        const fixed = [...given];
+        // one or two clues of the mechanic (none where the mechanic is a rule of the map: mate, floors without such clues)
+        const wanted = mechanicClues.length === 0 ? 0 : Math.max(minMechanic, pick() < 0.5 ? 1 : 2);
+        const mech = mechanicClues.filter((k) => !k.negate || pick() < 0.15);
+        while (fixed.length < wanted + given.length && mech.length > 0) fixed.push(mech.splice(Math.floor(pick() * mech.length), 1)[0]);
+        const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed });
+        clues = rest && [...fixed, ...rest];
+        if (clues) topUp(clues, pool, Object.values(idsNoV), BOOK_CLUES_PER_SUSPECT[level] ?? 1.2, mode.draw, pick);
       } else {
         const rest = await composeClues(vless, pool, { random: rng(seed), ...mode, fixed: given });
         clues = rest && [...given, ...rest];
       }
       // the composer rarely picks enough clues of the mechanic on its own: then the same seed again, with some of them fixed
-      if (!notebook && clues && clues.filter(isMechanicClue).length < minMechanic) {
+      if (!book && !notebook && clues && clues.filter(isMechanicClue).length < minMechanic) {
         const pick = rng(seed * 7919 + 1);
         const mech = pool.filter((k) => isMechanicClue(k) && (!k.negate || pick() < mode.negateChance));
         const fixed = [...given];
@@ -534,7 +579,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
         skip("pochi indizi della meccanica");
         continue;
       }
-      if (m.nClues > 3 * m.nChars + 3) {
+      if (m.nClues > (book ? 4 : 3) * m.nChars + 3) {
         skip("troppi indizi");
         continue;
       }
