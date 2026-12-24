@@ -104,6 +104,13 @@ function fitBoard(main, boardCol, dock) {
     const total = main.clientHeight;
     width = main.clientWidth - 8;
     height = total - dock.offsetHeight - Math.max(150, total * 0.3) - 12;
+  } else if (getComputedStyle(boardCol).display === "contents") {
+    // a low window: the map has the whole height of its column, the dock is beside it (play.css)
+    const side = main.querySelector(".side-column");
+    const pad = parseFloat(getComputedStyle(main).paddingLeft) || 0;
+    const gap = parseFloat(getComputedStyle(main).columnGap) || 0;
+    width = main.clientWidth - (side?.offsetWidth ?? 0) - 2 * pad - gap - 6;
+    height = main.clientHeight - 2 * (parseFloat(getComputedStyle(main).paddingTop) || 0) - 4;
   } else {
     width = boardCol.clientWidth - 6;
     height = boardCol.clientHeight - dock.offsetHeight - 14;

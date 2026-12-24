@@ -9,6 +9,7 @@ import { hasNotebook } from "../model/notebook.js";
 import { notebookCard } from "./notebookView.js";
 import { baseName, momentOf, personOf, hasTimeline } from "../model/timeline.js";
 import { characterKey } from "./characterKeys.js";
+import { emphasize } from "./clueEmphasis.js";
 
 // `state`, when passed, dims a character's card once the player has confirmed
 // them on the board — a quick visual "handled" cue, like a suspect crossed
@@ -152,7 +153,7 @@ function clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin) {
   const pinned = !!pin && pin.clueId === clue.id;
   const props = { onMouseenter: onClueHover ? () => onClueHover(clue) : undefined, onMouseleave: onClueHoverEnd };
   const text = describeClue(clue, puzzle);
-  if (!pin) return el("li", props, text);
+  if (!pin) return el("li", props, emphasize(text, puzzle));
   // The button lives INSIDE the <li>: a role on the <li> itself would break the list semantics.
   return el(
     "li",
@@ -168,7 +169,7 @@ function clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin) {
         onClick: () => pin.onToggle(clue),
         onKeydown: onActivateKey(() => pin.onToggle(clue)),
       },
-      text
+      emphasize(text, puzzle)
     )
   );
 }

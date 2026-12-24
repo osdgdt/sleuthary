@@ -158,6 +158,8 @@
 .play-shell .clue-card .clue-line { display: block; border-radius: 6px; margin: -0.1rem -0.25rem; padding: 0.1rem 0.25rem; cursor: pointer; }
 .play-shell .clue-card .clue-line:hover { background: color-mix(in srgb, var(--clue-accent, var(--gold)) 16%, transparent); }
 .play-shell .clue-card .clue-line.pinned { background: var(--gold-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+.play-shell .clue-card li { font-weight: 600; }
+.play-shell .clue-card .clue-key { font-weight: 900; color: color-mix(in srgb, var(--ink) 88%, var(--clue-accent, var(--accent))); }
 .play-shell .clue-card .bio-text { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
 .play-shell .clue-card.generic {
   --clue-accent: var(--gold);
@@ -348,7 +350,7 @@
     order: 2;
     flex: 1 1 auto;
     min-height: 7rem;
-    padding: 0.7rem 0.65rem 1rem;
+    padding: 0.7rem 0.65rem 3.6rem; /* room at the end for the floating «Nota | Piazza | Riserva» switch */
     border-top: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 70%, var(--panel));
     box-shadow: inset 0 8px 10px -10px rgba(40, 20, 5, 0.45);
@@ -396,9 +398,18 @@
   .play-dock .chip-row::-webkit-scrollbar { display: none; }
   .play-dock .chip-row .char-chip { width: 42px; height: 42px; }
   .play-dock .chip-row .char-chip > span:first-child { width: 36px; height: 36px; }
-  .play-dock .pen-mode { order: 0; flex: 1 1 100%; display: flex; min-height: 0; }
+  /* what a tap does (note, place, reserve) floats just above the dock: the dock keeps its height, the map does not jump */
+  .play-dock .pen-mode {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    display: flex;
+    width: min(22rem, calc(100% - 1.5rem));
+    box-shadow: var(--shadow-md);
+  }
   .play-dock .pen-mode.hidden { display: none; }
-  .play-dock .pen-mode button { flex: 1; min-height: 30px; padding: 0 0.5em; font-size: 0.85rem; }
+  .play-dock .pen-mode button { flex: 1; min-height: 34px; padding: 0 0.5em; font-size: 0.88rem; }
   /* tools and buttons in one row */
   .play-dock .tool-row, .play-dock .play-actions { flex-wrap: nowrap; gap: 0.22rem; }
   .play-dock .tool-row { flex: 5 1 0; }
@@ -406,10 +417,6 @@
   .play-dock .tool-row .char-chip,
   .play-dock .play-actions button { min-height: 48px; padding: 0.25rem 0.05rem; border-radius: 10px; font-size: 0.58rem; letter-spacing: -0.01em; }
   .play-dock .tool-icon svg { width: 21px; height: 21px; }
-  /* the tools used less get only their sign, so that the others keep a readable word */
-  .play-dock [data-tool="set"], .play-dock [data-tool="occupied"], .play-dock [data-tool="scroll"], .play-dock #clear-btn { flex-grow: 0.62 !important; }
-  .play-dock [data-tool="set"] .tool-word, .play-dock [data-tool="occupied"] .tool-word,
-  .play-dock [data-tool="scroll"] .tool-word, .play-dock #clear-btn .tool-word { display: none; }
   .board-notice { bottom: calc(var(--play-dock, 130px) + 0.75rem); }
 
   /* a slimmer header: the name of the case, the time and the round buttons on one line */
@@ -430,9 +437,39 @@
   }
   body.playing .topbar-right { flex: none; gap: 0.3rem; flex-wrap: nowrap; }
   body.playing .topbar-right nav { display: none; }
-  body.playing .topbar .theme-toggle { width: 2.1em; height: 2.1em; font-size: 0.9rem; }
-  body.playing .topbar .aids-toggle { width: 2.1em; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 0; font-size: 0.9rem; }
+  body.playing .topbar .theme-toggle { width: 1.9rem; height: 1.9rem; font-size: 0.9rem; }
+  body.playing .topbar .aids-toggle { width: 1.9rem; height: 1.9rem; padding: 0; overflow: hidden; white-space: nowrap; }
   body.playing .topbar .timer { font-size: 0.82rem; }
+}
+
+/* a phone held upright: the tools used less get only their sign, so that the others keep a readable word */
+@media (max-width: 620px) {
+  .play-dock [data-tool="set"], .play-dock [data-tool="occupied"], .play-dock [data-tool="scroll"], .play-dock #clear-btn { flex-grow: 0.62 !important; }
+  .play-dock [data-tool="set"] .tool-word, .play-dock [data-tool="occupied"] .tool-word,
+  .play-dock [data-tool="scroll"] .tool-word, .play-dock #clear-btn .tool-word { display: none; }
+}
+
+/* a wide but low window (a phone held sideways, a small laptop): a slimmer header, and the dock goes under the clues, beside the
+   map, so that the map gets the whole height */
+@media (min-width: 900px) and (max-height: 620px) {
+  body.playing .topbar { padding-block: 0.3rem; }
+  body.playing .topbar .brand { font-size: 1.15rem; }
+  body.playing .topbar .brand .brand-mark svg { width: 30px; height: 30px; }
+  .play-shell { --play-pad: 0.5rem; --play-gap: 0.75rem; }
+  .play-main { grid-template-rows: minmax(0, 1fr) auto; }
+  .play-board-col { display: contents; }
+  .play-shell #board { grid-column: 1; grid-row: 1 / span 2; align-self: center; justify-self: center; max-height: 100%; overflow: auto; }
+  .play-shell .side-column { grid-column: 2; grid-row: 1; }
+  .play-dock { grid-column: 2; grid-row: 2; width: 100%; padding: 0.4rem; }
+  .play-dock .chip-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding: 0.3rem 0.4rem; }
+  .play-dock .chip-row .char-chip { width: 38px; height: 38px; }
+  .play-dock .chip-row .char-chip > span:first-child { width: 32px; height: 32px; }
+  .play-dock .pen-mode { display: none; }
+  .play-dock .pen-mode:not(.hidden) { display: inline-flex; }
+  .play-dock .tool-row .char-chip, .play-dock .play-actions button { min-height: 44px; font-size: 0.62rem; }
+  .play-dock .tool-row, .play-dock .play-actions { flex-wrap: nowrap; }
+  .play-dock .tool-word { display: none; }
+  .play-shell #board .room-legend { display: none; }
 }
 
 /* very small phones: the dock's words go, the signs stay */
