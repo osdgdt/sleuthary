@@ -4,7 +4,7 @@ import { createGrid, addZone } from "../src/model/grid.js";
 import { rng } from "../src/solver/composer.js";
 import { assert, assertEqual } from "./assert.js";
 
-const puzzle = { grid: { zones: [{ id: "z1" }], objects: [] }, characters: [{ id: "a" }, { id: "b" }] };
+const puzzle = { grid: { zones: [{ id: "z1" }], objects: [{ id: "o1", typeId: "table" }] }, characters: [{ id: "a" }, { id: "b" }] };
 const clue = (type, params, negate = false) => ({ type, params, negate, characterId: "a" });
 
 export const tests = [
@@ -18,6 +18,9 @@ export const tests = [
       assert(!bookAllows(clue("between", { targetAId: "a", targetBId: "z1" }), puzzle), "tra");
       assert(!bookAllows(clue("sharesWith", { relation: "notSame", targetId: "b" }), puzzle), "non nella stessa riga");
       assert(!bookAllows(clue("onlyOneWithProperty", { property: "adjacentTo", targetId: "z1" }), puzzle), "stanza dentro un altro");
+      assert(bookAllows(clue("onObjectType", { objectTypeId: "table" }), puzzle), "su un oggetto della mappa");
+      assert(!bookAllows(clue("onObjectType", { objectTypeId: "bus" }), puzzle), "su un oggetto che non c'è");
+      assert(!bookAllows(clue("inOwnRoom", { propertyTarget: "objtype:bus" }), puzzle), "nella stanza di un oggetto che non c'è");
     },
   },
   {

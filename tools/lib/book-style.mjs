@@ -2,7 +2,7 @@
 // clues per case over 160 hand-written cases (numbers only: no text of anybody's book is here), without the roles, which are a
 // mechanic of their own. A campaign asks for it with `style: "book"` (campaign-build.mjs): each step of the search draws a KIND
 // with these weights, and then the clue of that kind that narrows the case most, so the finished set keeps the proportions.
-import { OBJECT_TYPE_TARGET_PREFIX } from "../../src/model/icons.js";
+import { OBJECT_TYPES, OBJECT_TYPE_TARGET_PREFIX } from "../../src/model/icons.js";
 
 export const BOOK_WEIGHTS = {
   adjacent: 2.1,
@@ -43,6 +43,16 @@ const nestedPlaceTarget = (value, puzzle) => {
   const places = (id) => puzzle.grid.zones.some((z) => z.id === id) || puzzle.grid.objects.some((o) => o.id === id);
   return Object.entries(value).some(([key, v]) => (/^target/.test(key) ? [].concat(v).some(places) : nestedPlaceTarget(v, puzzle)));
 };
+const isAbsent = (id, present) => id in OBJECT_TYPES && !present.has(id);
+// a kind of object that is not on the map: «era su un autobus» in a museum gives a lie away at a glance, and «non era» says nothing
+const namesAbsentKind = (value, present) =>
+  typeof value === "string"
+    ? value.startsWith(OBJECT_TYPE_TARGET_PREFIX) && isAbsent(value.slice(OBJECT_TYPE_TARGET_PREFIX.length), present)
+    : value !== null &&
+      typeof value === "object" &&
+      Object.entries(value).some(([key, v]) =>
+        key === "objectTypeId" ? [].concat(v).some((id) => isAbsent(id, present)) : namesAbsentKind(v, present)
+      );
 // the group a clue is drawn from: its type, «accanto a» a room apart, and the negated ones apart
 const groupOf = (c, zones) => `${c.type === "adjacent" && zones.has(c.params?.targetId) ? "adjacentRoom" : c.type}${c.negate ? "!" : ""}`;
 
@@ -51,6 +61,7 @@ export function bookAllows(clue, puzzle) {
   if (!(clue.type in BOOK_WEIGHTS)) return false;
   // a room, or one object («una gemma (R3, C2)»), is never the «target» inside another clue: only kinds of object and people
   if (clue.type !== "adjacent" && nestedPlaceTarget(p0(clue), puzzle)) return false;
+  if (namesAbsentKind(p0(clue), new Set(puzzle.grid.objects.map((o) => o.typeId)))) return false;
   if (clue.negate && !NEGATABLE.has(clue.type)) return false;
   const p = clue.params ?? {};
   const isZone = (id) => puzzle.grid.zones.some((z) => z.id === id);
