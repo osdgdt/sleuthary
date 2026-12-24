@@ -13,6 +13,20 @@
 
 /* the page's own grid of the game (board.css, a wide window) is not used: the layout is .play-main's */
 #game.play-shell:not(.hidden), #game-content.play-shell:not(.hidden) { display: block; }
+/* campaign.html: the game sits in #game-content, under a link back to the cases and «Rileggi l'introduzione»; those two share
+   one slim line, and the page's own grid of #game is not used either */
+#game:not(.hidden):has(> #game-content.play-shell) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  padding: 0;
+}
+#game:has(> #game-content.play-shell) > * { flex: 1 1 100%; margin: 0; }
+#game:has(> #game-content.play-shell) > p { flex: 0 1 auto; margin: 0.45rem 0 0 1rem !important; padding: 0 !important; }
+#game:has(> #game-content.play-shell) > p.hidden { display: none; }
+#game:has(> #game-content.play-shell) > p button { min-height: 0; padding: 0.25em 0.8em; font-size: 0.85rem; }
+#game:has(> #game-content.play-shell) > :empty { display: none; }
 
 .play-main {
   box-sizing: border-box;
@@ -275,6 +289,8 @@
 
 /* ---- the map ---------------------------------------------------------------------------------------------------------- */
 .play-shell #board { margin: 0; flex: none; }
+.play-shell #board.names-on-map .room-legend { display: none; }
+body.playing .footer-note { display: none; }
 
 /* ======================================================================================================================== */
 /* A computer (or a tablet held sideways): map on the left, clues on the right.                                             */
@@ -425,6 +441,8 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   } /* the name stays for a screen reader */
   body.playing .topbar .brand .brand-mark svg { width: 34px; height: 34px; }
+  body.playing #auth-bar { display: none !important; }
+  body.playing .topbar #campaign-header-title,
   body.playing .topbar .player-title {
     flex: 1 1 auto;
     min-width: 0;

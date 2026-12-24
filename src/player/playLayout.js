@@ -90,6 +90,7 @@ export function arrangePlayLayout() {
 // is measured, not guessed, and it grows a little with the cells, so it is measured twice. On a phone at least a third of the
 // height stays for the clues. A map that cannot get cells big enough for a finger keeps a minimum and scrolls (see play.css).
 const PHONE = "(max-width: 899.98px)";
+const NAMES_MIN_CELL = 46; // under ~44px the names of the rooms leave the map (board.css): keep a margin
 function fitBoard(main, boardCol, dock) {
   const board = document.getElementById("board");
   const cell = board?.querySelector(".board-cell");
@@ -125,6 +126,8 @@ function fitBoard(main, boardCol, dock) {
     const extraW = Math.max(box.width, board.scrollWidth) - cols * size;
     const extraH = Math.max(box.height, board.scrollHeight) - rows * size;
     const next = Math.max(min, Math.min(max, Math.floor(Math.min((width - extraW) / cols, (height - extraH) / rows))));
+    // with cells big enough for the rooms' names on the map (play.css), the colour key under it says nothing more
+    board.classList.toggle("names-on-map", next >= NAMES_MIN_CELL);
     if (Math.abs(next - size) < 0.5) break;
     board.style.setProperty("--cell-size", `${next}px`);
   }
