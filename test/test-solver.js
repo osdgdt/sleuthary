@@ -2437,7 +2437,7 @@ export const tests = [
       assertEqual(plain(at([a, 0, 0], [b, 1, 1], [c, 2, 2], [d, 1, 0], [three, 2, 3]), true), false, "nella stanza c'è una donna sola");
       assertEqual(
         describeClue(clue, puzzle),
-        "Nella sua stanza ci sono esattamente 2 uomini che sono accanto a uno scaffale.",
+        "Nella sua stanza ci sono esattamente 2 uomini che sono accanto a uno scaffale, contando anche lui.",
         describeClue(clue, puzzle)
       );
       const women = addClue(puzzle, a.id, "peopleInOwnRoom", { count: 1, onlyGender: "female", property: "seated" });
