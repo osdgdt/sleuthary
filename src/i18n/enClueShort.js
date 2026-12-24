@@ -120,6 +120,9 @@ export default {
   "Il suo pezzo degli scacchi, con una mossa, può arrivare sulla casella di {v}.":
     "Their chess piece can reach the cell of {v} in one move.",
   "Il numero di persone che il suo pezzo degli scacchi può raggiungere è {n}.": "The number of people their chess piece can reach is {n}.",
+  "Tiene sotto tiro almeno una persona.": "Has at least one person in their sights.",
+  "È sotto il tiro di almeno un pezzo.": "Is in the sights of at least one piece.",
+  "Almeno un pezzo può arrivare sulla sua casella.": "At least one piece can reach their cell.",
   "La vittima non conta.": "The victim does not count.",
   "Nessun pezzo può arrivare sulla sua casella.": "No piece can reach their cell.",
   "Il numero di pezzi che possono arrivare sulla sua casella è {n}.": "The number of pieces that can reach their cell is {n}.",

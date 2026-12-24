@@ -71,7 +71,7 @@ export function caseMechanics(puzzle) {
         t("La vittima è il re, e gli altri sono pezzi degli scacchi: chi dà scacco è l'assassino, ed è uno solo."),
         t("È matto: ogni casella attorno al re è occupata da un mobile o è sotto il tiro di qualcuno. Anche chi gli sta accanto è difeso."),
         t(
-          "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L."
+          "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L. Il pedone guarda le due caselle in diagonale sopra di lui."
         ),
       ],
     });

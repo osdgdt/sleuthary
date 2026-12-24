@@ -422,6 +422,8 @@
 .clue-card .row svg { width: 30px; height: 30px; }
 .clue-card ul { margin: 0.35em 0 0; padding-left: 1.3em; font-size: 0.85rem; color: var(--ink-soft); }
 .gender-mark { margin-left: 0.3em; font-size: 1.15em; font-weight: 700; line-height: 1; }
+.piece-mark { display: inline-flex; align-items: center; gap: 0.25em; margin-left: 0.6em; padding: 0.1em 0.55em; border-radius: 999px; background: var(--panel-alt); color: var(--ink); font-size: 0.8em; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.piece-glyph { font-size: 1.35em; line-height: 1; }
 .clue-card .bio-text { margin: 0 0 0.4em; font-size: 0.8rem; font-style: italic; color: var(--ink-soft); }
 
 .briefing-panel { margin-bottom: 1rem; }

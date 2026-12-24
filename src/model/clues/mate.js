@@ -21,6 +21,8 @@ export const MATE_CLUES = {
       if (count === 0 && !params._loose) return t("Non tiene sotto tiro nessuno.");
       return count === 1 ? t("Tiene sotto tiro esattamente una persona.") : t("Tiene sotto tiro esattamente {count} persone.", { count });
     },
+    // («not nobody» is said the other way round; any other number is denied as usual)
+    negatedDescribe: (params) => (params.count === 0 && !params._loose ? t("Tiene sotto tiro almeno una persona.") : null),
   },
   attackedBy: {
     mate: true,
@@ -31,5 +33,6 @@ export const MATE_CLUES = {
       if (count === 0 && !params._loose) return t("Non è sotto il tiro di nessuno.");
       return count === 1 ? t("È sotto il tiro di esattamente un pezzo.") : t("È sotto il tiro di esattamente {count} pezzi.", { count });
     },
+    negatedDescribe: (params) => (params.count === 0 && !params._loose ? t("È sotto il tiro di almeno un pezzo.") : null),
   },
 };

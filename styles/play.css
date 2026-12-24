@@ -217,6 +217,7 @@
 .play-dock .chip-row .char-chip > span:first-child { display: inline-flex; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
 .play-dock .chip-row .char-chip svg { width: 100%; height: 100%; }
 .play-dock .chip-row .char-chip .gender-mark { display: none; }
+.play-dock .chip-row .char-chip .piece-badge { position: absolute; left: -4px; top: -2px; min-width: 1.25rem; padding: 0 0.1rem; border-radius: 7px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--border); font-size: 1rem; line-height: 1.25; text-align: center; }
 .play-dock .chip-row .char-chip[data-key]::after {
   position: absolute;
   right: -5px;

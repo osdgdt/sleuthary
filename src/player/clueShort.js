@@ -290,6 +290,7 @@ const SHORT = {
 
 // The same for a clue that is denied, where «Non è vero che…» in front of the words above would be hard to read.
 const DENIED = {
+  attackedBy: (p) => (p.count === 0 ? [t("Almeno un pezzo può arrivare sulla sua casella.")] : null),
   adjacent: (p, puzzle) =>
     p.side || p.withOther || !isObjectTypeTarget(p.targetId)
       ? null

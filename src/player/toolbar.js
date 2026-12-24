@@ -9,11 +9,13 @@ import { baseName, momentOf } from "../model/timeline.js";
 import { rosterOf } from "./timelineView.js";
 import { SET_COLORS, MAX_NAME } from "./cellSets.js";
 import { DOCK_ICONS } from "./dockIcons.js";
+import { pieceBadge, pieceWord } from "./pieceMark.js";
 
-const chipLabel = (character, placed) =>
+const chipLabel = (character, placed, puzzle) =>
   character.name +
   (character.isVictim ? t(" (vittima)") : "") +
   (genderWord(character) ? `, ${genderWord(character)}` : "") +
+  (pieceWord(character, puzzle) ? `, ${pieceWord(character, puzzle)}` : "") +
   (placed ? t(", già piazzato") : "");
 
 // A tool's label, "✕ Segna": its sign and its word apart, so that a phone can show the sign big over a small word.
@@ -136,7 +138,7 @@ function updateToolbar(toolbarEl, puzzle, state) {
     const placed = state.placements.has(character.id);
     chip.classList.toggle("used", placed);
     setSelected(chip, tool?.kind === "character" && tool.id === character.id);
-    chip.setAttribute("aria-label", chipLabel(character, placed));
+    chip.setAttribute("aria-label", chipLabel(character, placed, puzzle));
   });
   const extra = chips.length - 6; // after the characters: cross, eraser, set of cells, occupied, scroll, undo
   setSelected(chips[extra], tool?.kind === "x");
@@ -194,7 +196,7 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
       tabindex: "-1",
       role: "button",
       "aria-pressed": String(state.selectedTool?.kind === "character" && state.selectedTool.id === character.id),
-      "aria-label": chipLabel(character, placed),
+      "aria-label": chipLabel(character, placed, puzzle),
       "aria-keyshortcuts": characterKey(index) || undefined,
       // The key is drawn by CSS (::after) so the chip's visible text stays the name,
       // which is exactly its accessible name.
@@ -216,6 +218,8 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
     chip.style.setProperty("--chip-color", character.isVictim && !character.look ? "var(--danger)" : characterColor(character));
     chip.appendChild(document.createTextNode(baseName(character) + (character.isVictim ? t(" (V)") : "")));
     for (const mark of genderMarks(character, { spoken: false })) chip.appendChild(mark);
+    const piece = pieceBadge(character, puzzle);
+    if (piece) chip.appendChild(piece);
     row.appendChild(chip);
   });
   // the tools in a row of their own, after the people (the order of the chips stays: people first, see updateToolbar)

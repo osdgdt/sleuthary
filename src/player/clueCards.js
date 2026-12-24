@@ -4,6 +4,7 @@ import { el, clear, onActivateKey, keepFocus } from "../util/dom.js";
 import { describeClue } from "../model/clueTypes.js";
 import { cluesForCharacter, genericClues, lockedCluesFor, characterColor } from "../model/puzzle.js";
 import { genderMarks } from "./genderMark.js";
+import { pieceMarks } from "./pieceMark.js";
 import { t } from "../i18n/i18n.js";
 import { hasNotebook } from "../model/notebook.js";
 import { notebookCard } from "./notebookView.js";
@@ -89,7 +90,11 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
     const keyLabel = characterKey(index);
     const name = [
       keyLabel ? el("span", { class: "clue-card-key", "aria-hidden": "true" }, keyLabel.toUpperCase()) : null,
-      el("strong", { class: "clue-card-name" }, [baseName(character) + victimTag(puzzle, character), ...genderMarks(character)]),
+      el("strong", { class: "clue-card-name" }, [
+        baseName(character) + victimTag(puzzle, character),
+        ...genderMarks(character),
+        ...pieceMarks(character, puzzle),
+      ]),
       placed ? el("span", { class: "clue-card-placed", title: t("già collocato"), "aria-hidden": "true" }, "✓") : null,
       placed ? el("span", { class: "visually-hidden" }, t(", già piazzato")) : null,
     ];
@@ -265,6 +270,7 @@ function buildSelectedClue(container, puzzle, state, onClueHover, onClueHoverEnd
         el("strong", { class: "selected-clue-name" }, [
           character.name + victimTag(puzzle, records.find((c) => c.isVictim) ?? character),
           ...genderMarks(character),
+          ...pieceMarks(character, puzzle),
         ]),
         placed ? el("span", { class: "selected-clue-placed" }, t("già collocato")) : null,
       ]),

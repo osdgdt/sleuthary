@@ -105,4 +105,17 @@ export const tests = [
       );
     },
   },
+  {
+    name: "indizi: nessuna frase con due «non» di fila, anche con lo zero negato",
+    fn: () => {
+      for (const entry of ENTRIES.filter((e) => e.type)) {
+        const { clue, puzzle } = buildExample(entry);
+        for (const count of [undefined, 0, 1, 2]) {
+          const params = count === undefined ? clue.params : { ...clue.params, count };
+          const text = describeClue({ ...clue, params, negate: true }, puzzle);
+          assert(!/non non/i.test(text), `${entry.id}: ${text}`);
+        }
+      }
+    },
+  },
 ];

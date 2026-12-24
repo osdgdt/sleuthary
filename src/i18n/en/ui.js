@@ -824,8 +824,8 @@ export default {
     "The victim is the king and the others are chess pieces: whoever gives check is the murderer, and only one does.",
   "È matto: ogni casella attorno al re è occupata da un mobile o è sotto il tiro di qualcuno. Anche chi gli sta accanto è difeso.":
     "It is mate: every cell around the king holds furniture or is in somebody's sights. Whoever stands next to him is defended too.",
-  "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L.":
-    "Rook along rows and columns, bishop along diagonals, queen both ways: the sight stops at the first obstacle. The knight jumps in an L.",
+  "Torre in riga e colonna, alfiere in diagonale, regina in entrambi i modi: la vista si ferma al primo ostacolo. Il cavallo salta a L. Il pedone guarda le due caselle in diagonale sopra di lui.":
+    "Rook along rows and columns, bishop along diagonals, queen both ways: the sight stops at the first obstacle. The knight jumps in an L. The pawn looks at the two cells diagonally above it.",
   "Da qualche parte, in una casella dove non sta nessuno, c'è un Idolo. Dove, lo devi scoprire tu.":
     "Somewhere, on a cell where nobody stands, there is an Idol. Where it is, you have to find out.",
   "Chi è nella sua stessa riga o colonna lo vede e impazzisce: TUTTI i suoi indizi sono FALSI. Gli altri dicono il vero.":

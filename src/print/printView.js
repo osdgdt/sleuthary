@@ -1,3 +1,4 @@
+import { pieceMarks } from "../player/pieceMark.js";
 import { portraitOf } from "../skin/paper/looks.js";
 import { el, clear } from "../util/dom.js";
 import { objectIcon, isEdgeObjectType } from "../model/icons.js";
@@ -146,7 +147,7 @@ function renderClueCards(puzzle) {
     const iconWrap = el("span", { style: "display:inline-flex;width:18px;height:18px;vertical-align:middle;margin-right:4px" });
     iconWrap.innerHTML = portraitOf(character);
     const card = el("div", { class: "print-card" }, [
-      el("h3", {}, [iconWrap, character.name + (character.isVictim ? t(" (Vittima)") : "")]),
+      el("h3", {}, [iconWrap, character.name + (character.isVictim ? t(" (Vittima)") : ""), ...pieceMarks(character, puzzle)]),
       character.bio ? el("p", { class: "print-bio" }, character.bio) : null,
       torn
         ? null
