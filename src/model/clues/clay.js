@@ -34,7 +34,9 @@ export const CLAY_CLUES = {
       return t("La sua scia incrocia {count} volte quella di {v}.", { count, v });
     },
     negatedDescribe: (params, puzzle) =>
-      t("La sua scia non incrocia {count} volte quella di {v}.", { count: countOf(params), v: targetLabel(puzzle, params.targetId) }),
+      countOf(params) === 1
+        ? t("Non è vero che la sua scia incrocia una volta sola quella di {v}.", { v: targetLabel(puzzle, params.targetId) })
+        : t("La sua scia non incrocia {count} volte quella di {v}.", { count: countOf(params), v: targetLabel(puzzle, params.targetId) }),
   },
   trailMeetsCount: {
     clay: true,

@@ -1,6 +1,9 @@
 // Clue sentences are written to open with a verb from the negation table in
 // model/clueTypes.js (Is / Was / Shares / Stands...), so "Non…" negation works.
+import short from "../enClueShort.js";
+
 export default {
+  ...short,
   "Ogni stanza scelta ha un numero pari/dispari di persone": "Every chosen room has an even/odd number of people",
   "pari (zero compreso)": "even (zero included)",
   dispari: "odd",

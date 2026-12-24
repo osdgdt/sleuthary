@@ -132,6 +132,7 @@ export function caseMechanics(puzzle) {
       title: t("Grattacielo: più piani"),
       lines: [
         t("Ogni piano è una mappa a sé: righe e colonne si contano dentro il piano."),
+        t("«A nord», «a sud», «a est» e «a ovest» di qualcuno valgono solo se le due persone sono sullo stesso piano."),
         t("In ogni piano c'è al massimo una persona per riga e una per colonna."),
         t("La stessa posizione (stessa riga del piano e stessa colonna) può avere una sola persona in tutto il palazzo."),
       ],

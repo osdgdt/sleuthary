@@ -17,6 +17,7 @@ import { MATE_CLUES } from "./clues/mate.js";
 import { CLAY_CLUES } from "./clues/clay.js";
 import { TIMELINE_CLUES } from "./clues/timeline.js";
 import { hasTimeline, momentOf, momentPrefix } from "./timeline.js";
+import { hasFloors } from "./sectors.js";
 import { IDOL_CLUES } from "./clues/idol.js";
 import { NOTEBOOK_CLUES } from "./clues/notebook.js";
 import { compareName, lowerFirst } from "./clues/shared.js";
@@ -177,9 +178,7 @@ function rewordNumber(text, cmp, n) {
 
 // (in a case told backwards every clue says first which minute it speaks of)
 export function describeClue(original, puzzle, options) {
-  const plain = sayClue(original, puzzle, options);
-  // (said only here, where the one who gives the clue is known)
-  const full = countsOwner(original, puzzle) ? t("{clue}, contando anche lui/lei.", { clue: plain.replace(/\.$/, "") }) : plain;
+  const full = withRemarks(sayClue(original, puzzle, options), original, puzzle);
   const said = getLanguage() === "en" ? polishEn(full) : pronounsOf(full, original, puzzle);
   if (!puzzle?.grid || !hasTimeline(puzzle.grid)) return said;
   const owner = puzzle.characters.find((c) => c.id === original.characterId);
@@ -188,9 +187,40 @@ export function describeClue(original, puzzle, options) {
     : said;
 }
 
+// What the sentence of the clue leaves unsaid, and is said only here, where the case and the one who gives the clue are known.
+function withRemarks(text, clue, puzzle) {
+  const bare = text.replace(/\.$/, "");
+  if (countsOwner(clue, puzzle)) return t("{clue}, contando anche lui/lei.", { clue: bare });
+  if (!hasFloors(puzzle?.grid)) return text;
+  const p = clue.params ?? {};
+  if ((clue.type === "peopleCount" || clue.type === "peopleIn") && (p.axis === "row" || p.axis === "col"))
+    return t("{clue}, contando tutti i piani.", { clue: bare });
+  if (!withinFloor(clue)) return text;
+  // (denied, it is also true of somebody on another floor; «nobody is north of him» speaks of his floor all the same)
+  if (clue.negate && !/^someone/.test(clue.type))
+    return withTense(puzzle.tense, () => t("{clue}, oppure è su un altro piano.", { clue: bare }));
+  return t("{clue}, sullo stesso piano.", { clue: bare });
+}
+
+// In a building with floors these look only at the owner's floor (solver/predicates: sameFloor).
+const WITHIN_FLOOR = new Set([
+  "directionDistance",
+  "directionOfOnlyOne",
+  "someoneAtDirectionDistance",
+  "someoneAtOffset",
+  "diagonal",
+  "sameDiagonal",
+  "between",
+]);
+function withinFloor(clue) {
+  const p = clue.params ?? {};
+  if (clue.type === "sharesWith") return p.relation === "same" && (p.axis === "row" || p.axis === "col");
+  return WITHIN_FLOOR.has(clue.type);
+}
+
 // «Nella sua stanza c'era esattamente una donna su un tappeto»: the one who gives the clue is counted too, and may be that very
 // woman, so the sentence says it, unless only people of the other gender are counted.
-function countsOwner(clue, puzzle) {
+export function countsOwner(clue, puzzle) {
   const p = clue.params ?? {};
   if (clue.type !== "peopleInOwnRoom" && !(clue.type === "inOwnRoom" && p.who === "count")) return false;
   const owner = puzzle?.characters?.find((c) => c.id === clue.characterId);

@@ -62,7 +62,7 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
   }
 
   const notebook = hasNotebook(puzzle.grid);
-  if (notebook) container.appendChild(notebookCard(puzzle));
+  if (notebook) container.appendChild(notebookCard(puzzle, pin && ((page, clue) => wireExplain(page, puzzle, clue))));
 
   for (const character of puzzle.characters) {
     if (hasTimeline(puzzle.grid) && momentOf(character) !== 0) continue;
@@ -175,7 +175,8 @@ function clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin) {
 }
 
 // Left click pins the clue; a right click (or the Menu key, Shift+F10) or a long press of a finger explains it, or the word in
-// bold that was pointed at (cluePopover.js, loaded at the first use).
+// bold that was pointed at (cluePopover.js, loaded at the first use). Without `onClick` (a page of a torn notebook, which cannot
+// be pinned) a plain click explains too.
 const HOLD_MS = 500;
 function wireExplain(button, puzzle, clue, onClick) {
   let timer = null;
@@ -216,8 +217,14 @@ function wireExplain(button, puzzle, clue, onClick) {
       e.stopPropagation();
       return;
     }
-    onClick();
+    if (onClick) onClick();
+    else explain(wordAt(e.target));
   });
+  if (!onClick)
+    button.addEventListener(
+      "keydown",
+      onActivateKey(() => explain(null))
+    );
 }
 
 // A box of its own, always beside the board (it sticks while the page scrolls):

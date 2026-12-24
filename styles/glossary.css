@@ -74,7 +74,7 @@
 
 /* The little boards. They reuse the game's own board renderer (paper rooms,
    floors, objects, black grid); only the size and the markers are set here. */
-.glossary .gl-board.board-grid {
+:is(.glossary, .case-glossary, .clue-pop) .gl-board.board-grid {
   --cell-size: 40px;
   margin: 0;
   padding: 8px;
@@ -139,7 +139,7 @@
   .gl-body { grid-template-columns: minmax(0, 1fr); }
   .gl-tools { top: 0.25rem; }
   .gl-hero h1 { font-size: 1.8rem; }
-  .glossary .gl-board.board-grid { --cell-size: 36px; }
+  :is(.glossary, .case-glossary) .gl-board.board-grid { --cell-size: 36px; }
 }
 
 /* The window of the case's own glossary, over the game. */

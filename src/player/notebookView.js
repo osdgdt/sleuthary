@@ -5,14 +5,27 @@ import { hasNotebook, pagesOf, suspectsOf } from "../model/notebook.js";
 import { describeClue } from "../model/clueTypes.js";
 import { notebookOwners } from "../solver/predicates/index.js";
 import { t } from "../i18n/i18n.js";
+import { emphasize } from "./clueEmphasis.js";
 
-export function notebookCard(puzzle) {
+// `explain(span, clue)` makes a page open its explanation (clueCards.js wireExplain); without it a page is plain text.
+export function notebookCard(puzzle, explain) {
+  const page = (clue) => {
+    const text = describeClue(clue, puzzle);
+    if (!explain) return text;
+    const span = el(
+      "span",
+      { class: "clue-line notebook-page", role: "button", tabindex: "0", title: t("Clic per la spiegazione") },
+      emphasize(text, puzzle)
+    );
+    explain(span, clue);
+    return span;
+  };
   return el("div", { class: "clue-card generic notebook" }, [
     el("div", { class: "row" }, [el("strong", {}, t("📓 Le pagine strappate"))]),
     el(
       "ul",
       {},
-      pagesOf(puzzle).map((clue) => el("li", { "data-page": clue.id }, describeClue(clue, puzzle)))
+      pagesOf(puzzle).map((clue) => el("li", { "data-page": clue.id }, page(clue)))
     ),
   ]);
 }
