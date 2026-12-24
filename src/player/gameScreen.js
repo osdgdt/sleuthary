@@ -29,6 +29,7 @@ import {
 import { renderPlayerBoard } from "./boardView.js";
 import { renderClueCards, renderSelectedClue } from "./clueCards.js";
 import { renderToolbar as renderToolbarChips } from "./toolbar.js";
+import { arrangePlayLayout, revealCard } from "./playLayout.js";
 import { formatElapsed } from "../util/time.js";
 import { createActiveClock } from "./activeClock.js";
 import * as achievementsStore from "../storage/achievementsStore.js";
@@ -119,6 +120,7 @@ export function createGameScreen({
   const submitBtn = qs("#submit-btn");
   const timerEl = qs("#timer");
 
+  let playLayout = null; // the map, the dock and the clue column (playLayout.js), arranged at start()
   let hintHighlight = null; // { cells: [{row,col,cls}] } | null — ephemeral, not part of board.js state
   let hintChain = [];
   let hintChainIndex = 0;
@@ -162,7 +164,7 @@ export function createGameScreen({
   // Selecting a character also highlights their clue card and every candidate
   // mark they already have on the board (see renderClueCards/board.js), so
   // re-render both whenever the active tool changes.
-  function selectTool(tool) {
+  function selectTool(tool, { fromCard = false } = {}) {
     spotlightOff = false;
     // «Piazza» is for one placement: picking another person goes back to notes (it used to stay on, and every tap then placed)
     const another = tool?.kind !== "character" || state.selectedTool?.kind !== "character" || state.selectedTool.id !== tool.id;
@@ -187,6 +189,7 @@ export function createGameScreen({
     if (pinned && pinned.characterId && !(tool?.kind === "character" && tool.id === pinned.characterId)) pinnedClueId = null; // the pin follows its character
     renderToolbar();
     renderBoardAndClues();
+    if (!fromCard && tool?.kind === "character") revealCard(playLayout?.side, tool.id);
   }
 
   // Told backwards: another minute on the board; whoever was selected stays selected, as they were then.
@@ -481,7 +484,11 @@ export function createGameScreen({
     if (!roomsEl.isConnected) selectedClueEl.after(roomsEl);
     renderRoomPanel(roomsEl, puzzle, state, { tap: onRoomTap, hold: onRoomHold, name: onRoomName }, shownRoomId);
     const pin = { clueId: pinnedClueId, onToggle: togglePinnedClue };
-    renderClueCards(cluesEl, puzzle, state, showClueHover, clearHover, pin);
+    const pick = (id) => {
+      if (state.selectedTool?.kind !== "character" || state.selectedTool.id !== id)
+        selectTool({ kind: "character", id }, { fromCard: true });
+    };
+    renderClueCards(cluesEl, puzzle, state, showClueHover, clearHover, pin, pick);
     renderSelectedClue(selectedClueEl, puzzle, state, showClueHover, clearHover, pin);
   }
 
@@ -919,6 +926,7 @@ export function createGameScreen({
   // teardown/re-init support since both callers are full-page-navigation apps
   // where this only ever runs once per page load.
   function start() {
+    playLayout = arrangePlayLayout();
     if (challenge?.noHints) {
       hintBtn.disabled = true;
       hintBtn.title = t("Nella sfida del giorno i suggerimenti non ci sono");
@@ -942,6 +950,7 @@ export function createGameScreen({
     boardEl.setAttribute("aria-describedby", "board-help");
     renderToolbar();
     renderBoardAndClues();
+    playLayout?.fit();
     renderBriefing();
     addGlossaryButton();
     addWalkthroughButton();

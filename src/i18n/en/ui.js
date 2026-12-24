@@ -91,6 +91,10 @@ export default {
   "Indizio generale": "General clue",
   // --- player ---
   "Personaggi e indizi": "Characters and clues",
+  Pulisci: "Clear",
+  Aiuto: "Hint",
+  Verifica: "Check",
+  "❔ Aiuto e comandi": "❔ Help and controls",
   "Nessun indizio.": "No clues.",
   " (Vittima)": " (Victim)",
   "Gli indizi di questo caso non ammettono nessuna soluzione: il caso non può essere risolto così com'è. Se sei l'autore, correggilo nell'editor.":

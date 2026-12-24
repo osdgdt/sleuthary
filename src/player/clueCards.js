@@ -8,6 +8,7 @@ import { t } from "../i18n/i18n.js";
 import { hasNotebook } from "../model/notebook.js";
 import { notebookCard } from "./notebookView.js";
 import { baseName, momentOf, personOf, hasTimeline } from "../model/timeline.js";
+import { characterKey } from "./characterKeys.js";
 
 // `state`, when passed, dims a character's card once the player has confirmed
 // them on the board — a quick visual "handled" cue, like a suspect crossed
@@ -29,14 +30,18 @@ const cardsSignature = (puzzle, state, pin) =>
     pin?.clueId ?? null,
   ]);
 
-export function renderClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin) {
+// `onPick(characterId)`, when passed, makes every card pick its person (a tap anywhere on it but on a clue line, which pins the
+// clue, or Enter on its name): the cards are the list of suspects one plays from, as the chips are.
+export function renderClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin, onPick) {
   const signature = cardsSignature(puzzle, state, pin);
   if (container.__cardsSignature === signature && container.isConnected) return;
   container.__cardsSignature = signature;
-  keepFocus(container, ".clue-line", () => buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin));
+  keepFocus(container, ".clue-line, .clue-card-pick", () =>
+    buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin, onPick)
+  );
 }
 
-function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin) {
+function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, pin, onPick) {
   clear(container);
   container.appendChild(el("h3", { "aria-level": "2" }, t("Personaggi e indizi")));
 
@@ -78,21 +83,48 @@ function buildClueCards(container, puzzle, state, onClueHover, onClueHoverEnd, p
 
     const placed = !!state && records.every((c) => state.placements.has(c.id));
     const active = state?.selectedTool?.kind === "character" && records.some((c) => c.id === state.selectedTool.id);
+    // the key that picks them (1-9, 0), as on their chip: among the people of one minute
+    const index = puzzle.characters.filter((c) => momentOf(c) === momentOf(character)).indexOf(character);
+    const keyLabel = characterKey(index);
+    const name = [
+      keyLabel ? el("span", { class: "clue-card-key", "aria-hidden": "true" }, keyLabel.toUpperCase()) : null,
+      el("strong", { class: "clue-card-name" }, [baseName(character) + victimTag(puzzle, character), ...genderMarks(character)]),
+      placed ? el("span", { class: "clue-card-placed", title: t("già collocato"), "aria-hidden": "true" }, "✓") : null,
+      placed ? el("span", { class: "visually-hidden" }, t(", già piazzato")) : null,
+    ];
+    const pick = onPick ? () => onPick(character.id) : null;
+    const head = pick
+      ? el(
+          "div",
+          {
+            class: "row clue-card-pick",
+            role: "button",
+            tabindex: "0",
+            "aria-pressed": String(active),
+            onKeydown: onActivateKey(pick),
+          },
+          [iconWrap, el("div", { class: "clue-card-title" }, name)]
+        )
+      : el("div", { class: "row" }, [iconWrap, el("div", { class: "clue-card-title" }, name)]);
     const card = el(
       "div",
       {
-        class: "clue-card" + (character.isVictim ? " victim" : "") + (placed ? " placed" : "") + (active ? " active" : ""),
+        class:
+          "clue-card" +
+          (character.isVictim ? " victim" : "") +
+          (placed ? " placed" : "") +
+          (active ? " active" : "") +
+          (pick ? " pickable" : ""),
         style: character.isVictim ? "" : `--clue-accent: ${characterColor(character)}`,
         "data-character": character.id,
+        // a tap anywhere on the card but on a clue line (that one pins its clue) picks the person
+        onClick: pick
+          ? (e) => {
+              if (!(e.target instanceof Element) || !e.target.closest(".clue-line")) pick();
+            }
+          : undefined,
       },
-      [
-        el("div", { class: "row" }, [
-          iconWrap,
-          el("strong", {}, [baseName(character) + victimTag(puzzle, character), ...genderMarks(character)]),
-        ]),
-        character.bio ? el("p", { class: "bio-text" }, character.bio) : null,
-        list,
-      ]
+      [head, character.bio ? el("p", { class: "bio-text" }, character.bio) : null, list]
     );
     container.appendChild(card);
   }

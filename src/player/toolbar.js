@@ -8,12 +8,23 @@ import { t } from "../i18n/i18n.js";
 import { baseName, momentOf } from "../model/timeline.js";
 import { rosterOf } from "./timelineView.js";
 import { SET_COLORS, MAX_NAME } from "./cellSets.js";
+import { DOCK_ICONS } from "./dockIcons.js";
 
 const chipLabel = (character, placed) =>
   character.name +
   (character.isVictim ? t(" (vittima)") : "") +
   (genderWord(character) ? `, ${genderWord(character)}` : "") +
   (placed ? t(", già piazzato") : "");
+
+// A tool's label, "✕ Segna": its sign and its word apart, so that a phone can show the sign big over a small word.
+// With `icon` (dockIcons.js) the sign is a drawing instead of the label's emoji.
+function toolLabel(text, icon) {
+  const at = text.indexOf(" ");
+  if (at < 0) return text;
+  const sign = el("span", { class: "tool-icon", "aria-hidden": "true" }, icon ? "" : text.slice(0, at));
+  if (icon) sign.innerHTML = DOCK_ICONS[icon];
+  return [sign, el("span", { class: "tool-word" }, text.slice(at + 1))];
+}
 
 // `handlers`: { selectTool(tool), showCharacterHover(id), clearHover() }.
 export function renderToolbar(toolbarEl, puzzle, state, handlers) {
@@ -202,13 +213,17 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
     chip.appendChild(iconWrap);
     chip.hidden = !roster.includes(character);
     if (!character.isVictim || character.look) chip.style.borderLeft = `3px solid ${characterColor(character)}`;
+    chip.style.setProperty("--chip-color", character.isVictim && !character.look ? "var(--danger)" : characterColor(character));
     chip.appendChild(document.createTextNode(baseName(character) + (character.isVictim ? t(" (V)") : "")));
     for (const mark of genderMarks(character, { spoken: false })) chip.appendChild(mark);
     row.appendChild(chip);
   });
+  // the tools in a row of their own, after the people (the order of the chips stays: people first, see updateToolbar)
+  const tools = el("div", { class: "tool-row" });
+  toolbarEl.appendChild(tools);
   const selectX = () => selectTool({ kind: "x" });
   const selectErase = () => selectTool({ kind: "erase" });
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -217,13 +232,14 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         role: "button",
         "aria-pressed": String(state.selectedTool?.kind === "x"),
         "aria-label": t("Segna X"),
+        "data-tool": "x",
         onClick: selectX,
         onKeydown: onActivateKey(selectX),
       },
-      t("✕ Segna")
+      toolLabel(t("✕ Segna"), "x")
     )
   );
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -232,14 +248,15 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         role: "button",
         "aria-pressed": String(state.selectedTool?.kind === "erase"),
         "aria-label": t("Gomma"),
+        "data-tool": "erase",
         onClick: selectErase,
         onKeydown: onActivateKey(selectErase),
       },
-      t("🧹 Gomma")
+      toolLabel(t("🧹 Gomma"), "erase")
     )
   );
   const selectSet = () => selectTool({ kind: "set" });
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -248,14 +265,15 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         role: "button",
         "aria-pressed": String(state.selectedTool?.kind === "set"),
         "aria-label": t("Insiemi di caselle"),
+        "data-tool": "set",
         onClick: selectSet,
         onKeydown: onActivateKey(selectSet),
       },
-      t("▦ Insieme")
+      toolLabel(t("▦ Insieme"), "set")
     )
   );
   const selectOccupied = () => selectTool({ kind: "occupied" });
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -264,14 +282,15 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         role: "button",
         "aria-pressed": String(state.selectedTool?.kind === "occupied"),
         "aria-label": t("Casella occupata da qualcuno"),
+        "data-tool": "occupied",
         onClick: selectOccupied,
         onKeydown: onActivateKey(selectOccupied),
       },
-      t("👤 Occupata")
+      toolLabel(t("👤 Occupata"), "occupied")
     )
   );
   const selectScroll = () => selectTool(null);
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -280,14 +299,15 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         role: "button",
         "aria-pressed": String(!state.selectedTool),
         "aria-label": t("Scorri la pagina (nessuno strumento)"),
+        "data-tool": "scroll",
         onClick: selectScroll,
         onKeydown: onActivateKey(selectScroll),
       },
-      t("✋ Scorri")
+      toolLabel(t("✋ Scorri"), "scroll")
     )
   );
   // the same as the «Annulla» button, within reach of a thumb on a phone (the stylesheet shows it only there)
-  row.appendChild(
+  tools.appendChild(
     el(
       "div",
       {
@@ -298,7 +318,7 @@ function buildToolbar(toolbarEl, puzzle, state, handlers) {
         onClick: undo,
         onKeydown: onActivateKey(undo),
       },
-      t("↶ Annulla")
+      toolLabel(t("↶ Annulla"), "undo")
     )
   );
   const penMode = el("div", { class: "pen-mode hidden", role: "group", "aria-label": t("Cosa fa un tocco") }, [

@@ -38,11 +38,17 @@ export const OBJECT_ART = {
     L(`<rect x="12" y="19" width="40" height="24" rx="2"/>`, "#8fe0d2", 1) +
     L(`<path d="M12 38L24 28 32 35 40 26 52 36V43H12Z"/>`, "#e8b84a", 1) +
     L(`<rect x="22" y="50" width="20" height="5" rx="2"/>`, "#3b4256", 1),
+  // a wooden table seen from above: the top with its planks, the legs peeping out under it, a runner and a small bowl
   table:
-    L(`<ellipse cx="32" cy="32" rx="25" ry="20"/>`, "#a8683a") +
-    L(`<ellipse cx="32" cy="30" rx="21" ry="16"/>`, "#d9985b", 1.5) +
-    L(`<circle cx="25" cy="30" r="6"/><circle cx="40" cy="30" r="6"/>`, "#fff6e4", 1) +
-    `<circle cx="25" cy="30" r="3" fill="#d9715e"/><circle cx="40" cy="30" r="3" fill="#7fb7a8"/>`,
+    L(`<rect x="10" y="44" width="7" height="12" rx="2"/><rect x="47" y="44" width="7" height="12" rx="2"/>`, "#5e3a22", 1) +
+    L(`<rect x="5" y="9" width="54" height="40" rx="6"/>`, "#7b4a2a") +
+    L(`<rect x="5" y="7" width="54" height="38" rx="6"/>`, "#c4864c", 1) +
+    `<path d="M8 16.5H56M8 26H56M8 35.5H56" stroke="#a96d3b" stroke-width="1.6"/>` +
+    `<path d="M14 11.5C20 10.5 26 12.5 31 11.5M38 30.5C43 29.5 48 31.5 52 30.5" stroke="#d99d63" stroke-width="1.4" stroke-linecap="round" fill="none"/>` +
+    L(`<rect x="24" y="7" width="16" height="38"/>`, "#f3e6c8", 0.8) +
+    `<path d="M24 10H40M24 42H40" stroke="#d9715e" stroke-width="2"/>` +
+    L(`<circle cx="32" cy="26" r="7"/>`, "#5a9788", 1) +
+    `<circle cx="32" cy="26" r="4" fill="#7fb7a8"/><circle cx="30.5" cy="24.5" r="1.4" fill="#e8b84a"/><circle cx="33.6" cy="27" r="1.4" fill="#d9715e"/>`,
   plant:
     L(`<path d="M32 34 C12 32 8 14 14 6 C26 10 34 20 32 34Z"/>`, "#5fa05a") +
     L(`<path d="M32 34 C52 32 56 14 50 6 C38 10 30 20 32 34Z"/>`, "#7cc070") +

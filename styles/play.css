@@ -1,0 +1,447 @@
+/* The layout of the game screens (player.html, campaign.html, daily.html), arranged by src/player/playLayout.js:
+     .play-shell > .play-main > [ .play-board-col > #board + .play-dock ] [ .side-column ]
+   The page does not scroll: the map is always in sight, the clue column scrolls on its own. On a computer the map is on the left,
+   as big as the window allows, with what one presses under it; the suspects and their clues fill the right side. On a phone the
+   map is on top, the clues scroll under it and what one presses sits at the bottom, under the thumb.
+   --play-top (where the layout starts) and --play-dock (the height of the dock) are measured by playLayout.js.
+   Loaded after every other stylesheet of the page. */
+
+.play-shell {
+  --play-gap: 1rem;
+  --play-pad: 1rem;
+}
+
+/* the page's own grid of the game (board.css, a wide window) is not used: the layout is .play-main's */
+#game.play-shell:not(.hidden), #game-content.play-shell:not(.hidden) { display: block; }
+
+.play-main {
+  box-sizing: border-box;
+  height: calc(100dvh - var(--play-top, 72px));
+  min-height: 22rem;
+  padding: var(--play-pad);
+  gap: var(--play-gap);
+}
+
+/* ---- the clue column -------------------------------------------------------------------------------------------------- */
+.play-shell .side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0.15rem 0.35rem 1.5rem 0.15rem;
+}
+.play-shell .side-column > * { margin: 0; flex: none; }
+.play-shell .play-messages { order: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.play-shell .play-messages:empty, .play-shell .play-messages > :empty { display: none; }
+.play-shell .play-messages .result-banner { margin: 0; }
+.play-shell #selected-clue-panel { display: none; } /* the suspects' cards say who is picked: one box less to look at */
+.play-shell #briefing-panel { order: 1; }
+.play-shell #clues-panel { order: 2; }
+.play-shell .rooms-panel { order: 3; margin: 0; }
+.play-shell .side-column > .btn { order: 4; align-self: flex-start; }
+.play-shell .play-help-box { order: 5; }
+
+.play-shell #clues-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 0.7rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.play-shell #clues-panel > h3 {
+  grid-column: 1 / -1;
+  margin: 0.1rem 0 -0.1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.play-shell #clues-panel > .clue-card.generic,
+.play-shell #clues-panel > .clue-card.notebook,
+.play-shell #clues-panel > :not(.clue-card):not(h3) { grid-column: 1 / -1; }
+
+/* ---- a suspect's card ------------------------------------------------------------------------------------------------- */
+.play-shell .clue-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem 1.05rem;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+.play-shell .clue-card.pickable { cursor: pointer; }
+.play-shell .clue-card.pickable:hover { transform: translateY(-1px); }
+.play-shell .clue-card.active {
+  background: color-mix(in srgb, var(--clue-accent, var(--gold)) 13%, var(--panel));
+  box-shadow: 0 0 0 3px var(--clue-accent, var(--gold)), var(--shadow-md);
+}
+.play-shell .clue-card.placed:not(.active) { opacity: 0.62; }
+.play-shell .clue-card .row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  min-width: 0;
+}
+.play-shell .clue-card .row > span:first-child {
+  flex: none;
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--clue-accent, var(--gold)) 22%, var(--panel-alt));
+  overflow: hidden;
+}
+.play-shell .clue-card .row > span:first-child svg { width: 100%; height: 100%; }
+.play-shell .clue-card-pick { border-radius: var(--radius-sm); }
+.play-shell .clue-card-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.clue-card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0.15rem 0.45rem; min-width: 0; }
+.clue-card-key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding: 0 0.2rem;
+  border-radius: 8px;
+  background: var(--clue-accent, var(--gold));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.clue-card-name {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.clue-card-placed {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--panel);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.play-shell .clue-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.play-shell .clue-card li {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.play-shell .clue-card li + li { padding-top: 0.35rem; border-top: 1px dashed var(--border); }
+.play-shell .clue-card li.muted { color: var(--ink-soft); font-weight: 600; font-style: italic; }
+.play-shell .clue-card .clue-line { display: block; border-radius: 6px; margin: -0.1rem -0.25rem; padding: 0.1rem 0.25rem; cursor: pointer; }
+.play-shell .clue-card .clue-line:hover { background: color-mix(in srgb, var(--clue-accent, var(--gold)) 16%, transparent); }
+.play-shell .clue-card .clue-line.pinned { background: var(--gold-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+.play-shell .clue-card .bio-text { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.play-shell .clue-card.generic {
+  --clue-accent: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+}
+.play-shell .clue-card.generic .row strong { font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.02em; }
+.play-shell .clue-card.victim { --clue-accent: var(--danger); }
+
+/* ---- the dock: people, tools, and the buttons ------------------------------------------------------------------------- */
+.play-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+}
+.play-dock .player-toolbar { display: contents; }
+.play-dock .chip-row { order: 1; flex: 1 1 100%; display: flex; gap: 0.4rem; margin: 0; }
+.play-dock .pen-mode { order: 2; margin: 0; }
+.play-dock .tool-row { order: 3; display: flex; gap: 0.3rem; min-width: 0; }
+.play-dock .play-actions { order: 4; display: flex; gap: 0.3rem; margin: 0; min-width: 0; }
+.play-dock .set-panel { order: 5; flex: 1 1 100%; margin: 0; }
+.play-dock .undo-chip { display: none !important; } /* the Annulla button is right there */
+
+/* the people: their faces, with the key that picks them (the name is in the cards, and said by a screen reader) */
+.play-dock .chip-row .char-chip {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  font-size: 0;
+  background: color-mix(in srgb, var(--chip-color, var(--gold)) 20%, var(--panel));
+  box-shadow: 0 0 0 2px var(--chip-color, var(--border)), 0 3px 0 var(--btn-edge);
+  border: 0 !important;
+}
+.play-dock .chip-row .char-chip > span:first-child { display: inline-flex; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+.play-dock .chip-row .char-chip svg { width: 100%; height: 100%; }
+.play-dock .chip-row .char-chip .gender-mark { display: none; }
+.play-dock .chip-row .char-chip[data-key]::after {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  margin: 0;
+  min-width: 1.1rem;
+  padding: 0 0.15rem;
+  border: 2px solid var(--panel);
+  border-radius: 7px;
+  background: var(--chip-color, var(--ink-soft));
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.play-dock .chip-row .char-chip.selected {
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 38%, var(--panel));
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px var(--chip-color, var(--accent));
+  transform: translateY(-2px);
+}
+.play-dock .chip-row .char-chip.used { opacity: 0.42; }
+.play-dock .chip-row .char-chip.used::before {
+  content: "✓";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--panel);
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+/* tools and buttons: a drawn sign over a short word */
+.play-dock .tool-row .char-chip,
+.play-dock .play-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 54px;
+  padding: 0.3rem 0.35rem;
+  border: 0;
+  border-left: 0 !important;
+  border-radius: 12px;
+  background: var(--panel-alt);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--btn-edge), 0 4px 8px -4px rgba(60, 30, 10, 0.25);
+}
+.play-dock .tool-row .char-chip.selected { background: var(--accent); color: #fff; box-shadow: 0 2px 0 var(--accent-dark); }
+.play-dock .play-actions button.primary { background: var(--accent); color: #fff; box-shadow: 0 2px 0 var(--accent-dark), 0 4px 8px -4px rgba(60, 30, 10, 0.3); }
+.play-dock .play-actions button:disabled { opacity: 0.5; }
+:root[data-theme="dark"] .play-dock .tool-row .char-chip.selected,
+:root[data-theme="dark"] .play-dock .play-actions button.primary { color: #2a1418; }
+.play-dock .tool-icon { display: inline-flex; font-size: 1.2rem; line-height: 1; }
+.play-dock .tool-icon svg { width: 22px; height: 22px; }
+.play-dock .tool-word { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.play-dock .tool-note { display: none; }
+
+/* ---- the map ---------------------------------------------------------------------------------------------------------- */
+.play-shell #board { margin: 0; flex: none; }
+
+/* ======================================================================================================================== */
+/* A computer (or a tablet held sideways): map on the left, clues on the right.                                             */
+/* ======================================================================================================================== */
+@media (min-width: 900px) {
+  .play-shell { --play-side: clamp(360px, 40vw, 760px); }
+  .play-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--play-side);
+    align-items: stretch;
+    max-width: 1900px;
+    margin: 0 auto;
+  }
+  .play-board-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+  }
+  .play-dock {
+    width: min(100%, 46rem);
+    justify-content: center;
+    padding: 0.65rem 0.75rem 0.7rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+    box-shadow: var(--shadow-md);
+  }
+  .play-dock .chip-row { justify-content: center; flex-wrap: wrap; padding: 0.15rem 0 0.35rem; }
+  .play-dock .pen-mode { flex: 1 1 100%; justify-content: center; }
+  .play-dock .pen-mode.hidden { display: inline-flex; visibility: hidden; } /* keeps its room: the map must not jump */
+  .play-dock .pen-mode button { min-height: 32px; }
+  .play-dock .tool-row { flex: 5 1 0; }
+  .play-dock .play-actions { flex: 4 1 0; }
+  /* the map as big as the window allows: the height left by the header and the dock, the width left by the clues */
+  .play-shell #board.board-grid {
+    --cell-size: clamp(
+      34px,
+      min(
+        calc((100dvh - var(--play-top, 72px) - var(--play-dock, 120px) - 2 * var(--play-pad) - 4.5rem) / (var(--rows, 6) + 1.2)),
+        calc((100vw - var(--play-side) - 2 * var(--play-pad) - var(--play-gap) - 1.5rem) / (var(--cols, 6) + 1.25))
+      ),
+      104px
+    );
+  }
+  .play-shell .side-column { padding-right: 0.5rem; }
+}
+@media (min-width: 1500px) {
+  .play-shell #clues-panel { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+}
+
+/* ======================================================================================================================== */
+/* A phone (or a narrow window): map on top, clues under it, the dock at the bottom.                                        */
+/* ======================================================================================================================== */
+@media (max-width: 899.98px) {
+  body.playing { padding-bottom: 0 !important; }
+  .play-shell { --play-pad: 0px; --play-gap: 0px; }
+  .play-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 26rem;
+  }
+  .play-board-col { display: contents; }
+  .play-shell #board {
+    order: 1;
+    flex: none;
+    align-self: center;
+    margin: 0.4rem 0 0.35rem;
+  }
+  .play-shell .side-column {
+    order: 2;
+    flex: 1 1 auto;
+    min-height: 7rem;
+    padding: 0.7rem 0.65rem 1rem;
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 70%, var(--panel));
+    box-shadow: inset 0 8px 10px -10px rgba(40, 20, 5, 0.45);
+    scrollbar-gutter: auto;
+  }
+  .play-shell #clues-panel { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 0.55rem; }
+  .play-shell .clue-card { padding: 0.55rem 0.6rem 0.6rem 0.85rem; gap: 0.35rem; }
+  .play-shell .clue-card .row { gap: 0.45rem; align-items: flex-start; }
+  .play-shell .clue-card .row > span:first-child { width: 40px; height: 40px; }
+  .play-shell .clue-card-name { font-size: 1rem; }
+  .play-shell .clue-card-key { min-width: 1.35rem; height: 1.35rem; font-size: 0.8rem; border-radius: 7px; }
+  .play-shell .clue-card li { font-size: 0.95rem; line-height: 1.32; }
+  .play-shell .clue-card.generic li { font-size: 1rem; }
+
+  /* the map fills the width, and leaves at least a third of the screen to the clues and the dock */
+  .play-shell #board.board-grid {
+    --min-cell: 24px;
+    --cell-size: clamp(
+      var(--min-cell),
+      min(
+        calc((100vw - 14px) / (var(--cols, 6) + 1.05)),
+        calc((100dvh - var(--play-top, 60px) - var(--play-dock, 130px) - 9.5rem) / (var(--rows, 6) + 0.95))
+      ),
+      64px
+    );
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .play-shell #board[data-big] { max-width: 100%; max-height: 58dvh; overflow: auto; align-self: stretch; }
+  .play-shell #board .room-legend { display: none; } /* the rooms have their names on the map and in the rooms panel */
+
+  .play-dock {
+    order: 3;
+    flex: none;
+    position: relative;
+    z-index: 5;
+    gap: 0.35rem;
+    padding: 0.4rem 0.45rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 14px -6px rgba(30, 15, 5, 0.3);
+  }
+  /* the people: one row that scrolls sideways */
+  .play-dock .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.5rem; padding: 0.3rem 0.4rem 0.35rem; }
+  .play-dock .chip-row::-webkit-scrollbar { display: none; }
+  .play-dock .chip-row .char-chip { width: 42px; height: 42px; }
+  .play-dock .chip-row .char-chip > span:first-child { width: 36px; height: 36px; }
+  .play-dock .pen-mode { order: 0; flex: 1 1 100%; display: flex; min-height: 0; }
+  .play-dock .pen-mode.hidden { display: none; }
+  .play-dock .pen-mode button { flex: 1; min-height: 30px; padding: 0 0.5em; font-size: 0.85rem; }
+  /* tools and buttons in one row */
+  .play-dock .tool-row, .play-dock .play-actions { flex-wrap: nowrap; gap: 0.22rem; }
+  .play-dock .tool-row { flex: 5 1 0; }
+  .play-dock .play-actions { flex: 4 1 0; }
+  .play-dock .tool-row .char-chip,
+  .play-dock .play-actions button { min-height: 48px; padding: 0.25rem 0.05rem; border-radius: 10px; font-size: 0.58rem; letter-spacing: -0.01em; }
+  .play-dock .tool-icon svg { width: 21px; height: 21px; }
+  /* the tools used less get only their sign, so that the others keep a readable word */
+  .play-dock [data-tool="set"], .play-dock [data-tool="occupied"], .play-dock [data-tool="scroll"], .play-dock #clear-btn { flex-grow: 0.62 !important; }
+  .play-dock [data-tool="set"] .tool-word, .play-dock [data-tool="occupied"] .tool-word,
+  .play-dock [data-tool="scroll"] .tool-word, .play-dock #clear-btn .tool-word { display: none; }
+  .board-notice { bottom: calc(var(--play-dock, 130px) + 0.75rem); }
+
+  /* a slimmer header: the name of the case, the time and the round buttons on one line */
+  body.playing .topbar { flex-wrap: nowrap; gap: 0.5rem; padding: 0.4rem 0.6rem; min-height: 0; }
+  body.playing .topbar .brand > span:not(.brand-mark) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  } /* the name stays for a screen reader */
+  body.playing .topbar .brand .brand-mark svg { width: 34px; height: 34px; }
+  body.playing .topbar .player-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.05rem;
+    text-align: left;
+  }
+  body.playing .topbar-right { flex: none; gap: 0.3rem; flex-wrap: nowrap; }
+  body.playing .topbar-right nav { display: none; }
+  body.playing .topbar .theme-toggle { width: 2.1em; height: 2.1em; font-size: 0.9rem; }
+  body.playing .topbar .aids-toggle { width: 2.1em; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 0; font-size: 0.9rem; }
+  body.playing .topbar .timer { font-size: 0.82rem; }
+}
+
+/* very small phones: the dock's words go, the signs stay */
+@media (max-width: 360px) {
+  .play-dock .tool-word { display: none; }
+  .play-dock .tool-row .char-chip, .play-dock .play-actions button { min-height: 44px; }
+}
+
+@media (max-width: 899.98px) {
+  body.playing .topbar .aids-toggle { font-size: 0; }
+  body.playing .topbar .aids-toggle::before { content: "💡"; font-size: 0.95rem; }
+}

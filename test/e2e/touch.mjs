@@ -116,7 +116,7 @@ try {
     await finger.drag(page.locator('#board [data-row="1"][data-col="0"]'), 100, 0);
     const reservedCells = await page.locator("#board .board-cell.reserved").count();
     check("touch: dragging in «Riserva» mode reserves every cell it crosses", reservedCells >= 3, String(reservedCells));
-    await finger.tap(page.locator(".undo-chip"));
+    await finger.tap(page.locator("#undo-btn")); // the dock's Annulla (the toolbar's own undo chip is hidden there)
     check(
       "touch: one undo takes back the whole stroke",
       (await page.locator("#board .board-cell.reserved").count()) === 1,
