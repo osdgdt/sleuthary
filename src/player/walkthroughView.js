@@ -12,7 +12,7 @@ function loadStyle() {
 
 // The cells the step changed: a ring on a person just placed, a tint on cells just ruled out, and the initials, struck through,
 // of those ruled out one by one.
-function markChanges(boardEl, puzzle, { state, added, struck }) {
+export function markChanges(boardEl, puzzle, { state, added, struck }) {
   const cell = (k) => boardEl.querySelector(`[data-row="${k.split(",")[0]}"][data-col="${k.split(",")[1]}"]`);
   for (const id of added) {
     const at = state.placements.get(id);

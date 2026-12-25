@@ -99,4 +99,19 @@ export const tests = [
       assertEqual(again.cases[1].clueUnlocks[pack.cases[1].puzzle.clues[0].id], "case_vecchio");
     },
   },
+  {
+    name: "pacchetto di campagna: il prologo sta solo davanti, e aggiungerlo non cambia gli altri casi",
+    fn: () => {
+      const plain = aPack();
+      const zero = { key: "prologo", label: "0. Prologo", prologue: true, puzzle: buildTutorialCase().puzzle };
+      const longer = { ...aPack(), cases: [zero, ...plain.cases] };
+      assertEqual(parsePack(structuredClone(longer)).errors.length, 0);
+      assert(!parsePack({ ...aPack(), cases: [...aPack().cases, zero] }).pack, "il prologo in fondo");
+      assert(!parsePack({ ...aPack(), cases: [{ ...zero, prologue: "sì" }, ...aPack().cases] }).pack, "prologo che non è true");
+      const first = campaignFromPack(plain, { uno: "AAA", due: "BBB" }, null, 1);
+      const again = campaignFromPack(longer, { prologo: "CCC", uno: "AAA", due: "BBB" }, first, 2);
+      assertEqual(again.cases.map((c) => c.id).join(), `case_prologo,${first.cases.map((c) => c.id).join()}`, "gli id restano");
+      assertEqual(again.cases.map((c) => !!c.prologue).join(), "true,false,false");
+    },
+  },
 ];

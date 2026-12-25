@@ -4,7 +4,9 @@
 // is ever part of the site: the cases and their story are read only by who is invited.
 //
 //   { format: "sleuthary-campaign-pack", version: 1, key, title, description?, finale?,
-//     cases: [{ key, label, intro?, outro?, unlocks?: { [clueId]: caseKey }, puzzle }] }
+//     cases: [{ key, label, prologue?, intro?, outro?, unlocks?: { [clueId]: caseKey }, puzzle }] }
+//
+// `prologue: true` (the first case only): it teaches the rules, step by step; it is always open and opens nothing.
 //
 // `key` (the campaign's and each case's) is the author's own stable name: importing the same pack again updates the same
 // campaign and the same private cases instead of making new ones. No Firebase here, so the tests and the builder use it too.
@@ -52,6 +54,8 @@ export function parsePack(text) {
     if (!c || typeof c.key !== "string" || !KEY.test(c.key) || keys.has(c.key))
       errors.push(`${where}: ${t("chiave mancante o ripetuta.")}`);
     keys.add(c?.key);
+    if (c?.prologue !== undefined && (c.prologue !== true || i > 0))
+      errors.push(`${where}: ${t("il prologo può essere solo il primo caso.")}`);
     for (const field of ["intro", "outro"]) {
       if (c?.[field] !== undefined && (typeof c[field] !== "string" || c[field].length > STORY_TEXT_MAX))
         errors.push(`${where}: ${t("il testo della storia non è valido.")}`);
@@ -89,6 +93,7 @@ export function campaignFromPack(pack, codes, existing = null, now = Date.now())
       puzzleUrl: privateCaseUrl(codes[c.key]),
       label: c.label || c.puzzle.title,
     };
+    if (c.prologue) entry.prologue = true;
     if (c.intro?.trim()) entry.intro = c.intro.trim();
     if (c.outro?.trim()) entry.outro = c.outro.trim();
     const unlocks = Object.fromEntries(Object.entries(c.unlocks ?? {}).map(([clueId, byKey]) => [clueId, idOf(byKey)]));

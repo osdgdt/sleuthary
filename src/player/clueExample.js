@@ -1,6 +1,7 @@
 // The example of the glossary, made to look like the clue it explains: the same direction and distance, row or column, «not» or
 // not. For the window of a clue (cluePopover.js); the glossary page keeps its own examples.
 import { buildExample, ENTRIES, evaluateCells } from "../glossary/examples.js";
+import { withFaces } from "../glossary/faces.js";
 import { currentClue } from "../model/clueUpgrade.js";
 
 const OPEN = [".....", ".....", ".....", ".....", "....."];
@@ -60,17 +61,6 @@ const LIKE = {
     };
   },
 };
-
-// Anna and Carla look like women (the stock faces of the glossary are professions).
-const FACES = {
-  a: { hair: "long", hairColor: "#6b4128", skin: "#fbd9b8", accessories: [] },
-  c: { hair: "parted", hairColor: "#b5672c", skin: "#f0c39a", accessories: ["glasses"], accessoryColor: "#2f6b8a" },
-};
-function withFaces(built) {
-  for (const [key, look] of Object.entries(FACES))
-    if (built.characters[key] && !built.characters[key].isVictim) built.characters[key].look = look;
-  return built;
-}
 
 // An example teaches something when the clue holds somewhere and fails somewhere else.
 const teaches = (built) => {

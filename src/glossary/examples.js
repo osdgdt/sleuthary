@@ -60,6 +60,8 @@ const CAST = {
   b: { name: "Bruno", icon: "butler" },
   c: { name: "Carla", icon: "chef" },
   d: { name: "Dario", icon: "gardener" },
+  // the victim of the little cases of the lessons (src/lessons/)
+  v: { name: "Valerio", icon: "victim" },
   // the same people one minute before (the cases told backwards)
   a1: { name: "Anna", icon: "detective" },
   b1: { name: "Bruno", icon: "butler" },

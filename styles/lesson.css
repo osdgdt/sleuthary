@@ -1,0 +1,231 @@
+/* The window that teaches a special rule (src/player/lessonView.js): one page at a time, the map beside the words */
+.lesson {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 96vw);
+  height: min(820px, 94vh);
+  height: min(820px, 94dvh);
+  padding: 0;
+  overflow: hidden;
+}
+.lesson:not([open]) {
+  display: none;
+}
+.lesson-head,
+.lesson-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+}
+.lesson-head {
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+}
+.lesson-head h2 {
+  margin: 0.1rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.lesson-chapter {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.lesson-skip {
+  flex: none;
+  white-space: nowrap;
+}
+.lesson-foot {
+  border-top: 1px solid var(--border);
+}
+.lesson-foot .btn {
+  flex: none;
+  min-height: 44px;
+}
+.lesson-index {
+  flex: 0 1 18rem;
+  min-width: 0;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.lesson-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: 0.6rem 1.4rem;
+  align-items: start;
+}
+.lesson-words {
+  grid-column: 1;
+  font-size: 1.03rem;
+  line-height: 1.5;
+}
+.lesson-words p {
+  margin: 0 0 0.6rem;
+}
+.lesson-side {
+  grid-column: 1;
+}
+.lesson-board {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  overflow: visible;
+}
+.lesson-board .board-grid {
+  --cell-size: clamp(30px, min(calc(50vw / (var(--cols, 5) + 1)), calc((94vh - 260px) / var(--rows, 5))), 72px);
+}
+.lesson-sentence {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  background: var(--panel-alt);
+  font-size: 1.08rem;
+}
+.lesson .lie span {
+  text-decoration: line-through;
+  text-decoration-color: var(--danger);
+}
+.lesson .lie em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--danger);
+}
+.lesson-clues {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.lesson-clues li {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--border);
+  border-radius: 6px;
+}
+.lesson-clues li.used {
+  border-color: var(--accent);
+  background: var(--panel-alt);
+  font-weight: 600;
+}
+.lesson .gl-cast {
+  margin: 0;
+}
+.lesson .gl-cast .char-token {
+  position: static;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.lesson-legend {
+  margin: 0 0 0.8rem;
+}
+.gl-swatch.no {
+  background: var(--danger);
+  color: #fff;
+}
+/* the cells to look at: right, wrong, already taken */
+.lesson .board-cell.lesson-ok {
+  box-shadow:
+    inset 0 0 0 4px #2e9e5b,
+    inset 0 0 0 6px rgba(255, 255, 255, 0.6);
+}
+.lesson .board-cell.lesson-target {
+  outline: 3px dashed #f2b01e;
+  outline-offset: -5px;
+}
+.lesson .board-cell:is(.lesson-ok, .lesson-no, .lesson-rule)::after {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+.lesson .board-cell.lesson-ok::after {
+  content: "✓";
+  background: #2e9e5b;
+}
+.lesson .board-cell.lesson-no::after {
+  content: "×";
+  background: #b3261e;
+}
+.lesson .board-cell.lesson-rule::after {
+  content: "×";
+  background: #6d6256;
+}
+.lesson-quoted {
+  display: none;
+}
+/* where two trails come in from the same corner the name of the room would hide a number: the legend says it anyway */
+.lesson .clay-case .room-name {
+  display: none;
+}
+@media (max-width: 720px) {
+  .lesson-quoted {
+    display: grid;
+    margin: 0;
+  }
+  .lesson {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .lesson-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    justify-items: stretch;
+  }
+  .lesson-board,
+  .lesson-side,
+  .lesson-words {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .lesson-board .board-grid {
+    --cell-size: clamp(30px, min(calc((100vw - 60px) / (var(--cols, 5) + 1)), calc(46vh / var(--rows, 5))), 64px);
+  }
+  .lesson-foot {
+    gap: 0.4rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .lesson-foot .btn {
+    padding-inline: 0.7rem;
+  }
+}
+
+.lesson-plain .attack-layer {
+  display: none;
+}
+/* an idol that is only being talked about is there at once */
+.lesson .idol,
+.lesson .board-cell.mad {
+  animation: none;
+}
+.lesson .board-cell.mad {
+  box-shadow: inset 0 0 0 5px #7a3fae;
+}
+.lesson .gl-swatch.rule {
+  background: #6d6256;
+  border-color: #6d6256;
+  color: #fff;
+}

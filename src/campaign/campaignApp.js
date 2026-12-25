@@ -9,7 +9,9 @@ import * as campaignStore from "./campaignStore.js";
 import * as progressStore from "./progressStore.js";
 import * as statsStore from "./statsStore.js";
 import { summarizeCaseStats } from "./statsMath.js";
-import { applyClueLocks, caseStoryOf, finaleOf, isCampaignComplete } from "./campaignModel.js";
+import { lessonsFor } from "../lessons/index.js";
+import { lessonSeen, markLessonSeen } from "../storage/lessonStore.js";
+import { applyClueLocks, caseNumber, caseStoryOf, finaleOf, isCampaignComplete, isCaseUnlocked, numberedLabel } from "./campaignModel.js";
 import { renderIntroCard, renderOutro, renderFinale } from "./storyView.js";
 import { renderUnlockNote } from "./unlockNote.js";
 import { formatElapsed } from "../util/time.js";
@@ -180,9 +182,9 @@ async function showCampaignListView() {
   }
 }
 
-function caseStatusBadge(index, caseEntry, progressData) {
+function caseStatusBadge(unlocked, caseEntry, progressData) {
   if (progressData.completedCaseIds.includes(caseEntry.id)) return el("span", { class: "completed-badge", title: t("Completato") }, "✓");
-  if (index > progressData.unlockedCaseIndex) return el("span", { class: "muted" }, "🔒");
+  if (!unlocked) return el("span", { class: "muted" }, "🔒");
   return null;
 }
 
@@ -217,7 +219,7 @@ async function showCaseListView(campaignId) {
   // the list is drawn, so a slow or refused read never delays it).
   const statsLines = new Map();
   campaign.cases.forEach((c, index) => {
-    const unlocked = index <= progress.unlockedCaseIndex;
+    const unlocked = isCaseUnlocked(campaign, index, progress);
     const bestTime = progress.cases[c.id]?.bestTimeSeconds;
     const statsLine = el("span", { class: "meta case-stats hidden" });
     statsLines.set(c.id, statsLine);
@@ -225,8 +227,8 @@ async function showCaseListView(campaignId) {
       el("div", { class: "saved-row" }, [
         el("div", {}, [
           el("span", { class: "title" }, [
-            caseStatusBadge(index, c, progress),
-            ` ${index + 1}. ${c.label || c.puzzleId}`,
+            caseStatusBadge(unlocked, c, progress),
+            ` ${numberedLabel(campaign, index)}`,
             typeof bestTime === "number"
               ? el("span", { class: "best-time-badge", title: t("Miglior tempo") }, `⏱ ${formatElapsed(bestTime)}`)
               : null,
@@ -353,7 +355,7 @@ async function showGameView(campaignId, caseId) {
     caseErrorPanel.appendChild(el("p", { class: "violation" }, t("Questo caso non fa parte della campagna.")));
     return;
   }
-  if (index > progress.unlockedCaseIndex) {
+  if (!isCaseUnlocked(campaign, index, progress)) {
     clear(caseErrorPanel);
     caseErrorPanel.appendChild(
       el("p", { class: "violation" }, t("Questo caso è ancora bloccato: completa i casi precedenti per sbloccarlo."))
@@ -439,13 +441,25 @@ async function showGameView(campaignId, caseId) {
         .recordCaseSolved(currentUserState.uid, campaign.id, currentCase.id, { seconds: elapsedSeconds, hints: hintsUsed, checks })
         .catch((err) => console.warn("statistiche globali non registrate:", err));
       try {
-        await progressStore.markCaseCompleted(currentUserState.uid, campaign.id, currentCase.id, currentCaseIndex, elapsedSeconds);
+        await progressStore.markCaseCompleted(
+          currentUserState.uid,
+          campaign.id,
+          currentCase.id,
+          caseNumber(campaign, currentCaseIndex) - 1,
+          elapsedSeconds
+        );
         if (!progress.completedCaseIds.includes(currentCase.id)) progress.completedCaseIds.push(currentCase.id);
       } catch (err) {
         console.error(t("Impossibile registrare il completamento del caso:"), err);
       }
     },
   });
+  // The first time a case is opened its special rule is explained with an example (the prologue: the rules of every case).
+  const begin = async () => {
+    await teachCase(puzzle);
+    gameContentEl.classList.remove("hidden");
+    screen.start();
+  };
   if (intro && firstVisit) {
     gameContentEl.classList.add("hidden");
     storyHostEl.appendChild(
@@ -456,14 +470,27 @@ async function showGameView(campaignId, caseId) {
         onAction: () => {
           clear(storyHostEl);
           storyRereadEl.classList.remove("hidden");
-          gameContentEl.classList.remove("hidden");
-          screen.start();
+          begin();
         },
       })
     );
-  } else {
-    gameContentEl.classList.remove("hidden");
-    screen.start();
+  } else begin();
+}
+
+// Resolves once the window is closed (at once when there is nothing to teach, or it was already shown).
+async function teachCase(shownPuzzle) {
+  const { id } = currentCase;
+  if (progress.completedCaseIds.includes(id) || lessonSeen(campaign.id, id)) return;
+  const lessons = lessonsFor(shownPuzzle);
+  const guided = !!shownPuzzle.walkthrough?.guide;
+  if (!guided && lessons.length === 0) return;
+  gameContentEl.classList.add("hidden");
+  try {
+    const { openGuide, openLessons } = await import("../player/lessonView.js");
+    await (guided ? openGuide(shownPuzzle) : openLessons(lessons, { first: true }));
+    markLessonSeen(campaign.id, id);
+  } catch (err) {
+    console.warn("finestra della meccanica non mostrata:", err); // the case is played all the same
   }
 }
 

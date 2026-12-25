@@ -11,17 +11,12 @@ import { t } from "../../i18n/i18n.js";
 import { techniqueName } from "../techniques/names.js";
 import { describeClue } from "../../model/clueTypes.js";
 import { isOccupiable } from "../../model/grid.js";
-import { localRow, hasFloors, sectorIndexAlong } from "../../model/sectors.js";
+import { cellName } from "../../model/cellName.js";
 import { FREE_RULE } from "../../model/deductions.js";
 
 const key = ({ row, col }) => `${row}:${col}`;
 
-// A cell as the printed map labels it: R3 C5 (with the name of the floor in a building).
-export function cellName(puzzle, { row, col }) {
-  const grid = puzzle.grid;
-  const base = `R${localRow(grid, row) + 1} C${col + 1}`;
-  return hasFloors(grid) ? `${grid.sectors[sectorIndexAlong(grid, row)]?.name ?? ""} ${base}`.trim() : base;
-}
+export { cellName };
 
 function cellList(puzzle, cells) {
   const names = cells.map((cell) => cellName(puzzle, cell));

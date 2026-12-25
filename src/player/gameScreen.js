@@ -12,6 +12,7 @@ import { hasNotebook } from "../model/notebook.js";
 import { el, clear, qs, attachHoldToConfirm } from "../util/dom.js";
 import { renderRoomPanel } from "./roomPanel.js";
 import { walkthroughSteps } from "./walkthrough.js";
+import { lessonsFor } from "../lessons/index.js";
 import {
   handleCellTap,
   handleCellHold,
@@ -825,10 +826,23 @@ export function createGameScreen({
     cluesEl.before(el("button", { type: "button", class: "btn case-glossary-button", onClick: open }, t("📖 Glossario di questo caso")));
   }
 
+  // The special rules of this case explained with examples, whenever the player wants (src/lessons/).
+  function addLessonButton() {
+    const lessons = lessonsFor(puzzle);
+    if (!lessons.length || cluesEl.parentElement?.querySelector(".lesson-button")) return;
+    const open = () => import("./lessonView.js").then((m) => m.openLessons(lessons));
+    const names = lessons.map((l) => l.title).join(" + ");
+    cluesEl.before(el("button", { type: "button", class: "btn lesson-button", onClick: open }, t("🎓 Come funziona: {names}", { names })));
+  }
+
   // The solution told step by step, for the cases that carry it (not in the daily challenge).
+  // (a guided case, the prologue of a campaign, opens in the window of the lessons, with the rules before it)
   function addWalkthroughButton() {
     if (challenge || !walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".walkthrough-button")) return;
-    const open = () => import("./walkthroughView.js").then((m) => m.openWalkthrough(puzzle));
+    const open = () =>
+      puzzle.walkthrough.guide
+        ? import("./lessonView.js").then((m) => m.openGuide(puzzle))
+        : import("./walkthroughView.js").then((m) => m.openWalkthrough(puzzle));
     cluesEl.before(
       el(
         "button",
@@ -954,6 +968,7 @@ export function createGameScreen({
     renderBriefing();
     addGlossaryButton();
     addWalkthroughButton();
+    addLessonButton();
     addSummaryButton();
     addFillNotesButton();
     wireAidsToggle();

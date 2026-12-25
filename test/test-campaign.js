@@ -14,6 +14,9 @@ import {
   setFinale,
   finaleOf,
   isCampaignComplete,
+  isCaseUnlocked,
+  caseNumber,
+  numberedLabel,
   splitParagraphs,
   STORY_TEXT_MAX,
   STORY_LABEL_MAX,
@@ -411,6 +414,40 @@ export const tests = [
         ],
       };
       assert(validateCampaignShape(campaign).valid, "un finale a metà si può salvare");
+    },
+  },
+  {
+    name: "prologo: sempre aperto, non chiude il primo caso, e i progressi già fatti restano quelli",
+    fn: () => {
+      const cases = ["uno", "due", "tre"].map((id) => ({ id, label: id }));
+      const before = { cases };
+      const after = { cases: [{ id: "zero", label: "0. Prologo", prologue: true }, ...cases] };
+      const open = (campaign, progress) => campaign.cases.map((_, i) => isCaseUnlocked(campaign, i, progress));
+      const states = [
+        { unlockedCaseIndex: 0, completedCaseIds: [] },
+        { unlockedCaseIndex: 1, completedCaseIds: ["uno"] },
+        { unlockedCaseIndex: 2, completedCaseIds: ["uno", "due"] },
+        { unlockedCaseIndex: 3, completedCaseIds: ["uno", "due", "tre"] },
+      ];
+      states.forEach((progress, n) => {
+        const [prologue, ...rest] = open(after, progress);
+        assert(prologue, "il prologo è sempre aperto");
+        assertEqual(rest.join(), open(before, progress).join(), `stato ${n}: gli altri casi sono aperti come prima`);
+        assertEqual(open(before, progress).filter(Boolean).length, Math.min(n + 1, 3), `stato ${n}: aperti in ordine`);
+        assertEqual(isCampaignComplete(after, progress.completedCaseIds), isCampaignComplete(before, progress.completedCaseIds));
+      });
+      assert(!open(after, { unlockedCaseIndex: 0, completedCaseIds: ["zero"] })[2], "risolvere il prologo non apre il secondo caso");
+      assert(!isCampaignComplete({ cases: after.cases.slice(0, 1) }, ["zero"]), "il solo prologo non è una campagna");
+    },
+  },
+  {
+    name: "prologo: i numeri dei casi, senza ripetere quello scritto nel titolo",
+    fn: () => {
+      const campaign = {
+        cases: [{ label: "Prologo", prologue: true }, { label: "1. La locanda" }, { label: "Il mulino" }, { label: "", puzzleId: "p3" }],
+      };
+      assertEqual(campaign.cases.map((_, i) => caseNumber(campaign, i)).join(), "0,1,2,3");
+      assertEqual(campaign.cases.map((_, i) => numberedLabel(campaign, i)).join("|"), "0. Prologo|1. La locanda|2. Il mulino|3. p3");
     },
   },
 ];

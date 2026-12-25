@@ -4,7 +4,7 @@ import { t } from "../i18n/i18n.js";
 
 // A skyscraper of three floors of two rows each (the highest first); the map is the 6 rows of the three floors one under the other.
 const THREE_FLOORS = ["...", "...", "...", "...", "...", "..."];
-const FLOOR_NAMES = () => [t("Attico"), t("Primo piano"), t("Terra")];
+const FLOOR_NAMES = () => [t("Attico"), t("Primo piano"), t("Pianterreno")];
 // A train of two wagons of three columns (the map is 4 rows by 6 columns, the wagons side by side).
 const TWO_WAGONS = ["......", "......", "......", "......"];
 const WAGON_NAMES = () => [t("Merci"), t("Passeggeri")];

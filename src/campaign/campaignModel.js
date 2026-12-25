@@ -183,8 +183,34 @@ export function finaleOf(campaign) {
   return { prompt: clean(finale.prompt, FINALE_PROMPT_MAX), endings };
 }
 
+// (the prologue only teaches how to play: a campaign is over without it too)
 export function isCampaignComplete(campaign, completedCaseIds = []) {
-  return campaign.cases.length > 0 && campaign.cases.every((c) => completedCaseIds.includes(c.id));
+  const cases = campaign.cases.filter((c) => !c.prologue);
+  return cases.length > 0 && cases.every((c) => completedCaseIds.includes(c.id));
+}
+
+// Can the player open the case at `index`? Each one opens the next; the prologue (`prologue: true`, before the first case) is
+// always open and closes nothing. `unlockedCaseIndex` counts the cases without the prologue, so a campaign that gets one after
+// somebody has begun it stays exactly as open as it was.
+export function isCaseUnlocked(campaign, index, progress) {
+  const cases = campaign.cases;
+  if (cases[index].prologue || progress.completedCaseIds.includes(cases[index].id)) return true;
+  const place = caseNumber(campaign, index) - 1;
+  if (place <= (progress.unlockedCaseIndex || 0)) return true;
+  return !!cases[index - 1] && progress.completedCaseIds.includes(cases[index - 1].id);
+}
+
+// The number of a case in its campaign: 1, 2, 3… and 0 for the prologue.
+export function caseNumber(campaign, index) {
+  if (campaign.cases[index].prologue) return 0;
+  return campaign.cases.slice(0, index + 1).filter((c) => !c.prologue).length;
+}
+
+// The number and the name of a case, for a list: an author's label that already says its number is left as it is.
+export function numberedLabel(campaign, index) {
+  const { label, puzzleId } = campaign.cases[index];
+  const name = label || puzzleId;
+  return /^\d+\s*[.)]/.test(name) ? name : `${caseNumber(campaign, index)}. ${name}`;
 }
 
 // Paragraphs of an author's text: separated by blank lines. (Single line breaks

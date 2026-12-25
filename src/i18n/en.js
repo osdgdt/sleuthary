@@ -11,6 +11,7 @@ import medieval from "./en/medieval.js";
 import community from "./en/community.js";
 import reasoning from "./en/reasoning.js";
 import deductions from "./en/deductions.js";
+import lessons from "./en/lessons.js";
 
 export default {
   ...campaign,
@@ -23,4 +24,5 @@ export default {
   ...community,
   ...reasoning,
   ...deductions,
+  ...lessons,
 };

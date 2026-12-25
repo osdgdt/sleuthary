@@ -141,4 +141,5 @@ export default {
   "Invita (email Google)": "Invite (Google email)",
   "nome@gmail.com (facoltativo)": "name@gmail.com (optional)",
   Importa: "Import",
+  "il prologo può essere solo il primo caso.": "the prologue can only be the first case.",
 };

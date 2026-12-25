@@ -17,6 +17,7 @@ export const AREA_LOADERS = {
   community: () => import("./en/community.js"),
   reasoning: () => import("./en/reasoning.js"),
   deductions: () => import("./en/deductions.js"),
+  lessons: () => import("./en/lessons.js"),
 };
 
 const COMMON = ["ui", "clues", "medieval"];
@@ -28,17 +29,17 @@ const EXTRA = {
   // (the printed solution: its steps in words name the reasonings)
   "print.html": ["reasoning", "deductions"],
   // (publishing and opening a case by its code)
-  "player.html": ["community", "reasoning", "glossary", "tutorial"],
+  "player.html": ["community", "reasoning", "glossary", "tutorial", "lessons"],
   // (the list of the cases published by other players)
   "community.html": ["community"],
   // (the administrators' page: reports and what to do with them)
   "moderation.html": ["community"],
   "tutorial.html": ["tutorial"],
   "privacy.html": ["privacy"],
-  "campaign.html": ["campaign", "reasoning", "glossary", "tutorial"],
+  "campaign.html": ["campaign", "reasoning", "glossary", "tutorial", "lessons"],
   "campaign-editor.html": ["campaign"],
   // (the daily challenge is played with the hints, which name the reasoning)
-  "daily.html": ["reasoning", "glossary", "tutorial"],
+  "daily.html": ["reasoning", "glossary", "tutorial", "lessons"],
 };
 // pages that are known to need nothing else; any other name (a renamed page, a host that serves the home at "/")
 // gets every area, which is always correct

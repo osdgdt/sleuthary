@@ -252,7 +252,7 @@ function fingerprint(spec, caseSpec, pool) {
 
 // The library's spec format (tools/lib/author.mjs buildBase) from a campaign case: one language, zones that may carry
 // extra fields (the tide that sinks them…), mechanic fields on the grid, characters with a portrait (`look`).
-function baseOf(spec, c) {
+export function baseOf(spec, c) {
   const zoneName = (z) => (typeof z === "string" ? z : z.name);
   const lib = {
     map: c.map,
@@ -311,7 +311,7 @@ function baseOf(spec, c) {
 // the model's genders are "male" / "female": a spec may say "m" / "f"
 const GENDERS = { m: "male", f: "female" };
 
-function finish(spec, c, base, clues) {
+export function finish(spec, c, base, clues) {
   const puzzle = structuredClone(base);
   puzzle.author = spec.author ?? "Sleuthary";
   puzzle.difficulty = c.difficulty ?? spec.level;

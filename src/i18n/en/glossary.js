@@ -444,4 +444,5 @@ export default {
     "With the last step the character has entered another room: a minute before they were elsewhere.",
   "La casella è quella dove stava l'altra persona un minuto prima: si guarda la stessa casella sulle due mappe.":
     "The cell is where the other person stood a minute before: look at the same cell on the two maps.",
+  Pianterreno: "Ground floor",
 };
