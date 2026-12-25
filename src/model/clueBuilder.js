@@ -67,6 +67,9 @@ const WHERE = {
   ringMates: ["owner", "company"],
   litBy: ["owner", "target"],
   inPurple: ["owner", "company"],
+  gemsTaken: ["owner", "state"],
+  gemsMore: ["owner", "target"],
+  gemsFrom: ["owner", "target"],
   lightsSeen: ["owner", "company"],
   inSea: ["owner", "position"],
   onShip: ["owner", "position"],
@@ -115,6 +118,7 @@ const WHERE = {
   orClue: ["combine", "combine"],
   // qualcuno / un gruppo
   peopleCount: ["people", "count"],
+  gemsLeft: ["people", "count"],
   peopleAmong: ["people", "count"],
   peopleNear: ["people", "count"],
   peoplePerRoom: ["people", "count"],

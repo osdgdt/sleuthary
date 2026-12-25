@@ -25,6 +25,7 @@ import { FLOOR_ENTRIES } from "./examplesFloors.js";
 import { PIECE_ENTRIES } from "./examplesPieces.js";
 import { ROLE_ENTRIES } from "./examplesRoles.js";
 import { LIGHT_ENTRIES } from "./examplesLights.js";
+import { GEM_ENTRIES } from "./examplesGems.js";
 import { RING_ENTRIES } from "./examplesRings.js";
 import { TIDE_ENTRIES } from "./examplesTides.js";
 import { MATE_ENTRIES } from "./examplesMate.js";
@@ -33,6 +34,7 @@ import { setClay } from "../model/clay.js";
 import { TIMELINE_ENTRIES } from "./examplesTimeline.js";
 import { hasTimeline, momentAt, momentOf } from "../model/timeline.js";
 import { setLights } from "../model/lights.js";
+import { setGems } from "../model/gems.js";
 import { setRings } from "../model/rings.js";
 import { setZoneSinks } from "../model/tides.js";
 import { setMate } from "../model/mate.js";
@@ -102,6 +104,7 @@ export const FAMILIES = [
     title: () => t("Mare e navi"),
     blurb: () => t("Pirati: chi è in mare (su una nave o nell'Acqua) e chi è a terra."),
   },
+  { id: "gems", title: () => t("Corsa alle gemme"), blurb: () => t("Chi ha arraffato le gemme, quante, e a chi le ha soffiate.") },
   { id: "lights", title: () => t("Al buio"), blurb: () => t("Chi è illuminato da chi, e quante luci vede.") },
   { id: "mate", title: () => t("Scacco matto"), blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi.") },
   { id: "clay", title: () => t("Le orme"), blurb: () => t("Da dove parte la scia di ognuno, quanto è lunga e quali incrocia.") },
@@ -1333,6 +1336,7 @@ export const ENTRIES = [
   },
   ...PIECE_ENTRIES,
   ...LIGHT_ENTRIES,
+  ...GEM_ENTRIES,
   ...RING_ENTRIES,
   ...TIDE_ENTRIES,
   ...MATE_ENTRIES,
@@ -1386,6 +1390,7 @@ export function buildWorld(world, ownerKey = null) {
 
   if (world.lights) setLights(grid, world.lights);
   if (world.rings) setRings(grid, true);
+  if (world.gems) setGems(grid, true);
   if (world.clay) setClay(grid, world.clay);
   for (const [letter, sinks] of Object.entries(world.sinks ?? {})) setZoneSinks(grid, zones[letter].id, sinks);
   // A skyscraper: { sizes: [2, 2, 2], names: () => [...] } cuts the grid into floors (see model/sectors.js).

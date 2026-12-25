@@ -67,6 +67,7 @@ export function clumsy(clues) {
       if (sides.has(pair)) return "la stessa direzione detta due volte";
       sides.add(pair);
     }
+    if (k.negate && p.count > 0 && /^gems(Taken|Left)$/.test(k.type)) return "un «non esattamente» sulle gemme";
     if (k.negate && p.count > 2) return "un «non esattamente» che non dice niente";
   }
   return null;

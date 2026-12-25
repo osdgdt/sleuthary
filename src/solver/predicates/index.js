@@ -11,6 +11,7 @@ import { builders as placeNames } from "./placeNames.js";
 import { builders as floors } from "./floors.js";
 import { builders as sight } from "./sight.js";
 import { builders as lights } from "./lights.js";
+import { builders as gems } from "./gems.js";
 import { builders as rings } from "./rings.js";
 import { builders as tides } from "./tides.js";
 import { builders as timeline, timelineRules } from "./timeline.js";
@@ -47,6 +48,7 @@ const BUILDERS = {
   ...floors,
   ...sight,
   ...lights,
+  ...gems,
   ...rings,
   ...tides,
   ...timeline,
@@ -73,6 +75,8 @@ function nativeCountClue(clue, loose) {
     clue.type === "peoplePerRoom" ||
     clue.type === "countAndSelf" ||
     clue.type === "lightsSeen" ||
+    clue.type === "gemsTaken" ||
+    clue.type === "gemsLeft" ||
     clue.type === "ringMates" ||
     clue.type === "isletMates";
   if (!native) return null;

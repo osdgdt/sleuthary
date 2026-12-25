@@ -344,6 +344,44 @@
   filter: none !important;
 }
 
+/* The gem rush (player/gemsView.js): who grabbed each gem, and from where. Over the floor and the furniture, under people. */
+.board-grid.gem-case .board-cell {
+  position: relative;
+}
+.gem-mark {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.gem-taken,
+.gem-left {
+  inset: 3px;
+  border-radius: 8px;
+  border: 3px solid var(--gem, #8a8178);
+}
+.gem-taken {
+  background: color-mix(in srgb, var(--gem) 22%, transparent);
+}
+.gem-left {
+  border-style: dashed;
+}
+.gem-trail-h {
+  inset: calc(50% - 2px) -1px;
+  background: repeating-linear-gradient(90deg, var(--gem) 0 6px, transparent 6px 11px);
+}
+.gem-trail-v {
+  inset: -1px calc(50% - 2px);
+  background: repeating-linear-gradient(var(--gem) 0 6px, transparent 6px 11px);
+}
+.gem-case .gem-cell.x-mark::before,
+.gem-case .gem-cell.x-mark::after {
+  opacity: 0.4; /* an X says nobody stands there, but the gem still counts */
+}
+.gem-case .board-cell .char-token {
+  position: relative;
+  z-index: 2;
+}
+
 /* Cases in layers (player/ringsView.js): every ring a shade of its own, a thick line where the next ring in starts. */
 .board-grid.ring-case .board-cell {
   position: relative;

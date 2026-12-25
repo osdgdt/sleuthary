@@ -92,6 +92,9 @@ export const tests = [
       const renamed = JSON.parse(JSON.stringify(puzzle));
       renamed.characters.find((c) => c.isVictim).name = "Bianca";
       assert(has(asLibrary(renamed), /iniziare con la V/), "il nome della vittima deve iniziare con la V");
+      const known = houseRuleProblems(renamed, "en", { anyVictimName: true });
+      assert(!has(known, /iniziare con la V/), "un cast preso da un gioco o da un film tiene i suoi nomi");
+      assertEqual(known.length, asLibrary(renamed).length - 1, "le altre regole valgono lo stesso");
     },
   },
   {

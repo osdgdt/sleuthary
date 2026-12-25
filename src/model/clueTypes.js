@@ -11,6 +11,7 @@ import { PLACE_NAME_CLUES } from "./clues/placeNames.js";
 import { FLOOR_CLUES } from "./clues/floors.js";
 import { PIECE_CLUES } from "./clues/pieces.js";
 import { LIGHT_CLUES } from "./clues/lights.js";
+import { GEM_CLUES } from "./clues/gems.js";
 import { RING_CLUES } from "./clues/rings.js";
 import { TIDE_CLUES } from "./clues/tides.js";
 import { MATE_CLUES } from "./clues/mate.js";
@@ -56,6 +57,7 @@ export const CLUE_TYPES = {
   ...PLACE_NAME_CLUES,
   ...FLOOR_CLUES,
   ...LIGHT_CLUES,
+  ...GEM_CLUES,
   ...RING_CLUES,
   ...TIDE_CLUES,
   ...MATE_CLUES,

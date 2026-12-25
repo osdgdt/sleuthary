@@ -34,6 +34,7 @@ import { looseNumbers } from "../../model/clueTypes.js";
 // before that (mutualSupport). Types that count people (roomCount), that look at the whole scene (globalCount), or that
 // can only be judged when the board is complete (finishedBoard) have their own reasonings.
 import { buildPredicates } from "../predicates/index.js";
+import { hasGems, knowComers } from "../../model/gems.js";
 import { dependenciesOf } from "../predicates/dependencies.js";
 import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
 import { hasMate } from "../../model/mate.js";
@@ -315,7 +316,7 @@ function record(ctx, rec, technique, data) {
 const openReferences = (state, info, characterId) => [...info.dep.ids].filter((id) => id !== characterId && !state.confirmed.has(id));
 
 // ---- reasonings that read each cell against clues, with the others as placed --------------------------------------------
-function eliminateByEvaluation(ctx, state, rec, technique, select) {
+function eliminateByEvaluation(ctx, state, rec, technique, select, prepare = null) {
   const unplaced = unplacedCharacters(ctx, state);
   const isLast = unplaced.length === 1;
   let total = 0;
@@ -324,6 +325,7 @@ function eliminateByEvaluation(ctx, state, rec, technique, select) {
     const infos = select(character, unplaced);
     if (infos.length === 0) continue;
     const tentative = new Map(state.confirmed);
+    prepare?.(tentative, character, unplaced);
     const removed = [];
     const clueIds = new Set();
     for (const cell of state.domains.get(character.id)) {
@@ -747,7 +749,12 @@ const RUNNERS = {
   // are filtered by them as by any other clue.
   sceneUnary(ctx, state, rec) {
     const infos = ctx.infos.filter((i) => i.group === "finished");
-    return eliminateByEvaluation(ctx, state, rec, "sceneUnary", () => infos);
+    // (in a gem rush the rival for a gem is somebody else, in a cell they can still take)
+    const rivals = (tentative, character, unplaced) => {
+      const cells = new Set(unplaced.filter((c) => c !== character).flatMap((c) => state.domains.get(c.id).map(cellKey)));
+      knowComers(tentative, (row, col) => cells.has(row * 64 + col));
+    };
+    return eliminateByEvaluation(ctx, state, rec, "sceneUnary", () => infos, hasGems(ctx.puzzle.grid) ? rivals : null);
   },
 
   // The victim must share a room with exactly one other person. A cell for the victim is out when nobody else can still

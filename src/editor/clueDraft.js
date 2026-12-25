@@ -5,6 +5,7 @@
 //
 // Import order: clueTypes.js first (clues/shared.js and clueTypes.js import each other).
 import { hasLights } from "../model/lights.js";
+import { hasGems } from "../model/gems.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
@@ -105,6 +106,7 @@ export function typeIdsFor(characterId, puzzle = null) {
       (hasHiddenNames(puzzle) || !about(id, "placeNames")) &&
       (floors || !CLUE_TYPES[id].floors) &&
       (hasLights(puzzle.grid) || !CLUE_TYPES[id].lights) &&
+      (hasGems(puzzle.grid) || !CLUE_TYPES[id].gems) &&
       (hasRings(puzzle.grid) || !CLUE_TYPES[id].rings) &&
       (hasTides(puzzle.grid) || !CLUE_TYPES[id].tides) &&
       (hasMate(puzzle.grid) || !CLUE_TYPES[id].mate) &&

@@ -782,6 +782,13 @@ export default {
   "Le mie raccolte": "My collections",
   "La mia raccolta": "My collection",
   ...spoken,
+  "Corsa alle gemme": "Gem rush",
+  "Chi ha arraffato le gemme, quante, e a chi le ha soffiate.": "Who grabbed the gems, how many, and from whom.",
+  "Ogni gemma se la contendono in due: chi è nella sua riga e chi è nella sua colonna.":
+    "Two people compete for each gem: the one in its row and the one in its column.",
+  "La arraffa chi è a meno passi. I muri e i mobili non contano.":
+    "Whoever is fewer steps away grabs it. Walls and furniture do not matter.",
+  "A pari passi la gemma resta a terra.": "With the same steps the gem stays on the ground.",
   "Al buio": "In the dark",
   "Chi è illuminato da chi, e quante luci vede.": "Who is lit by whom, and how many lights they see.",
   "Al buio: le luci": "In the dark: the lights",

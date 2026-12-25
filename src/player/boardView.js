@@ -4,6 +4,7 @@
 import { portraitOf } from "../skin/paper/looks.js";
 import { renderBoard } from "../util/boardRender.js";
 import { paintLights } from "./lightsView.js";
+import { paintGems } from "./gemsView.js";
 import { paintRings } from "./ringsView.js";
 import { paintTides } from "./tidesView.js";
 import { paintMate } from "./mateView.js";
@@ -397,15 +398,21 @@ function placedCells(puzzle, state) {
   return placed;
 }
 
-// In the dark, everyone on the board lights the cells around them.
+// In the dark, everyone on the board lights the cells around them; in a gem rush, they grab the gems.
 function lightUp(container, puzzle, state) {
   const placed = [];
   for (let row = 0; row < puzzle.grid.size.rows; row++)
     for (let col = 0; col < puzzle.grid.size.cols; col++) {
       const character = puzzle.characters.find((c) => c.id === occupiedBy(state, row, col));
-      if (character && !character.isVictim) placed.push({ row, col, color: characterColor(character) });
+      if (character)
+        placed.push({ row, col, color: characterColor(character), id: character.id, name: character.name, dark: character.isVictim });
     }
-  paintLights(container, puzzle.grid, placed);
+  paintLights(
+    container,
+    puzzle.grid,
+    placed.filter((p) => !p.dark)
+  );
+  paintGems(container, puzzle.grid, placed);
 }
 
 function updateBoard(container, board, puzzle, state, selectedId) {

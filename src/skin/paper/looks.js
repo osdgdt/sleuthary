@@ -4,6 +4,7 @@
 import { characterIcon } from "../../model/icons.js";
 import { isSafeColor } from "../../util/safe.js";
 import { frame } from "./characters.js";
+import { HEADS, MORE_ACCESSORIES, MORE_HAIR } from "./looksParts.js";
 
 const HAIR = {
   bald: () => ["", ""],
@@ -15,6 +16,7 @@ const HAIR = {
     "",
     `<path d="M18 27c-3-4-1-8 2-9-1-5 3-8 7-7 2-4 8-4 11-1 5-1 8 3 7 7 3 2 3 7 0 10-1-6-4-8-6-7-2-3-6-3-8-1-3-2-7-1-8 2-2 0-4 2-5 6Z" fill="${c}"/>`,
   ],
+  ...MORE_HAIR,
   long: (c) => [
     `<path d="M17 27C15 12 24 8 32 8s17 4 15 19c0 10 2 18 5 24H12c3-6 5-14 5-24Z" fill="${c}"/>`,
     `<path d="M19.5 25C22 13 42 13 44.5 25 40 19 36 17 33 15c-3 5-8 9-13.5 10Z" fill="${c}"/>`,
@@ -22,6 +24,7 @@ const HAIR = {
 };
 
 const ACCESSORY = {
+  ...MORE_ACCESSORIES,
   // the two little trumpet ears of an ogre, in the colour of the accessory (the skin's, usually)
   trumpetEars: (c) =>
     `<g fill="${c}" stroke="rgba(0,0,0,.3)"><path d="M20 19l-8-7 1.5-4 5 3 6 4Z"/><ellipse cx="13" cy="9.5" rx="4" ry="2.6" transform="rotate(35 13 9.5)"/><path d="M44 19l8-7-1.5-4-5 3-6 4Z"/><ellipse cx="51" cy="9.5" rx="4" ry="2.6" transform="rotate(-35 51 9.5)"/></g>`,
@@ -52,14 +55,18 @@ const ACCESSORY = {
 
 const colour = (value, fallback) => (isSafeColor(value) ? value : fallback);
 
+// `look`: { hair, hairColor, skin, outfit?, head?, accessoryColor?, accessories: [name | [name, colour]] }.
 function drawLook(look) {
   const style = Object.hasOwn(HAIR, look.hair) ? look.hair : "short";
   const [back, front] = HAIR[style](colour(look.hairColor, "#2f2420"));
+  const skin = colour(look.skin, "#fbd9b8");
+  const head = Object.hasOwn(HEADS, look.head) ? HEADS[look.head](skin) : "";
   const extra = (Array.isArray(look.accessories) ? look.accessories : [])
-    .filter((name) => Object.hasOwn(ACCESSORY, name))
-    .map((name) => ACCESSORY[name](colour(look.accessoryColor, "#5b4a8a")))
+    .map((item) => (Array.isArray(item) ? item : [item, look.accessoryColor]))
+    .filter(([name]) => Object.hasOwn(ACCESSORY, name))
+    .map(([name, own]) => ACCESSORY[name](colour(own, "#5b4a8a")))
     .join("");
-  return frame(extra, { skin: colour(look.skin, "#fbd9b8"), back, front, body: colour(look.outfit, "currentColor") });
+  return frame(extra, { skin, back, front: head || front, face: !head, body: colour(look.outfit, "currentColor") });
 }
 
 export function portraitOf(character) {

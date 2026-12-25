@@ -255,7 +255,7 @@ export function proposeClueSet(
   const level = MODES[mode] ? mode : "medium"; // the level the set is judged against
   const hasVictim = puzzle.characters.some((c) => c.isVictim);
   const dropVictim = victimFree && hasVictim;
-  const view = dropVictim ? withoutVictim(puzzle) : JSON.parse(JSON.stringify(puzzle));
+  const view = dropVictim && !puzzle.grid.gems ? withoutVictim(puzzle) : JSON.parse(JSON.stringify(puzzle));
   const viewMap = dropVictim ? new Map([...fullMap].filter(([id]) => view.characters.some((c) => c.id === id))) : fullMap;
 
   // clues already in the case: kept (those about the victim are left out of the search view: it has no victim)

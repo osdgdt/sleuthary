@@ -112,6 +112,18 @@ export default {
   "Sta in una casella lungo il bordo della mappa.": "They are on a cell along the edge of the map.",
   "Sta nello strato {n}, contando dal bordo.": "They are in layer {n}, counting from the edge.",
   "Nel suo strato, senza contare {name}, il numero di persone è {n}.": "The number of people in their layer, not counting {name}, is {n}.",
+  "Ogni gemma va a chi è a meno passi, fra la persona della sua riga e quella della sua colonna.":
+    "Each gem goes to whoever is fewer steps away, between the person in its row and the one in its column.",
+  "Ogni gemma della sua riga e della sua colonna è finita a un altro, o è rimasta a terra.":
+    "Every gem in their row and column went to somebody else, or stayed on the ground.",
+  "Il numero di gemme che ha preso, fra quelle della sua riga e della sua colonna, è {n}.":
+    "The number of gems they took, among those in their row and column, is {n}.",
+  "Conta le sue gemme e quelle di {v}: le sue sono di più, anche di una sola.":
+    "Count their gems and those of {v}: theirs are more, even by just one.",
+  "Una gemma era contesa fra loro due, una persona nella riga e l'altra nella colonna: {v} era a più passi e l'ha persa.":
+    "The two of them were rivals for a gem, one in its row and the other in its column: {v} was more steps away and lost it.",
+  "Il numero di gemme rimaste a terra è {n}: le due persone che se le contendevano erano a pari passi.":
+    "The number of gems left on the ground is {n}: the two rivals for them were the same number of steps away.",
   "Sulla sua casella non arriva la luce di nessun altro.": "Nobody else's light reaches their cell.",
   "Il numero di luci degli altri che arrivano sulla sua casella è {n}.":
     "The number of other people's lights that reach their cell is {n}.",

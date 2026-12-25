@@ -56,6 +56,7 @@ const LOCAL_TYPES = new Set([
   "floorOrder",
   "zoneOrder",
   "litBy",
+  "gemsFrom",
   "onRing",
   "underAt",
   "timeSectorRule",

@@ -3,6 +3,7 @@
 import { t } from "../i18n/i18n.js";
 import { sealedCells } from "../model/grid.js";
 import { hasLights } from "../model/lights.js";
+import { hasGems } from "../model/gems.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
@@ -105,6 +106,16 @@ export function caseMechanics(puzzle) {
       lines: [
         t("La mappa è fatta di anelli, uno dentro l'altro: lo strato più esterno è il bordo, il cuore sta al centro."),
         t("«Più dentro» vuol dire più vicino al cuore. Gli strati non sono le stanze: li attraversano."),
+      ],
+    });
+  if (hasGems(grid))
+    found.push({
+      id: "gems",
+      title: t("Corsa alle gemme"),
+      lines: [
+        t("Ogni gemma se la contendono in due: chi è nella sua riga e chi è nella sua colonna."),
+        t("La arraffa chi è a meno passi. I muri e i mobili non contano."),
+        t("A pari passi la gemma resta a terra."),
       ],
     });
   if (hasLights(grid))

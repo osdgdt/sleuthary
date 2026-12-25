@@ -238,7 +238,6 @@ export default {
     "The Idol must be seen by Ben (row 3, column 1) and by Clara (row 1, column 3), but not by Alice. The row of one and the column of the other: R1 C1 or R3 C3, where the lamp is. It is in {idol}.",
   "Alla vittima resta {v}, nello Studio. Con lei c'è solo Bruno: è lui l'assassino.":
     "The victim is left with {v}, in the Study. Only Ben is there too: he is the murderer.",
-  "Le gemme": "The gems",
   "Ognuno ha una luce": "Everybody has a light",
   "È buio, e ogni sospettato ha una luce che illumina le caselle intorno a lui, a un passo di distanza, anche in diagonale.":
     "It is dark, and every suspect has a light that lights the cells around them, one step away, diagonally too.",

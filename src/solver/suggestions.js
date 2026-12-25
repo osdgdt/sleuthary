@@ -8,6 +8,7 @@ import { CLUE_TYPES } from "../model/clueTypes.js";
 import { objectTypeTargetId, objectCategoryTargetId, OBJECT_CATEGORIES, OBJECT_TYPES, carPartOf } from "../model/icons.js";
 import { hasSeals, sealedCells } from "../model/grid.js";
 import { hasLights } from "../model/lights.js";
+import { hasGems } from "../model/gems.js";
 import { hasRings } from "../model/rings.js";
 import { hasTides } from "../model/tides.js";
 import { hasMate } from "../model/mate.js";
@@ -142,6 +143,7 @@ export function suggestClues(puzzle, placementMap, { ownerId, limit = 3000, maxE
     if (!hasFloors(puzzle.grid) && def.floors) continue;
     // the clues about lights only in the dark
     if (!hasLights(puzzle.grid) && def.lights) continue;
+    if (!hasGems(puzzle.grid) && def.gems) continue;
     if (!hasRings(puzzle.grid) && def.rings) continue;
     if (!hasTides(puzzle.grid) && def.tides) continue;
     if (!hasMate(puzzle.grid) && def.mate) continue;

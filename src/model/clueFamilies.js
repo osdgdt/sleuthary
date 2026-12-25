@@ -104,6 +104,12 @@ export const CLUE_FAMILIES = [
     types: ["litBy", "inPurple", "lightsSeen"],
   },
   {
+    id: "gems",
+    title: () => t("Corsa alle gemme"),
+    blurb: () => t("Chi ha arraffato le gemme, quante, e a chi le ha soffiate."),
+    types: ["gemsTaken", "gemsMore", "gemsFrom", "gemsLeft"],
+  },
+  {
     id: "mate",
     title: () => t("Scacco matto"),
     blurb: () => t("Chi tiene sotto tiro chi, come i pezzi degli scacchi."),

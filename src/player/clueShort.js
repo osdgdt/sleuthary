@@ -125,6 +125,7 @@ const whereNote = (p, puzzle) =>
 
 const RING_NOTE = () => t("Gli strati sono gli anelli della mappa: il primo è il bordo, l'ultimo il centro.");
 const LIGHT_NOTE = () => t("Ogni luce illumina le caselle vicine, anche in diagonale, ma non passa i muri.");
+const GEM_NOTE = () => t("Ogni gemma va a chi è a meno passi, fra la persona della sua riga e quella della sua colonna.");
 const TRAIL_NOTE = () => t("La scia è la strada fatta dal bordo della mappa fino alla sua casella.");
 
 const relation = (table, p, puzzle) => table[p.relation]?.(targetLabel(puzzle, p.targetId));
@@ -221,6 +222,24 @@ const SHORT = {
   ringMates: (p, puzzle, clue) => [
     t("Nel suo strato, senza contare {name}, il numero di persone è {n}.", { n: numberOf(p), name: speaker(puzzle, clue) }),
     RING_NOTE(),
+  ],
+  gemsTaken: (p) => [
+    numberOf(p) === 0
+      ? t("Ogni gemma della sua riga e della sua colonna è finita a un altro, o è rimasta a terra.")
+      : t("Il numero di gemme che ha preso, fra quelle della sua riga e della sua colonna, è {n}.", { n: numberOf(p) }),
+    GEM_NOTE(),
+  ],
+  gemsMore: (p, puzzle) => [
+    t("Conta le sue gemme e quelle di {v}: le sue sono di più, anche di una sola.", { v: targetLabel(puzzle, p.targetId) }),
+    GEM_NOTE(),
+  ],
+  gemsFrom: (p, puzzle) => [
+    t("Una gemma era contesa fra loro due, una persona nella riga e l'altra nella colonna: {v} era a più passi e l'ha persa.", {
+      v: targetLabel(puzzle, p.targetId),
+    }),
+  ],
+  gemsLeft: (p) => [
+    t("Il numero di gemme rimaste a terra è {n}: le due persone che se le contendevano erano a pari passi.", { n: numberOf(p) }),
   ],
   lightsSeen: (p) => [
     numberOf(p) === 0

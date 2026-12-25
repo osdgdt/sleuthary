@@ -158,38 +158,49 @@ export default {
     "Ben is east of Clara: she is in column 3 and he is in column 4. Clara is in {c}, Ben in {b}.",
   "Valerio, il derubato, dev'essere con una sola persona. Nella colonna 1 può stare in R1 C1, in Cucina da solo, o in R3 C1, nello Studio con Anna: è in {v}. Allora Bruno è in {b} e Carla in {c}. La ladra è Anna.":
     "Victor, who was robbed, must be with just one person. In column 1 he can be in R1 C1, alone in the Kitchen, or in R3 C1, in the Study with Alice: he is in {v}. Then Ben is in {b} and Clara in {c}. The thief is Alice.",
-  "Chi sta su una gemma ce l'ha in mano": "Whoever stands on a gem is holding it",
-  "Sulla mappa ci sono delle gemme. Non sono ostacoli: ci si può stare sopra.":
-    "There are gems on the map. They are not obstacles: people can stand on them.",
-  "Chi sta su una casella con una gemma la tiene in mano. Una gemma può anche restare a terra, senza nessuno.":
-    "Whoever is on a cell with a gem is holding it. A gem can also stay on the ground, with nobody.",
-  "Qui Anna ha una gemma. Bruno no: è solo lì vicino.": "Here Alice has a gem. Ben doesn't: he is just close by.",
-  "Si trova su una gemma": "Is on a gem",
-  "Le gemme sono tre: senza altri indizi, ognuna può essere la sua.": "There are three gems: without other clues, any of them can be hers.",
-  "Accanto a una gemma": "Next to a gem",
-  "«Accanto» vuol dire sopra, sotto, a destra o a sinistra di una gemma, nella stessa stanza. Mai in diagonale, e mai oltre un muro.":
-    "«Next to» means above, below, to the right or to the left of a gem, in the same room. Never diagonally, and never beyond a wall.",
-  "R1 C3 è vicina alla gemma di R1 C2, ma in un'altra stanza: non vale.":
-    "R1 C3 is close to the gem in R1 C2, but in another room: it doesn't count.",
-  "Nella riga o nella colonna di una gemma": "In the row or the column of a gem",
-  "Qui i muri non contano: basta che nella sua riga ci sia una gemma, anche lontana. Vale anche se la gemma è proprio sotto di lei.":
-    "Here walls make no difference: it is enough that there is a gem in her row, even far away. It counts even if the gem is right under her.",
-  "L'unica riga senza gemme è la 3.": "The only row with no gems is row 3.",
-  "Quante persone hanno una gemma": "How many people have a gem",
-  "Un indizio può dire quante persone hanno una gemma, senza dire chi. Conta le gemme con qualcuno sopra, non quelle a terra.":
-    "A clue can say how many people have a gem, without saying who. Count the gems with somebody on them, not the ones on the ground.",
-  "Qui le persone con una gemma sono esattamente una, ed è Bruno. Anna può stare ovunque, ma non sulle altre gemme.":
-    "Here the people with a gem are exactly one, and it is Ben. Alice can be anywhere, but not on the other gems.",
-  "Anna ha una gemma in mano: è in {a}.": "Alice is holding a gem: she is in {a}.",
-  "È in Cucina, dove c'è una gemma sola: {a}.": "She is in the Kitchen, where there is only one gem: {a}.",
-  "Nella riga di Bruno non ci sono gemme: è la riga 3. In R3 C3 c'è il tavolo e la colonna 2 è di Anna: è in {b}.":
-    "There are no gems in Ben's row: it is row 3. In R3 C3 there is the table and column 2 is Alice's: he is in {b}.",
-  "Carla è accanto a una gemma, nella stessa stanza. Le righe 1 e 3 e la colonna 2 sono occupate: resta {c}, accanto alla gemma di R2 C4.":
-    "Clara is next to a gem, in the same room. Rows 1 and 3 and column 2 are taken: {c} is left, next to the gem in R2 C4.",
-  "Controllo: nella riga 2 c'è la gemma di R2 C4. L'indizio di Carla torna.":
-    "Check: in row 2 there is the gem in R2 C4. Clara's clue fits.",
-  "Valerio, il derubato, è nella riga 4, nello Studio, e con lui c'è una sola persona: il ladro. Anna è in Cucina e Carla in Salotto, quindi è Bruno: è nello Studio anche lui, in {b}. La colonna 1 è sua: Valerio è in {v}.":
-    "Victor, who was robbed, is in row 4, in the Study, and just one person is with him: the thief. Alice is in the Kitchen and Clara in the Lounge, so it is Ben: he is in the Study too, in {b}. Column 1 is his: Victor is in {v}.",
+  "Ogni gemma ha due rivali": "Every gem has two rivals",
+  "In ogni riga e in ogni colonna c'è una persona sola. Quindi ogni gemma se la contendono in due: chi è nella sua riga e chi è nella sua colonna.":
+    "Every row and every column holds just one person. So two people compete for each gem: the one in its row and the one in its column.",
+  "La arraffa chi è a meno passi. Qui Anna è a un passo dalla gemma, Bruno a due: la gemma è di Anna.":
+    "Whoever is fewer steps away grabs it. Here Alice is one step from the gem and Ben is two: the gem is Alice's.",
+  "Quando ci sono tutti e due, la mappa colora la gemma e la strada di chi l'ha presa.":
+    "When both of them are there, the map colours the gem and the path of whoever took it.",
+  "I muri e i mobili non contano": "Walls and furniture do not matter",
+  "Si contano solo i passi, in linea retta. Anna è in un'altra stanza e c'è un tavolo in mezzo: a due passi vince lei, perché Bruno è a tre.":
+    "Only the steps count, in a straight line. Alice is in another room with a table in between: at two steps she wins, because Ben is three away.",
+  "Chi sta proprio sulla gemma è a zero passi: è sua di sicuro.":
+    "Whoever stands right on the gem is zero steps away: it is certainly theirs.",
+  "A pari passi resta a terra": "With the same steps it stays on the ground",
+  "Anna e Bruno sono tutti e due a un passo: nessuno la prende, e la gemma resta lì.":
+    "Alice and Ben are both one step away: nobody takes it, and the gem stays there.",
+  "Gioca anche la vittima: può arraffare una gemma come gli altri.": "The victim plays too, and can grab a gem like the others.",
+  "Quante gemme ha arraffato": "How many gems they grabbed",
+  "Bruno è a due passi dalla gemma, nella sua colonna. Per prenderla, Anna dev'essere nella riga 2, a un passo solo.":
+    "Ben is two steps from the gem, in its column. To take it, Alice must be in row 2, just one step away.",
+  "In R2 C4 sarebbe a due passi anche lei: la gemma resterebbe a terra.":
+    "In R2 C4 she would be two steps away as well: the gem would stay on the ground.",
+  "A mani vuote": "Empty-handed",
+  "È il contrario: basta che di ogni gemma lei non sia la più vicina. Anche a pari passi resta senza.":
+    "It is the opposite: she must not be the closest to any gem. With the same steps she gets nothing either.",
+  "Bruno è a due passi. Le uniche caselle da escludere sono R2 C1 e R2 C3: lì sarebbe a un passo, e la prenderebbe lei.":
+    "Ben is two steps away. The only cells to rule out are R2 C1 and R2 C3: there she would be one step away, and the gem would be hers.",
+  "Ha soffiato una gemma a qualcuno": "Snatched a gem from somebody",
+  "Dice due cose insieme: la gemma se la contendevano proprio loro due, e Anna era a meno passi.":
+    "It says two things at once: the two of them were the rivals for that gem, and Alice was fewer steps away.",
+  "Bruno è nella riga della gemma, a due passi. Anna dev'essere nella sua colonna, a un passo.":
+    "Ben is in the gem's row, two steps away. Alice must be in its column, one step away.",
+  "Ha più gemme di un altro": "Has more gems than somebody",
+  "Si contano le gemme di tutti e due. Bruno ne ha già una: è proprio lì sopra.":
+    "Count the gems of both. Ben already has one: he is standing right on it.",
+  "Per averne di più, Anna deve arraffare le altre due. In R3 C3 e in R4 C2 sono tutte e due a un passo da lei.":
+    "To have more, Alice must grab the other two. In R3 C3 and in R4 C2 both are one step away from her.",
+  "Anna è accanto alla pianta, nello Studio: {a}.": "Alice is next to the plant, in the Study: {a}.",
+  "In R3 C1 avrebbe due gemme a un passo, e nessuno può essere più vicino. A terra non ne è rimasta nessuna, quindi le avrebbe prese tutte e due. Ma ne ha una sola: è in {a}.":
+    "In R3 C1 she would have two gems one step away, and nobody could be closer. None was left on the ground, so she would have taken both. But she has just one: she is in {a}.",
+  "Nella colonna di Anna c'è la gemma di R3 C2, a un passo da lei. L'ha soffiata a Bruno: lui è nella riga 3, in Salotto, a più di un passo. In R3 C3 sarebbero pari: è in {b}.":
+    "In Alice's column there is the gem in R3 C2, one step from her. She snatched it from Ben: he is in row 3, in the Lounge, more than one step away. In R3 C3 they would be even: he is in {b}.",
+  "Restano le righe 1 e 2 e le colonne 1 e 3. In R2 C3 c'è il tavolo: uno è in R1 C3, l'altro in R2 C1. Il derubato dev'essere con una persona: è in {v}, in Salotto con Bruno. Carla è in {c}, e il ladro è Bruno.":
+    "Rows 1 and 2 and columns 1 and 3 are left. In R2 C3 there is the table: one is in R1 C3, the other in R2 C1. Whoever was robbed must be with one person: he is in {v}, in the Lounge with Ben. Clara is in {c}, and the thief is Ben.",
   Bosco: "Woods",
   Faro: "Lighthouse",
   Porto: "Harbour",

@@ -1,6 +1,6 @@
-// The seals, the thefts and the gems: rules about who shares a room, or stands on what. Taught with little maps.
+// The seals and the thefts: rules about who shares a room. Taught with little maps.
 import { t } from "../i18n/i18n.js";
-import { HOME, NOT, THREE, beside, compass, inRoom, onA } from "./shared.js";
+import { HOME, THREE, compass, inRoom, onA } from "./shared.js";
 
 const temple = {
   map: ["AAAB", "AABB", "CCBB", "CCDD"],
@@ -144,102 +144,6 @@ export const theft = {
         text: () =>
           t(
             "Valerio, il derubato, dev'essere con una sola persona. Nella colonna 1 può stare in R1 C1, in Cucina da solo, o in R3 C1, nello Studio con Anna: è in {v}. Allora Bruno è in {b} e Carla in {c}. La ladra è Anna."
-          ),
-      },
-    ],
-  },
-};
-
-const mine = {
-  ...HOME,
-  objects: [
-    { type: "gem", at: [0, 1] },
-    { type: "gem", at: [1, 3] },
-    { type: "gem", at: [3, 0] },
-    { type: "table", at: [2, 2] },
-  ],
-};
-const inLine = (of, axis, more) => ({ of, type: "sharesWith", params: { axis, targetId: "@t:gem", relation: "same" }, ...more });
-
-export const gems = {
-  id: "gems",
-  title: () => t("Le gemme"),
-  pages: [
-    {
-      title: () => t("Chi sta su una gemma ce l'ha in mano"),
-      text: () => [
-        t("Sulla mappa ci sono delle gemme. Non sono ostacoli: ci si può stare sopra."),
-        t("Chi sta su una casella con una gemma la tiene in mano. Una gemma può anche restare a terra, senza nessuno."),
-        t("Qui Anna ha una gemma. Bruno no: è solo lì vicino."),
-      ],
-      world: { ...mine, cast: { a: { at: [0, 1] }, b: { at: [1, 2] } } },
-    },
-    {
-      title: () => t("Si trova su una gemma"),
-      text: () => [t("Le gemme sono tre: senza altri indizi, ognuna può essere la sua.")],
-      world: { ...mine, cast: {} },
-      clue: onA("a", "gem"),
-    },
-    {
-      title: () => t("Accanto a una gemma"),
-      text: () => [
-        t(
-          "«Accanto» vuol dire sopra, sotto, a destra o a sinistra di una gemma, nella stessa stanza. Mai in diagonale, e mai oltre un muro."
-        ),
-        t("R1 C3 è vicina alla gemma di R1 C2, ma in un'altra stanza: non vale."),
-      ],
-      world: { ...mine, cast: {} },
-      clue: beside("a", "gem"),
-    },
-    {
-      title: () => t("Nella riga o nella colonna di una gemma"),
-      text: () => [
-        t(
-          "Qui i muri non contano: basta che nella sua riga ci sia una gemma, anche lontana. Vale anche se la gemma è proprio sotto di lei."
-        ),
-        t("L'unica riga senza gemme è la 3."),
-      ],
-      world: { ...mine, cast: {} },
-      clue: inLine("a", "row"),
-    },
-    {
-      title: () => t("Quante persone hanno una gemma"),
-      text: () => [
-        t("Un indizio può dire quante persone hanno una gemma, senza dire chi. Conta le gemme con qualcuno sopra, non quelle a terra."),
-        t("Qui le persone con una gemma sono esattamente una, ed è Bruno. Anna può stare ovunque, ma non sulle altre gemme."),
-      ],
-      world: { ...mine, cast: { b: { at: [1, 3] } } },
-      clue: { of: "a", type: "peopleCount", params: { count: 1, axis: "anywhere", property: "sittingOn", objectTypeId: "gem" } },
-    },
-  ],
-  example: {
-    story: "theft",
-    world: mine,
-    solution: { a: [0, 1], b: [2, 0], c: [1, 2], v: [3, 3] },
-    clues: [onA("a", "gem"), inRoom("a", "A"), inLine("b", "row", NOT), beside("c", "gem"), inLine("c", "row")],
-    steps: [
-      { uses: [0], about: ["a"], text: () => t("Anna ha una gemma in mano: è in {a}.") },
-      { uses: [1], about: ["a"], text: () => t("È in Cucina, dove c'è una gemma sola: {a}.") },
-      {
-        uses: [2],
-        about: ["b"],
-        text: () => t("Nella riga di Bruno non ci sono gemme: è la riga 3. In R3 C3 c'è il tavolo e la colonna 2 è di Anna: è in {b}."),
-      },
-      {
-        uses: [3],
-        about: ["c"],
-        text: () =>
-          t(
-            "Carla è accanto a una gemma, nella stessa stanza. Le righe 1 e 3 e la colonna 2 sono occupate: resta {c}, accanto alla gemma di R2 C4."
-          ),
-      },
-      { uses: [4], about: [], text: () => t("Controllo: nella riga 2 c'è la gemma di R2 C4. L'indizio di Carla torna.") },
-      {
-        uses: ["rule"],
-        about: ["b", "v"],
-        text: () =>
-          t(
-            "Valerio, il derubato, è nella riga 4, nello Studio, e con lui c'è una sola persona: il ladro. Anna è in Cucina e Carla in Salotto, quindi è Bruno: è nello Studio anche lui, in {b}. La colonna 1 è sua: Valerio è in {v}."
           ),
       },
     ],

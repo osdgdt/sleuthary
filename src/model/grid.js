@@ -44,6 +44,7 @@ export function resizeGrid(grid, rows, cols) {
     syncFloorPadding(resized, floorPadding(grid)); // the empty cells of the narrow floors follow the new shape
   }
   if (grid.lights) resized.lights = { ...grid.lights };
+  if (grid.gems) resized.gems = true;
   if (grid.rings) resized.rings = true;
   if (grid.mate) resized.mate = true;
   if (grid.clay) resized.clay = grid.clay;

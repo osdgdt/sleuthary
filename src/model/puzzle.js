@@ -1,4 +1,5 @@
 import { lightProblems } from "./lights.js";
+import { gemProblems } from "./gems.js";
 import { makeId } from "../util/id.js";
 import { createGrid, isOccupiable, isSealKind } from "./grid.js";
 import { isEdgeObjectType, isObjectTypeTarget } from "./icons.js";
@@ -460,6 +461,7 @@ export function validatePuzzleShape(puzzle) {
   errors.push(...roleProblems(puzzle));
   errors.push(...terrainProblems(puzzle));
   errors.push(...lightProblems(puzzle.grid));
+  errors.push(...gemProblems(puzzle.grid));
   errors.push(...placeNameProblems(puzzle));
   errors.push(...(puzzle.grid?.size ? sectorProblems(puzzle.grid) : []));
   errors.push(...(puzzle.grid?.size ? timelineProblems(puzzle) : []));

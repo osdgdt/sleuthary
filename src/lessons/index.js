@@ -2,7 +2,6 @@
 // button above the clues shows them); the pages are loaded when the window opens (player/lessonView.js).
 import { caseMechanics } from "../player/caseMechanics.js";
 import { hasForged } from "../model/notebook.js";
-import { t } from "../i18n/i18n.js";
 
 const LOADERS = {
   basics: () => import("./basics.js").then((m) => m.default),
@@ -18,7 +17,7 @@ const LOADERS = {
   tides: () => import("./tides.js").then((m) => m.default),
   seals: () => import("./rooms.js").then((m) => m.seals),
   theft: () => import("./rooms.js").then((m) => m.theft),
-  gems: () => import("./rooms.js").then((m) => m.gems),
+  gems: () => import("./gems.js").then((m) => m.default),
 };
 export const LESSON_IDS = Object.keys(LOADERS);
 export const loadLesson = (id) => LOADERS[id]();
@@ -28,7 +27,6 @@ export function lessonsFor(puzzle) {
   const found = caseMechanics(puzzle)
     .map(({ id, title }) => (id === "notebook" && hasForged(puzzle.grid) ? { id: "forged", title } : { id, title }))
     .filter(({ id }) => id in LOADERS);
-  if (puzzle.grid.objects.some((o) => o.typeId === "gem")) found.push({ id: "gems", title: t("Le gemme") });
   const theft = found.filter((l) => l.id === "theft");
   const rules = found.filter((l) => l.id !== "theft");
   return rules.length ? [...rules, ...theft] : [];

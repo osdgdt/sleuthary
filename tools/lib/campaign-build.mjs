@@ -22,6 +22,7 @@
 //   the mechanic in each case and, for each level, as many clues per suspect as the books have.
 //   `mechanicObjects` (on the spec): object types that ARE the mechanic (["gem"] for a game of gem grabbing): a clue that speaks
 //   of them counts as a clue of the mechanic, always allowed and counted for `minMechanic`.
+//   `anyVictimName: true` (on the spec): the cast is a known one (a game, a film), so the victim's name need not start with V.
 //   `reveals` (on the last case, usually): n of its mechanic clues are hidden until the named earlier case is solved.
 // The mechanics that are a RULE rather than clue types need a little more in the case spec:
 //   - hidden idol (`grid.idol: true`): `idol: [row, col]`, an empty cell; whoever stands in its row or column gets only FALSE
@@ -55,7 +56,7 @@ const { names } = await import("../../src/model/notebook.js");
 
 export const CAMPAIGN_GENERATOR_VERSION = 1;
 const BANNED_TYPES = new Set(["closerTo"]);
-const MECHANIC_FLAGS = ["rings", "tides", "clay", "idol", "notebook", "lights", "mate", "timeline", "floors"];
+const MECHANIC_FLAGS = ["gems", "rings", "tides", "clay", "idol", "notebook", "lights", "mate", "timeline", "floors"];
 const LEVEL_MODE = { easy: "easy", medium: "medium", hard: "hard", expert: "expert" };
 
 // The clue types that only exist with a mechanic (the ones `suggestions.js` offers only when the map has it).
@@ -354,10 +355,7 @@ function mechanicTest(spec, base) {
   const types = new Set(spec.mechanicObjects ?? []);
   if (types.size === 0) return isMechanicClue;
   const objectIds = base.grid.objects.filter((o) => types.has(o.typeId)).map((o) => o.id);
-  const marks = [
-    ...[...types].flatMap((type) => [`"objtype:${type}"`, `"objectTypeId":"${type}"`]),
-    ...objectIds.map((id) => `"${id}"`),
-  ];
+  const marks = [...[...types].flatMap((type) => [`"objtype:${type}"`, `"objectTypeId":"${type}"`]), ...objectIds.map((id) => `"${id}"`)];
   return (clue) => isMechanicClue(clue) || marks.some((mark) => JSON.stringify(clue.params ?? {}).includes(mark));
 }
 
@@ -416,18 +414,26 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
     if (idol && Object.values(c.solution).some(([r, cc]) => r === c.idol[0] && cc === c.idol[1]))
       throw new Error(`${c.key}: l'idolo è su una casella occupata`);
     const withoutKey = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== victimKey));
-    const vless = withoutVictim(base);
+    // (in a gem rush the victim grabs gems too: the clues are judged with her on the map, and never speak of her)
+    const gems = base.grid.gems === true;
+    const vless = gems ? base : withoutVictim(base);
     const idsNoV = withoutKey(ids);
     const fullPlacements = new Map(Object.entries(c.solution).map(([key, [row, col]]) => [ids[key], { row, col }]));
     const suspects = new Map([...fullPlacements].filter(([id]) => id !== ids[victimKey]));
     // (a forged notebook needs pages to judge who can be the murderer: the empty case is looked at without it)
     const options = victimCellOptions(forgedOff(base), suspects);
     if (options !== 1) throw new Error(`${c.key}: con i sospettati piazzati la vittima ha ${options} caselle possibili (deve essere 1)`);
-    let pool = trueClues(vless, idsNoV, withoutKey(c.solution)).filter(
-      (k) => !BANNED_TYPES.has(k.type) && holdsIn(k, base, fullPlacements)
+    const aboutVictim = (k) => k.characterId === ids[victimKey] || JSON.stringify(k.params ?? {}).includes(`"${ids[victimKey]}"`);
+    // (and never of a gem as if it were a piece of furniture, «next to a gem»: what counts is who grabbed it)
+    const gemIds = base.grid.objects.filter((o) => o.typeId === "gem").map((o) => `"${o.id}"`);
+    const aboutGem = (k) => ['"gem"', '"objtype:gem"', ...gemIds].some((mark) => JSON.stringify(k.params ?? {}).includes(mark));
+    let pool = trueClues(vless, gems ? ids : idsNoV, gems ? c.solution : withoutKey(c.solution)).filter(
+      (k) => !BANNED_TYPES.has(k.type) && !(gems && (aboutVictim(k) || aboutGem(k))) && holdsIn(k, base, fullPlacements)
     );
     // the book style: the mechanic's clues apart (1 or 2 of them in each case), the others only as the books say them
-    const mechanicClues = pool.filter((k) => isMechanicClue(k) && (MECHANIC_TYPES.has(narrowClue(k).type) || MECHANIC_TYPES.has(k.type) || bookAllows(k, vless)));
+    const mechanicClues = pool.filter(
+      (k) => isMechanicClue(k) && (MECHANIC_TYPES.has(narrowClue(k).type) || MECHANIC_TYPES.has(k.type) || bookAllows(k, vless))
+    );
     if (book) pool = pool.filter((k) => !isMechanicClue(k) && bookAllows(k, vless));
     // the mad ones (who see the idol) say only false things: their true clues turned around
     if (idol) pool = pool.map((k) => (madIds.has(k.characterId) ? flip(k) : k));
@@ -629,7 +635,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       }
       const measured = levelOf(puzzle);
       if (measured.status !== "solved" || !levels.includes(measured.level)) {
-        skip(`livello ${measured.status === "solved" ? measured.level : measured.status}`);
+        skip(`livello ${measured.status === "solved" ? `${measured.level} (${measured.hardest})` : measured.status}`);
         continue;
       }
       if (c.hardest && !c.hardest.includes(measured.hardest)) {
@@ -652,7 +658,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
 
     const { puzzle, murderer } = finish(spec, c, base, chosen.clues);
     const { redundant } = await verify(puzzle);
-    const rules = houseRuleProblems(puzzle, "it");
+    const rules = houseRuleProblems(puzzle, "it", { anyVictimName: spec.anyVictimName });
     if (rules.length > 0) throw new Error(`${c.key}: ${rules.join("; ")}`);
     const mechanic = puzzle.clues.filter(isMechanicClue);
     out.push({ c, puzzle, mechanic, notebook });

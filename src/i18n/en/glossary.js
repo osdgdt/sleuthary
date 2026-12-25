@@ -403,6 +403,14 @@ export default {
   "Oggetti sugli incroci": "Objects on the crossings",
   "Un oggetto sull'incrocio di quattro caselle non ne occupa nessuna.": "An object on the crossing of four cells takes none of them.",
   "Gli è «accanto» chi sta in una di quelle quattro caselle.": "Whoever stands in one of those four cells is “beside” it.",
+  "Ogni gemma se la contendono la persona della sua riga e quella della sua colonna: la arraffa chi è a meno passi. Qui si contano le gemme arraffate dal personaggio.":
+    "The person in its row and the one in its column compete for each gem: whoever is fewer steps away grabs it. Here we count the gems the character grabbed.",
+  "Si contano le gemme arraffate da tutti e due: il personaggio ne ha di più, anche di una sola.":
+    "Count the gems both of them grabbed: the character has more, even by just one.",
+  "Una gemma era contesa fra loro due, uno nella riga e l'altro nella colonna, e il personaggio era a meno passi.":
+    "The two of them were rivals for a gem, one in its row and the other in its column, and the character was fewer steps away.",
+  "Una gemma resta a terra quando le due persone che se la contendono sono a pari passi. Non dice quale gemma è.":
+    "A gem stays on the ground when its two rivals are the same number of steps away. It does not say which gem.",
   "Al buio ognuno ha una luce che illumina le caselle vicine, anche in diagonale, senza passare i muri. Il personaggio sta in una casella illuminata dalla luce dell'altro.":
     "In the dark everyone has a light that lights the cells nearby, diagonals too, without passing through walls. The character stands in a cell lit by the other's light.",
   "Dove due luci si toccano diventa viola: il personaggio vede la luce di almeno un'altra persona.":

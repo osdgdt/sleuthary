@@ -18,14 +18,15 @@ import { isUsable } from "../../src/model/grid.js";
 // House rules of the bundled cases (see tools/cases/library.mjs): the victim is the last character, her name starts
 // with V, the suspects are in alphabetical order, one character per row, no clue about the victim, no "closer to",
 // no diagonal towards a room, and the briefing never names a room. Returns a list of problems (empty = fine).
-export function houseRuleProblems(puzzle, lang) {
+// `anyVictimName`: the cast comes from somewhere else (a game, a film), so the victim keeps the name they have there.
+export function houseRuleProblems(puzzle, lang, { anyVictimName = false } = {}) {
   const problems = [];
   const victim = puzzle.characters[puzzle.characters.length - 1];
   if (!victim?.isVictim || puzzle.characters.filter((x) => x.isVictim).length !== 1) {
     problems.push("la vittima deve essere l'ultima della lista dei personaggi (e l'unica)");
     return problems; // the other rules refer to her
   }
-  if (!/^V/i.test(victim.name)) problems.push(`il nome della vittima («${victim.name}») deve iniziare con la V`);
+  if (!anyVictimName && !/^V/i.test(victim.name)) problems.push(`il nome della vittima («${victim.name}») deve iniziare con la V`);
   const suspects = puzzle.characters.slice(0, -1).map((x) => x.name);
   for (let i = 1; i < suspects.length; i++) {
     if (suspects[i - 1].localeCompare(suspects[i], lang) >= 0)
