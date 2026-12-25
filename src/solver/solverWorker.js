@@ -9,7 +9,7 @@
 //
 // Protocol:
 //   request  -> { id: number, type: "computeHintChain"|"deriveSolution"|"checkUniqueness"|"analyze"|"compose"|"entails"|
-//                 "findPremises"|"verifyDeductions"|"deductionsFromSolver", payload, progress?: boolean }
+//                 "findPremises"|"verifyDeductions"|"deductionsFromSolver"|"solutionPath", payload, progress?: boolean }
 //   response -> { id: number, ok: true, result } | { id: number, ok: false, error: string }
 //   while it works, and only for a request that set `progress`:  { id: number, progress: number }  (0..1, an estimate,
 //   never going back); these are not answers: the request stays open until the one with `ok`
@@ -38,6 +38,11 @@ const ready = (async () => {
     checkUniqueness: (payload, report) => checkUniqueness(payload.puzzle, { ...(payload.options || {}), onProgress: report }),
     analyze: (payload, report) => analyzePuzzle(payload.puzzle, { ...(payload.options || {}), onProgress: report }),
     compose: (payload, report) => proposeClueSet(payload.puzzle, { ...(payload.options || {}), onProgress: report }),
+    // the solution told step by step (player/solutionWords.js)
+    solutionPath: async (payload, report) => {
+      const { solutionPath } = await import("./solutionPath.js");
+      return solutionPath(payload.puzzle, payload.placements, { onProgress: report });
+    },
     // the path editor (editor/deductionsEditor.js): its modules are loaded the first time it asks
     entails: async (payload) => {
       const { entails } = await import("./deductions/entails.js");

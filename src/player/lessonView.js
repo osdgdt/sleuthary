@@ -129,13 +129,25 @@ function casePages(chapter, puzzle, { opening, details = [], title }) {
       const marks = { used: detail.clues ?? step.clues, writers: { ...writers }, lies: detail.lies };
       return {
         chapter,
-        title: t("Passo {n} di {total}", { n: i + 1, total: steps.length }),
-        text: [step.text],
+        title: step.title ?? t("Passo {n} di {total}", { n: i + 1, total: steps.length }),
+        // (a line may come with the clues it leans on: they are quoted right below it)
+        text: (step.lines ?? [step.text]).map((line) =>
+          typeof line === "string" || !line.clues.length
+            ? (line.text ?? line)
+            : [
+                el("span", {}, line.text),
+                el(
+                  "ul",
+                  { class: "lesson-clues lesson-inline" },
+                  clueLines(puzzle).filter((_, n) => line.clues.includes(puzzle.clues[n].id))
+                ),
+              ]
+        ),
         cast: puzzle.characters,
         puzzle,
-        side: () => clueList(puzzle, marks),
+        side: () => (step.lines ? null : clueList(puzzle, marks)),
         // on a phone the list is below the map: the clues of the step are said again beside its words
-        quoted: () => clueLines(puzzle, marks).filter((line) => line.classList.contains("used")),
+        quoted: () => (step.lines ? [] : clueLines(puzzle, marks).filter((line) => line.classList.contains("used"))),
         draw(boardEl) {
           const view = walkthroughState(puzzle, i + 1);
           renderPlayerBoard(boardEl, puzzle, view.state);
@@ -176,13 +188,13 @@ const lessonPages = (lesson) => [
 
 // ---- the window
 
-function openPages(pages, { title, done }) {
+function openPages(pages, { title, done, leave = t("Salta ✕"), onTurn = null }) {
   loadStyles();
   let at = 0;
   return new Promise((resolve) => {
     const dialog = el("dialog", { class: "walkthrough lesson", "aria-label": title });
     const close = () => dialog.close();
-    const skip = el("button", { type: "button", class: "btn lesson-skip", onClick: close }, t("Salta ✕"));
+    const skip = el("button", { type: "button", class: "btn lesson-skip", onClick: close }, leave);
     const chapter = el("p", { class: "lesson-chapter" });
     const heading = el("h2", { tabindex: "-1" });
     const words = el("div", { class: "lesson-words", "aria-live": "polite" });
@@ -202,7 +214,7 @@ function openPages(pages, { title, done }) {
       const page = pages[at];
       chapter.textContent = `🎓 ${page.chapter}`;
       heading.textContent = page.title;
-      words.replaceChildren(...page.text.map((line) => el("p", {}, line)));
+      words.replaceChildren(...page.text.map((line) => el(Array.isArray(line) ? "div" : "p", { class: "lesson-line" }, line)));
       if (page.sentence) {
         const { who, text, lie } = page.sentence;
         words.append(
@@ -234,6 +246,7 @@ function openPages(pages, { title, done }) {
       back.disabled = at === 0;
       next.textContent = at === pages.length - 1 ? done : t("Avanti ▶");
       body.scrollTop = 0;
+      onTurn?.(at);
     }
 
     dialog.append(
@@ -287,4 +300,30 @@ export async function openGuide(puzzle) {
     }),
   ];
   return openPages(pages, { title: puzzle.title, done: t("Ora prova tu") });
+}
+
+// The solution of a case, a step at a time, on a board of its own that fills up. `steps`: solutionWords.js; `placements`: where
+// everybody is. `onStart` is called when the first step is shown (until then nothing has been given away).
+export function openSolution(puzzle, { steps, placements, complete, onStart }) {
+  const shown = { ...puzzle, solution: { ...puzzle.solution, placements }, walkthrough: { steps } };
+  let started = false;
+  const pages = casePages(t("Soluzione: {title}", { title: puzzle.title }), shown, {
+    title: t("La soluzione, un passo alla volta"),
+    opening: [
+      complete
+        ? t("Qui sotto c'è tutta la soluzione: a ogni passo vedi l'indizio da guardare, il ragionamento e la mappa che si riempie.")
+        : t("Una parte del ragionamento è troppo lunga da raccontare: per le ultime persone vedi solo dove sono."),
+      t("La tua mappa non cambia. Appena premi «Avanti», però, conta come un suggerimento."),
+    ],
+  });
+  return openPages(pages, {
+    title: t("La soluzione, un passo alla volta"),
+    done: t("Torna al caso"),
+    leave: t("Chiudi ✕"),
+    onTurn: (at) => {
+      if (at === 0 || started) return;
+      started = true;
+      onStart?.();
+    },
+  });
 }

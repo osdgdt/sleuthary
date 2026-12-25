@@ -125,6 +125,10 @@ export function computeHintChainAsync(puzzle, currentPlacements, candidates = ne
   return callWorker("hints", "computeHintChain", { puzzle, currentPlacements, candidates }, callOptions);
 }
 
+// The solution as a short story (solutionPath.js), on the worker of the hints: only the player asks for either.
+export const solutionPathAsync = (puzzle, placements, callOptions = {}) =>
+  callWorker("hints", "solutionPath", { puzzle, placements }, callOptions);
+
 // ---- the path editor (editor/deductionsEditor.js) -------------------------------------------------------------------
 // Two more workers: "entails" for the check of the step being written (stopped and started again at every change, like the
 // preview), "path" for the long jobs the author asks for (checking the whole path, making it with the solver).

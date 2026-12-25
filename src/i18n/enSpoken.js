@@ -1,5 +1,8 @@
 // English for what the screen reader says and for slow work (part of the «ui» area).
 export default {
+  "🧩 Soluzione passo passo": "🧩 Step-by-step solution",
+  "Sto preparando la soluzione…": "Preparing the solution…",
+  "Non sono riuscito a preparare la soluzione: {message}": "I couldn't prepare the solution: {message}",
   // screen reader and slow work
   " piazzato": " placed",
   "segnata con una X": "marked with a cross",

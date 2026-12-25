@@ -118,6 +118,14 @@
   background: var(--panel-alt);
   font-weight: 600;
 }
+/* a line of the solution with its clues right below */
+.lesson-line {
+  margin: 0 0 0.6rem;
+}
+.lesson-clues.lesson-inline {
+  margin: 0.3rem 0 0.2rem;
+  font-size: 0.95rem;
+}
 .lesson .gl-cast {
   margin: 0;
 }

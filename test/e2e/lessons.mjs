@@ -181,6 +181,29 @@ try {
   await page.waitForTimeout(500);
   check("the second time the case opens at once", (await page.locator("dialog.lesson").count()) === 0);
 
+  // ===== the solution, a step at a time =====
+  const mine = await page.locator("#board .char-token").count();
+  await page.click(".solution-button");
+  await page.waitForSelector(LESSON, { timeout: 30000 });
+  check("the solution opens on an empty map, with a word of warning", (await page.textContent(".lesson-words")).includes("suggerimento"));
+  check("nothing is given away before the first step", (await page.locator(".lesson-board .char-token").count()) === 0);
+  const filled = [];
+  const pagesOfIt = await page.locator(".lesson-index option").count();
+  for (let i = 1; i < pagesOfIt; i++) {
+    await page.click(".lesson-foot .primary");
+    filled.push(await page.locator(".lesson-board .board-cell .char-token").count());
+  }
+  const everybody = tutorial.characters.length;
+  check(
+    "the map fills up one person at a time, and the last page names the culprit",
+    filled.join() === [...Array(everybody).keys()].map((n) => n + 1).join() + `,${everybody}` &&
+      (await page.textContent(".lesson-words")).includes("L'assassino è"),
+    filled.join()
+  );
+  await page.click(".lesson-foot .primary");
+  await page.waitForSelector("dialog.lesson", { state: "detached" });
+  check("the player's own map has not changed", (await page.locator("#board .char-token").count()) === mine);
+
   // ===== the prologue =====
   await open(page, "case_prologo");
   await throughStory(page);

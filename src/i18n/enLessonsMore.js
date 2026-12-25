@@ -201,6 +201,35 @@ export default {
     "In Alice's column there is the gem in R3 C2, one step from her. She snatched it from Ben: he is in row 3, in the Lounge, more than one step away. In R3 C3 they would be even: he is in {b}.",
   "Restano le righe 1 e 2 e le colonne 1 e 3. In R2 C3 c'è il tavolo: uno è in R1 C3, l'altro in R2 C1. Il derubato dev'essere con una persona: è in {v}, in Salotto con Bruno. Carla è in {c}, e il ladro è Bruno.":
     "Rows 1 and 2 and columns 1 and 3 are left. In R2 C3 there is the table: one is in R1 C3, the other in R2 C1. Whoever was robbed must be with one person: he is in {v}, in the Lounge with Ben. Clara is in {c}, and the thief is Ben.",
+  "Soluzione: {title}": "Solution: {title}",
+  "La soluzione, un passo alla volta": "The solution, one step at a time",
+  "Qui sotto c'è tutta la soluzione: a ogni passo vedi l'indizio da guardare, il ragionamento e la mappa che si riempie.":
+    "The whole solution is here: at each step you see the clue to look at, the reasoning, and the map filling up.",
+  "Una parte del ragionamento è troppo lunga da raccontare: per le ultime persone vedi solo dove sono.":
+    "Part of the reasoning is too long to tell: for the last people you only see where they are.",
+  "La tua mappa non cambia. Appena premi «Avanti», però, conta come un suggerimento.":
+    "Your own map does not change. As soon as you press «Next», though, it counts as a hint.",
+  "Chiudi ✕": "Close ✕",
+  "altre {n} caselle": "{n} other cells",
+  "Con questi indizi, e le righe e le colonne già occupate, a {name} resta una casella sola.":
+    "With these clues, and the rows and columns already taken, {name} has just one cell left.",
+  "Con le righe e le colonne già occupate, a {name} resta una casella sola.":
+    "With the rows and columns already taken, {name} has just one cell left.",
+  "{name} potrebbe stare in {n} caselle.": "{name} could be in {n} cells.",
+  "{name} potrebbe stare in {cells}.": "{name} could be in {cells}.",
+  "Non in {cells}: per {who} non resterebbe nessuna casella.": "Not in {cells}: {who} would have no cell left.",
+  "Non in {cells}: le regole del caso non tornerebbero.": "Not in {cells}: the rules of the case would not hold.",
+  "Non in {cells}: con {victim} dev'esserci una persona sola, e in ogni riga e colonna qualcuno.":
+    "Not in {cells}: there must be just one person with {victim}, and somebody in every row and column.",
+  "Non in {cells}: questo indizio non potrebbe più essere vero.": "Not in {cells}: this clue could no longer be true.",
+  "Non in {cells}: questi indizi non potrebbero più essere veri tutti insieme.":
+    "Not in {cells}: these clues could no longer all be true together.",
+  "Quindi {name} è in {cell}.": "So {name} is in {cell}.",
+  "{name} è in {cell}.": "{name} is in {cell}.",
+  "{name} è in {cell}": "{name} is in {cell}",
+  "Ci sono tutti. Guarda chi è con {victim}.": "Everybody is there. Look at who is with {victim}.",
+  "Il ladro": "The thief",
+  "Il colpevole": "The culprit",
   Bosco: "Woods",
   Faro: "Lighthouse",
   Porto: "Harbour",

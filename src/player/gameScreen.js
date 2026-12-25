@@ -852,6 +852,59 @@ export function createGameScreen({
     );
   }
 
+  // The solution of any other case, worked out when it is asked for (solver/solutionPath.js) and told on a board of its own.
+  function addSolutionButton() {
+    if (challenge || walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".solution-button")) return;
+    const button = el("button", { type: "button", class: "btn solution-button" }, t("🧩 Soluzione passo passo"));
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const abort = new AbortController();
+      const progress = startProgress({
+        label: t("Sto preparando la soluzione…"),
+        onCancel: () => abort.abort(),
+        className: "result-banner hint-info",
+      });
+      button.after(progress.node);
+      try {
+        await loadHeavy();
+        const [{ solutionPathAsync }, { solutionSteps }, { openSolution }] = await Promise.all([
+          import("../solver/solverClient.js"),
+          import("./solutionWords.js"),
+          import("./lessonView.js"),
+        ]);
+        // (the whole case: with some clues still hidden the solution is not one)
+        const effective = await solution().get({ signal: abort.signal });
+        if (effective.status !== "unique") throw new Error(H.SOLUTION_INCONCLUSIVE_MSG);
+        const callOptions = { signal: abort.signal, onProgress: progress.update };
+        const path = await solutionPathAsync(answerPuzzle, effective.placements, callOptions);
+        progress.stop();
+        progress.node.remove();
+        await openSolution(answerPuzzle, {
+          steps: solutionSteps(answerPuzzle, path, H.murdererName(answerPuzzle, effective)),
+          placements: effective.placements,
+          complete: path.complete,
+          onStart: () => {
+            if (solved) return;
+            state.hintsUsed++;
+            persistProgress();
+          },
+        });
+        button.focus();
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          const message = t("Non sono riuscito a preparare la soluzione: {message}", { message: err.message });
+          progress.node.after(el("div", { class: "result-banner hint-error" }, message));
+          announce(message, "assertive");
+        }
+      } finally {
+        progress.stop();
+        progress.node.remove();
+        button.disabled = false;
+      }
+    });
+    cluesEl.before(button);
+  }
+
   function renderBriefing() {
     clear(briefingEl);
     const roleLines = rolesSummary(puzzle);
@@ -968,6 +1021,7 @@ export function createGameScreen({
     renderBriefing();
     addGlossaryButton();
     addWalkthroughButton();
+    addSolutionButton();
     addLessonButton();
     addSummaryButton();
     addFillNotesButton();
