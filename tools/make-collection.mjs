@@ -6,6 +6,8 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { migratePuzzle } from "../src/model/migrations.js";
+import { hardToRead } from "../src/model/clueText.js";
+import { describeClue } from "../src/model/clueTypes.js";
 import { validatePuzzleShape } from "../src/model/puzzle.js";
 import { hasRoles } from "../src/model/roles.js";
 import { solvePuzzle } from "../src/solver/solver.js";
@@ -55,6 +57,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { puzzle, problems } = collectionCase(record);
     if (problems.length > 0) console.log(`${file}: ESCLUSO — ${problems.join(" | ")}`);
     else cases.push(puzzle);
+    // (a clue pieced together from many parts may be true and still say nothing to a reader: it wants its own words, `clue.text`)
+    for (const text of puzzle.clues.map((clue) => describeClue(clue, puzzle)).filter(hardToRead))
+      console.log(`${file}: DA RISCRIVERE — ${text}`);
   }
   writeFileSync(output, JSON.stringify({ format: COLLECTION_FORMAT, version: 1, title, cases }));
   console.log(`${cases.length} casi in ${output}`);

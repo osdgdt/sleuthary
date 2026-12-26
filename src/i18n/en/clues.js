@@ -310,6 +310,19 @@ export default {
   "a {distance} {unit} di distanza": "{distance} {unit} away",
   "a {distance} {unit} di distanza da": "{distance} {unit} away from",
   "da qualche parte rispetto a": "somewhere relative to",
+  // many alternatives said as one sentence (model/clues/alternatives.js)
+  "Si trova nella {axis} {index}": "Is in {axis} {index}",
+  "in uno di questi posti": "in one of these places",
+  "nello stesso posto": "in the same place",
+  "accanto a uno di questi posti": "next to one of these places",
+  "accanto allo stesso posto": "next to the same place",
+  "i posti senza nome": "the places with no name",
+  "{text} ({names})": "{text} ({names})",
+  "Lui/lei e {who} sono in due stanze con lo stesso nome, una «{one}» e l'altra «{other}»: {names}":
+    "Is, like {who}, in one of two rooms with the same name, one “{one}” and one “{other}”, and not in the same one: {names}",
+  "Lui/lei e {who} sono uno in una stanza e l'altro nell'altra di una di queste coppie: {pairs}":
+    "Is in one room of one of these pairs, and {who} is in the other: {pairs}",
+  "Almeno {n} di queste cose sono vere: {list}": "At least {n} of these are true: {list}",
   "lui/lei": "them",
   "C'è {who} {where}.": "There is {who} {where}.",
   "C'è qualcuno {where}.": "There is someone {where}.",

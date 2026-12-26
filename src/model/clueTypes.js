@@ -240,7 +240,7 @@ export function countsOwner(clue, puzzle) {
 // «lui/lei» is the one who gives the clue: said as «lui» or «lei» when the character's gender is known. Not in a torn
 // notebook, where the pages have no name and the pronoun would tell who wrote them.
 function pronounsOf(text, clue, puzzle) {
-  if (!/lui\/lei|o\/a/.test(text) || puzzle?.grid?.notebook) return text;
+  if (!/lui\/lei|o\/a/i.test(text) || puzzle?.grid?.notebook) return text;
   const gender = puzzle?.characters?.find((c) => c.id === clue.characterId)?.gender;
   if (gender !== "male" && gender !== "female") return text;
   const she = gender === "female";
@@ -248,6 +248,7 @@ function pronounsOf(text, clue, puzzle) {
     text
       .replaceAll("lui/lei compreso", she ? "lei compresa" : "lui compreso")
       .replaceAll("lui/lei", she ? "lei" : "lui")
+      .replaceAll("Lui/lei", she ? "Lei" : "Lui")
       // «È seduto/a» said of the one who gives the clue (elsewhere in a sentence it may be somebody else)
       .replace(/^((?:Non )?(?:è|era) \p{L}+)o\/a/iu, she ? "$1a" : "$1o")
   );

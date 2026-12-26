@@ -8,6 +8,7 @@ import {
   PERSON_PROPERTY_LABELS,
   propertyParams,
 } from "./shared.js";
+import { sameThing, someOf } from "./alternatives.js";
 import { t } from "../../i18n/i18n.js";
 
 // "A, oppure B" / "A, e inoltre B": the same sentence for the clues of a character and for the general ones.
@@ -37,6 +38,9 @@ const orParts = (spec) =>
 const orSentence = (params, puzzle) => {
   if (isAnd(params)) return andSentence(params, puzzle);
   const parts = [...orParts(params.a), ...orParts(params.b)];
+  // the same thing said for many rooms (rows, objects): one sentence
+  const one = sameThing(parts, puzzle) ?? someOf(parts.map(andParts), puzzle);
+  if (one) return `${one}.`;
   if (parts.length >= 3) {
     const list = parts
       .map((part, i) => {
