@@ -5,7 +5,7 @@
 import { lineKeyFns } from "../model/sectors.js";
 
 export function shadeTakenLines(board, state) {
-  if (state.aidsOff) {
+  if (!state.aids.takenLines) {
     for (const node of board.cells.values()) node.classList.remove("line-taken");
     return;
   }
@@ -36,7 +36,7 @@ export function watchBoardHover(container) {
     const board = container.__playerBoard;
     if (!board) return;
     const { rowKey, colKey } = lineKeyFns(board.grid);
-    const at = cellNode && { row: Number(cellNode.dataset.row), col: Number(cellNode.dataset.col) };
+    const at = cellNode && board.hoverLines !== false && { row: Number(cellNode.dataset.row), col: Number(cellNode.dataset.col) };
     for (const [k, node] of board.cells) {
       const [row, col] = k.split(",").map(Number);
       const lit = !!at && (rowKey(row, col) === rowKey(at.row, at.col) || colKey(row, col) === colKey(at.row, at.col));

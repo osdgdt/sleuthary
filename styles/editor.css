@@ -331,7 +331,7 @@
   user-select: none;
   -webkit-user-drag: none;
   /* A ~900ms stationary hold is now a deliberate, common gesture (see
-     boardRender.js's HOLD_THRESHOLD_MS) — prevents iOS's long-press callout
+     util/settings.js's holdMs) — prevents iOS's long-press callout
      from popping up over it. */
   -webkit-touch-callout: none;
 }

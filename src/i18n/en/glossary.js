@@ -362,7 +362,7 @@ export default {
   "Vede lungo righe, colonne e diagonali, fino alla prima persona o al primo mobile su cui non si può stare.":
     "Sees along rows, columns and diagonals, up to the first person or the first piece of furniture nobody can stand on.",
   "Le aree nobili sono le stanze con la corona ♛.": "The noble areas are the rooms with the crown ♛.",
-  "Le sue caselle hanno la cornice tratteggiata con la sua iniziale.": "Its cells have a dashed frame with its initial.",
+  "Le sue caselle sono quelle con la sua iniziale.": "Its cells are the ones with its initial.",
   "Guarda {way}.": "Looks {way}.",
   "In questo caso sono: {n}.": "In this case there are: {n}.",
   "I ruoli di questo caso": "The roles of this case",

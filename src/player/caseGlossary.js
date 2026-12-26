@@ -5,7 +5,7 @@ import { t } from "../i18n/i18n.js";
 import { CLUE_TYPES } from "../model/clueTypes.js";
 import { builderFormOf } from "../model/clueBuilder.js";
 import { currentClue } from "../model/clueUpgrade.js";
-import { hasRoles, roleColor } from "../model/roles.js";
+import { hasRoles, roleColor, roleLabel } from "../model/roles.js";
 import { roleFacts } from "../model/roleText.js";
 import { ENTRIES } from "../glossary/examples.js";
 import { renderCard } from "../glossary/cards.js";
@@ -42,7 +42,7 @@ function roleSection(puzzle) {
     el("h3", {}, t("I ruoli di questo caso")),
     everyone ? el("p", {}, t("Ognuno ha un ruolo.")) : el("p", {}, t("Non tutti hanno per forza un ruolo.")),
     ...defs.map((def) => {
-      const title = el("h4", { class: "gl-role-name" }, def.name);
+      const title = el("h4", { class: "gl-role-name" }, roleLabel(def));
       if (puzzle.grid.cells.some((row) => row.some((cell) => cell.roleCell === def.id))) {
         title.className = "gl-role-name reserved";
         title.style.background = roleColor(puzzle.roles, def.id);

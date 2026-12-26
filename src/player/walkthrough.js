@@ -59,7 +59,7 @@ export function walkthroughState(puzzle, count) {
   const steps = walkthroughSteps(puzzle) ?? [];
   const solution = new Map(puzzle.solution.placements.map((p) => [p.characterId, { row: p.row, col: p.col }]));
   const state = createBoardState();
-  state.showLineSummary = false;
+  state.aids = { takenLines: true, hoverLines: true }; // nothing beside rows and columns
   let added = [];
   let struck = new Map();
   for (const step of steps.slice(0, count)) {

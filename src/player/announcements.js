@@ -8,6 +8,7 @@ import { key } from "./board.js";
 import { setsAt } from "./cellSets.js";
 import { localCol } from "../model/timeline.js";
 import { t } from "../i18n/i18n.js";
+import { specialAreas } from "./areas.js";
 
 const nameOf = (puzzle, id) => puzzle.characters.find((c) => c.id === id)?.name ?? "";
 
@@ -60,6 +61,7 @@ export function snapshotBoard(state) {
     lineNotes: new Map([...state.lineNotes].map(([k, set]) => [k, new Set(set)])),
     reservations: new Map(state.reservations),
     reservedLines: new Map(state.reservedLines),
+    conflicts: new Set([...(state.reserveConflicts?.keys() ?? [])].filter((k) => k.includes(","))),
     rooms: new Map([...(state.roomReservations ?? [])].map(([zoneId, room]) => [zoneId, [...room.members].sort().join(",")])),
   };
 }
@@ -87,9 +89,14 @@ export function describeBoardChange(puzzle, before, after) {
   for (const zoneId of roomIds) {
     const members = after.rooms.get(zoneId);
     if (members === before.rooms.get(zoneId)) continue;
+    const names = (members ?? "").split(",").map((id) => nameOf(puzzle, id));
+    const area = specialAreas(puzzle).find((a) => a.id === zoneId);
+    if (area)
+      return members
+        ? t("{area}: caselle riservate a {names}", { area: area.name, names: names.join(", ") })
+        : t("{area}: riserva tolta", { area: area.name });
     const room = zoneDisplayName(puzzle.grid.zones.find((z) => z.id === zoneId));
     if (!members) return t("Riserva tolta dalla stanza {room}", { room });
-    const names = members.split(",").map((id) => nameOf(puzzle, id));
     return t("Stanza {room} riservata a {names}", { room, names: names.join(", ") });
   }
 
@@ -103,6 +110,12 @@ export function describeBoardChange(puzzle, before, after) {
   }
   const lineFreed = [...before.reservedLines].filter(([k]) => !after.reservedLines.has(k));
   if (lineFreed.length > 0) return t("Riserva tolta da una riga o colonna");
+  const met = [...(after.conflicts ?? [])].filter((k) => !before.conflicts?.has(k));
+  if (met.length > 1) return t("{count} caselle segnate con una X: erano riservate a due persone", { count: met.length });
+  if (met.length === 1) {
+    const [r, c] = parseKey(met[0]);
+    return t("X in {place}: la casella era riservata a due persone", { place: place(r, c) });
+  }
   const reservedNow = [...after.reservations].filter(([k, id]) => before.reservations.get(k) !== id);
   if (reservedNow.length > 0) {
     if (reservedNow.length > 1) return t("{count} caselle riservate", { count: reservedNow.length });

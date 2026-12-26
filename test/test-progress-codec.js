@@ -22,6 +22,7 @@ export const tests = [
           ["1,2", "char_2"],
         ],
         reservedLines: [["row:1", "char_2"]],
+        reserveConflicts: [["0,0", { from: "char_1", by: "char_2" }]],
         roomReservations: [],
         hintsUsed: 3,
         activeSeconds: 125,

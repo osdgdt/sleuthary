@@ -1,8 +1,9 @@
 import { el, clear } from "./dom.js";
+import { holdMs } from "./settings.js";
 import { objectIcon, isEdgeObjectType, isObjectTypeOccupiable, sideLabel } from "../model/icons.js";
 import { floorStyle } from "../model/textures.js";
 import { cornerCells, wallBetween as modelWallBetween, edgeCells, sealOf } from "../model/grid.js";
-import { roleColor } from "../model/roles.js";
+import { roleColor, roleLabel, roleMarks } from "../model/roles.js";
 import { roomColor } from "../skin/paper/rooms.js";
 import { sealIcon, sealLabel } from "../skin/paper/seals.js";
 import { zoneTitle, isWaterZone } from "../model/terrain.js";
@@ -27,7 +28,7 @@ const CELL_SIZE = 56;
 // Two interaction models are supported: `onCellClick` (click-based, used by
 // the editor boards) or `onCellTap`/`onCellHold`/`onCellEnter` (used by the
 // player board): `onCellTap` fires on a plain press-and-release, `onCellHold`
-// fires when the press stays still on the same cell past HOLD_THRESHOLD_MS,
+// fires when the press stays still on the same cell past the hold time,
 // and `onCellEnter` fires again for every new cell the pointer enters while
 // dragging (a drag is what a press becomes the moment it leaves the pressed
 // cell before the hold timer fires — see convertToDrag above).
@@ -58,8 +59,6 @@ function trackDensity(container) {
 // into the row/column labels when they can be tapped), Home/End jump along the row, PageUp/PageDown
 // along the column, Ctrl+Home/End to the first/last cell. The board is rebuilt on every change, so the
 // current position is remembered per container and focus is put back after a rebuild.
-// How long a press on a row/column label must stay still to be a hold (as on the cells: boardGestures.js).
-const LABEL_HOLD_MS = 500;
 const navConfig = new WeakMap(); // container -> { grid, hasLabelNav, activateCell, activateCellHold, roving }
 
 const cellNodeAt = (container, r, c) => container.querySelector(`.board-cell[data-row="${r}"][data-col="${c}"]`);
@@ -239,6 +238,7 @@ export function renderBoard(
   container.setAttribute("role", "grid");
   setGestureCallbacks(container, { onCellEnter, onCellTap });
   const pressHooks = { onPressStart, onCellHold };
+  const marks = roleMarks(roles);
 
   // Enter/Space on a focused cell replicates a single click/tap: `onCellClick`
   // for the editor boards, or `onCellTap` for the player board. Shift+Enter
@@ -397,12 +397,14 @@ export function renderBoard(
           held = false;
           cancelHold();
           node.classList.add("holding");
+          const wait = holdMs();
+          document.documentElement.style.setProperty("--hold-ms", `${wait}ms`); // (the time of the animation)
           holdTimer = setTimeout(() => {
             holdTimer = null;
             held = true;
             node.classList.remove("holding");
             onLabelHold(kind, index);
-          }, LABEL_HOLD_MS);
+          }, wait);
         });
         for (const type of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(type, cancelHold);
         node.addEventListener("contextmenu", (e) => held && e.preventDefault());
@@ -495,7 +497,7 @@ export function renderBoard(
       let cellLabel = t("Riga {v}, colonna {v2}", { v: r + 1, v2: localCol(grid, c) + 1 });
       if (cellData.blocked) cellLabel += t(", bloccata");
       const reservedFor = typeof cellData.roleCell === "string" ? (roles?.defs || []).find((d) => d.id === cellData.roleCell) : null;
-      if (reservedFor) cellLabel += t(", riservata a chi è {role}", { role: reservedFor.name });
+      if (reservedFor) cellLabel += t(", riservata a chi è {role}", { role: roleLabel(reservedFor) });
       if (sealOf(grid, r, c)) cellLabel += `, ${sealLabel(cellData.seal)}`;
       else if (zone) cellLabel += t(", stanza {name}", { name: zoneDisplayName(zone) });
 
@@ -620,10 +622,14 @@ export function renderBoard(
           "span",
           {
             class: "role-cell-mark",
-            title: reservedFor ? t("Riservata a: {role}", { role: reservedFor.name }) : t("Casella riservata"),
+            title: reservedFor ? t("Riservata a: {role}", { role: roleLabel(reservedFor) }) : t("Casella riservata"),
             "aria-hidden": "true",
           },
-          el("span", { class: "role-cell-initial" }, reservedFor ? [...reservedFor.name][0].toUpperCase() : "◆")
+          el(
+            "span",
+            { class: `role-cell-initial${marks.get(reservedFor?.id)?.length > 1 ? " long" : ""}` },
+            reservedFor ? marks.get(reservedFor.id) : "◆"
+          )
         );
         mark.style.setProperty("--role-color", roleColor(roles, cellData.roleCell));
         cellNode.appendChild(mark);
@@ -681,7 +687,9 @@ export function renderBoard(
       el(
         "div",
         { class: "room-legend", "aria-hidden": "true" },
-        legendZones.map((zone) => el("span", { class: "room-legend-item" }, [swatchOf(zone), el("span", {}, zoneDisplayName(zone))]))
+        legendZones.map((zone) =>
+          el("span", { class: "room-legend-item", "data-kind": zone.id }, [swatchOf(zone), el("span", {}, zoneDisplayName(zone))])
+        )
       )
     );
   }
@@ -701,14 +709,16 @@ export function renderBoard(
       el(
         "div",
         { class: "role-legend" },
-        reservedRoles.map((def) => {
-          const item = el("span", { class: "role-legend-item" }, [
-            el("span", { class: "role-legend-swatch" }, [...def.name][0].toUpperCase()),
-            el("span", {}, t("Riservata a: {role}", { role: def.name })),
-          ]);
-          item.style.setProperty("--role-color", roleColor(roles, def.id));
-          return item;
-        })
+        [el("span", { class: "role-legend-title" }, t("Caselle riservate a:"))].concat(
+          reservedRoles.map((def) => {
+            const item = el("span", { class: "role-legend-item", "data-kind": `role:${def.id}` }, [
+              el("span", { class: "role-legend-swatch" }, marks.get(def.id)),
+              el("span", {}, roleLabel(def)),
+            ]);
+            item.style.setProperty("--role-color", roleColor(roles, def.id));
+            return item;
+          })
+        )
       )
     );
   }

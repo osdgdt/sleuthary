@@ -1,5 +1,6 @@
 import { isOccupiable } from "../model/grid.js";
 import { lineKeyFns, lineTracker } from "../model/sectors.js";
+import { areasAt, areaIds, areaCells } from "./areas.js";
 import { emptySets, serializeSets, readSets, toggleInActiveSet, undoCellSetAction } from "./cellSets.js";
 
 export function createBoardState() {
@@ -11,8 +12,12 @@ export function createBoardState() {
     autoXByCharacter: new Map(), // characterId -> [{row,col}...] X's auto-marked alongside that placement
     reservations: new Map(), // "row,col" -> characterId — cells kept for ONE character: nobody else can note, cross or place there
     reservedLines: new Map(), // "row:N" / "col:N" -> characterId — the rows/columns that were reserved as a whole (for the label's sign)
-    // zoneId -> { members: Set<characterId>, cells: Set<"row,col">, added: Map<characterId, ["row,col"]> } — a room kept for a
-    // GROUP: nobody else can note, place or reserve there. `added` remembers the notes the reservation put on, to take them off.
+    // A cell (or a whole line) reserved for one person and then for another: "row,col" / "row:N" -> { from, by }. The cell has a
+    // cross and is reserved for nobody; when one of the two gives it up, it goes back to the other.
+    reserveConflicts: new Map(),
+    // area id -> { members: Set<characterId>, cells: Set<"row,col">, added: Map<characterId, ["row,col"]> } — a room (or the
+    // cells of a role or of a seal, see areas.js) kept for a GROUP: nobody else can note, place or reserve there. `added`
+    // remembers the notes the reservation put on, to take them off.
     roomReservations: new Map(),
     // Sets of cells kept highlighted by the player, each with a colour and a name (player/cellSets.js); `activeSetId` is the one
     // the «set» tool adds to (not saved).
@@ -20,8 +25,10 @@ export function createBoardState() {
     undoStack: [],
     stroke: null, // an object that identifies the press in progress, so that a dragged stroke is ONE undo step; not saved
     selectedTool: null, // {kind:'character', id} | {kind:'x'} | {kind:'erase'} | null (nothing: a finger scrolls the page)
-    aidsOff: false, // the aids switch (util/aids.js) is off: nothing lit, no counts; not saved
-    showLineSummary: true, // beside each row and column, who has a note there (a switch of the page; not saved with the game)
+    // Which aids are drawn (util/aids.js) and what the board does by itself (util/settings.js): the page sets them, not saved.
+    aids: { freeCounts: true, lineSummary: true, rooms: true, takenLines: true, hoverLines: true },
+    crossConflicts: true,
+    autoCross: true,
     occupied: new Map(), // "row,col" -> the X's auto-marked with it: a cell where SOMEONE is, not known who (notes may still go there)
     nameGuesses: new Map(), // zoneId -> the name the player thinks a «???» room has (only a guess: the real one stays hidden)
     penMode: "note", // what a tap does with a character selected: "note" (a note on the cell), "place" (the character goes there) or "reserve"; not saved
@@ -55,6 +62,7 @@ export function serializeBoardState(state) {
     autoXByCharacter: [...state.autoXByCharacter.entries()],
     reservations: [...state.reservations.entries()],
     reservedLines: [...state.reservedLines.entries()],
+    reserveConflicts: [...state.reserveConflicts.entries()],
     roomReservations: [...state.roomReservations].map(([zoneId, room]) => [
       zoneId,
       { members: [...room.members], cells: [...room.cells], added: [...room.added] },
@@ -84,6 +92,10 @@ export function deserializeBoardState(saved) {
     // Saved before reservations existed: none.
     state.reservations = new Map((saved.reservations || []).filter(([k, id]) => typeof k === "string" && typeof id === "string"));
     state.reservedLines = new Map((saved.reservedLines || []).filter(([k, id]) => typeof k === "string" && typeof id === "string"));
+    // Saved before two reservations could meet: none.
+    state.reserveConflicts = new Map(
+      (saved.reserveConflicts || []).filter(([k, c]) => typeof k === "string" && typeof c?.from === "string" && typeof c?.by === "string")
+    );
     state.roomReservations = new Map(
       (saved.roomReservations || []).map(([zoneId, room]) => [
         zoneId,
@@ -187,78 +199,112 @@ export function freeCounts(state, grid, only = null) {
   return counts;
 }
 
+// What a reservation can change of a cell and of a line, as they are now: undoing puts exactly this back.
+const cellMarks = (state, k) => ({
+  k,
+  holder: state.reservations.get(k) ?? null,
+  crossed: state.xMarks.has(k),
+  conflict: state.reserveConflicts.get(k) ?? null,
+  notes: [...(state.candidates.get(k) ?? [])],
+});
+const lineMarks = (state, k) => ({ k, holder: state.reservedLines.get(k) ?? null, conflict: state.reserveConflicts.get(k) ?? null });
+
+const putOrDrop = (map, k, value) => (value ? map.set(k, value) : map.delete(k));
+
+function restoreCell(state, { k, holder, crossed, conflict, notes }) {
+  putOrDrop(state.reservations, k, holder);
+  putOrDrop(state.reserveConflicts, k, conflict);
+  putOrDrop(state.candidates, k, notes.length > 0 ? new Set(notes) : null);
+  if (crossed) state.xMarks.add(k);
+  else state.xMarks.delete(k);
+}
+
+// One undo step for a change of reservations (a whole drag, with `stroke`, is one step).
+function pushReservation(state, characterId, cells, line, stroke = null) {
+  const last = state.undoStack[state.undoStack.length - 1];
+  if (stroke && last?.type === "reserve" && last.stroke === stroke && last.characterId === characterId) {
+    const known = new Set(last.cells.map(({ k }) => k));
+    last.cells.push(...cells.filter(({ k }) => !known.has(k)));
+  } else state.undoStack.push({ type: "reserve", characterId, cells, line, stroke });
+}
+
+// The cell becomes this person's only: their note on it (unless they are placed), nobody else's.
+function giveCell(state, k, characterId) {
+  state.reservations.set(k, characterId);
+  putOrDrop(state.candidates, k, state.placements.has(characterId) ? null : new Set([characterId]));
+}
+
 // Reserves cells for a character: takes the others' notes off them and puts the character's own note on. A cell somebody else
-// stands on, or is crossed out, or is reserved by another is not reserved. `stroke` (optional): one undo step for a whole drag.
-// -> { ok, reserved: [keys], blockedBy: characterId|null }
+// stands on, or is crossed out, is not reserved. One reserved for somebody else is crossed out: of the two it is nobody's (with
+// `state.crossConflicts` off it is left alone). `stroke` (optional): one undo step for a whole drag.
+// -> { ok, reserved: [keys], crossed: [keys], blockedBy: characterId|null }
 function reserveCells(state, characterId, cells, { stroke = null, lineKey = null } = {}) {
   const reserved = [];
-  const removedNotes = [];
-  const addedNotes = [];
+  const crossed = [];
+  const before = [];
+  const line = lineKey && lineMarks(state, lineKey);
   let blockedBy = null;
   for (const { row, col } of cells) {
     const k = key(row, col);
     const holder = state.reservations.get(k);
-    if (holder && holder !== characterId) {
+    if (holder === characterId || roomClosed(state, k, characterId)) continue;
+    const occupant = occupiedBy(state, row, col);
+    if ((occupant && occupant !== characterId) || state.xMarks.has(k)) continue;
+    if (holder && !state.crossConflicts) {
       blockedBy = blockedBy ?? holder;
       continue;
     }
-    if (roomClosed(state, k, characterId)) continue;
-    const occupant = occupiedBy(state, row, col);
-    if ((occupant && occupant !== characterId) || state.xMarks.has(k)) continue;
-    if (holder === characterId) continue; // already
-    state.reservations.set(k, characterId);
-    reserved.push(k);
-    const notes = state.candidates.get(k);
-    if (notes) {
-      const others = [...notes].filter((id) => id !== characterId);
-      if (others.length > 0) removedNotes.push({ k, ids: others });
-      for (const id of others) notes.delete(id);
-      if (notes.size === 0) state.candidates.delete(k);
-    }
-    if (!occupant && !state.candidates.get(k)?.has(characterId)) {
-      let set = state.candidates.get(k);
-      if (!set) {
-        set = new Set();
-        state.candidates.set(k, set);
-      }
-      set.add(characterId);
-      addedNotes.push(k);
+    if (holder && occupant) continue; // they already stand there
+    before.push(cellMarks(state, k));
+    if (holder) {
+      state.reservations.delete(k);
+      state.reserveConflicts.set(k, { from: holder, by: characterId });
+      state.xMarks.add(k);
+      crossed.push(k);
+    } else {
+      if (occupant) state.reservations.set(k, characterId);
+      else giveCell(state, k, characterId);
+      reserved.push(k);
     }
   }
-  if (lineKey) state.reservedLines.set(lineKey, characterId);
-  if (reserved.length === 0 && !lineKey) return { ok: false, reserved, blockedBy };
-  const last = state.undoStack[state.undoStack.length - 1];
-  if (
-    stroke &&
-    last &&
-    last.type === "reserve" &&
-    last.stroke === stroke &&
-    last.characterId === characterId &&
-    !lineKey &&
-    !last.lineKey
-  ) {
-    last.cells.push(...reserved);
-    last.removedNotes.push(...removedNotes);
-    last.addedNotes.push(...addedNotes);
-  } else {
-    state.undoStack.push({ type: "reserve", characterId, cells: reserved, removedNotes, addedNotes, lineKey, stroke });
+  if (lineKey) {
+    const holder = state.reservedLines.get(lineKey);
+    if (holder && holder !== characterId) state.reserveConflicts.set(lineKey, { from: holder, by: characterId });
+    state.reservedLines.set(lineKey, characterId);
   }
-  return { ok: true, reserved, blockedBy };
+  if (before.length === 0 && !lineKey) return { ok: false, reserved, crossed, blockedBy };
+  pushReservation(state, characterId, before, line, stroke);
+  return { ok: true, reserved, crossed, blockedBy };
 }
 
-// Takes the reservation off cells (those held by `characterId`).
-function unreserveCells(state, characterId, cells, lineKey = null) {
-  const freed = [];
+const involves = (conflict, characterId) => !!conflict && (conflict.from === characterId || conflict.by === characterId);
+const otherOf = (conflict, characterId) => (conflict.from === characterId ? conflict.by : conflict.from);
+
+// Takes the reservation off cells (those held by `characterId`). A cell crossed out because it was theirs and somebody else's
+// goes back to the other one, without the cross (which stays where the row or the column is taken anyway).
+function unreserveCells(state, grid, characterId, cells, lineKey = null) {
+  const before = [];
   for (const { row, col } of cells) {
     const k = key(row, col);
-    if (state.reservations.get(k) !== characterId) continue;
-    state.reservations.delete(k);
-    freed.push(k);
+    const conflict = state.reserveConflicts.get(k);
+    if (involves(conflict, characterId)) {
+      before.push(cellMarks(state, k));
+      state.reserveConflicts.delete(k);
+      if (!(state.autoCross && rowColUsed(state, grid, row, col, null))) state.xMarks.delete(k);
+      giveCell(state, k, otherOf(conflict, characterId));
+    } else if (state.reservations.get(k) === characterId) {
+      before.push(cellMarks(state, k));
+      state.reservations.delete(k);
+    }
   }
-  const hadLine = lineKey && state.reservedLines.get(lineKey) === characterId;
-  if (hadLine) state.reservedLines.delete(lineKey);
-  if (freed.length === 0 && !hadLine) return { ok: false };
-  state.undoStack.push({ type: "unreserve", characterId, cells: freed, lineKey: hadLine ? lineKey : null });
+  const line = lineKey && lineMarks(state, lineKey);
+  const theirs = !!line && (line.holder === characterId || involves(line.conflict, characterId));
+  if (theirs) {
+    putOrDrop(state.reservedLines, lineKey, involves(line.conflict, characterId) ? otherOf(line.conflict, characterId) : null);
+    state.reserveConflicts.delete(lineKey);
+  }
+  if (before.length === 0 && !theirs) return { ok: false };
+  pushReservation(state, characterId, before, theirs ? line : null);
   return { ok: true };
 }
 
@@ -275,22 +321,29 @@ export function roomClosed(state, k, characterId) {
   return false;
 }
 
+// Can this character ask for the cell? With `crossConflicts` on, also one that is somebody else's.
+const refuseToReserve = (state, row, col, characterId) => {
+  const refused = refuseIfReserved(state, row, col, characterId);
+  return refused?.reason === "reserved" && state.crossConflicts ? null : refused;
+};
+
 const reserveOne = (state, characterId, row, col, stroke = null) => {
   const result = reserveCells(state, characterId, [{ row, col }], { stroke });
   return result.ok ? { ok: true } : { ok: false, reason: "cell-unavailable" };
 };
 
 // The long press on a row/column label with a character selected: the whole line is reserved for them (again: taken off).
-// A line with a cell reserved by another character is refused.
+// Where it meets cells of somebody else those are crossed out; with `crossConflicts` off the line is refused.
 export function handleLineHold(state, grid, kind, index, tool = state.selectedTool) {
   if (!tool || tool.kind !== "character") return { ok: false };
   const k = lineKey(kind, index);
   const cells = lineCells(grid, kind, index);
   const holder = state.reservedLines.get(k);
-  if (holder === tool.id) return unreserveCells(state, tool.id, cells, k);
-  if (holder) return { ok: false, reason: "reserved", by: holder };
-  const other = cells.map(({ row, col }) => state.reservations.get(key(row, col))).find((id) => id && id !== tool.id);
-  if (other) return { ok: false, reason: "reserved", by: other };
+  if (holder === tool.id || involves(state.reserveConflicts.get(k), tool.id)) return unreserveCells(state, grid, tool.id, cells, k);
+  if (!state.crossConflicts) {
+    const other = holder ?? cells.map(({ row, col }) => reservedFor(state, row, col)).find((id) => id && id !== tool.id);
+    if (other) return { ok: false, reason: "reserved", by: other };
+  }
   return reserveCells(state, tool.id, cells, { lineKey: k });
 }
 
@@ -410,6 +463,14 @@ function clearCandidatesForCharacter(state, characterId) {
   return cleared;
 }
 
+// Takes a cross off by hand; if it was there because two people had the cell reserved, that is over too: the cell is free.
+function takeCross(state, row, col) {
+  const k = key(row, col);
+  state.undoStack.push({ type: "unmark", row, col, conflict: state.reserveConflicts.get(k) ?? null });
+  state.xMarks.delete(k);
+  state.reserveConflicts.delete(k);
+}
+
 // A single tap (press-and-release without leaving the pressed cell, or a
 // keyboard Enter/Space — see boardRender.js): segna/toglie una nota for the
 // selected character, or behaves as before for X/eraser (unaffected by the
@@ -425,8 +486,10 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
     if (state.penMode === "place") return handleCellHold(state, grid, row, col, tool);
     // «Riserva» mode: a tap reserves the cell for the character (or, if it is already theirs, frees it)
     if (state.penMode === "reserve") {
-      if (state.reservations.get(key(row, col)) === tool.id) return unreserveCells(state, tool.id, [{ row, col }]);
-      return refuseIfReserved(state, row, col, tool.id) ?? reserveOne(state, tool.id, row, col);
+      const k = key(row, col);
+      if (state.reservations.get(k) === tool.id || involves(state.reserveConflicts.get(k), tool.id))
+        return unreserveCells(state, grid, tool.id, [{ row, col }]);
+      return refuseToReserve(state, row, col, tool.id) ?? reserveOne(state, tool.id, row, col);
     }
     if (occupiedBy(state, row, col)) return { ok: false, reason: "cell-occupied" };
     const refused = refuseIfReserved(state, row, col, tool.id);
@@ -441,8 +504,7 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
     if (occupiedBy(state, row, col) || state.occupied.has(key(row, col))) return { ok: false, reason: "cell-occupied" };
     const k = key(row, col); // a cross goes on a reserved cell too: the reservation stays
     if (state.xMarks.has(k)) {
-      state.xMarks.delete(k);
-      state.undoStack.push({ type: "unmark", row, col });
+      takeCross(state, row, col);
     } else {
       state.xMarks.add(k);
       state.undoStack.push({ type: "mark", row, col });
@@ -463,12 +525,11 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
     const k = key(row, col);
     // the eraser takes off a cross first, then a reservation (the notes stay; a further pass clears them)
     if (state.xMarks.has(k)) {
-      state.xMarks.delete(k);
-      state.undoStack.push({ type: "unmark", row, col });
+      takeCross(state, row, col);
       return { ok: true };
     }
     const holder = state.reservations.get(k);
-    if (holder) return unreserveCells(state, holder, [{ row, col }]);
+    if (holder) return unreserveCells(state, grid, holder, [{ row, col }]);
     if (state.candidates.has(k)) {
       const before = new Set(state.candidates.get(k));
       state.candidates.delete(k);
@@ -482,7 +543,7 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
 }
 
 // A press held still on one cell past the hold threshold (see
-// boardRender.js's HOLD_THRESHOLD_MS), or Shift+Enter from the keyboard:
+// util/settings.js's holdMs), or Shift+Enter from the keyboard:
 // confirms the selected character there, wiping every candidate note they
 // had anywhere else on the board. For X/eraser this has no meaning distinct
 // from a tap — delegates straight to handleCellTap so an unusually slow
@@ -490,7 +551,7 @@ export function handleCellTap(state, grid, row, col, tool = state.selectedTool) 
 //
 // `tool` defaults to the live `state.selectedTool`, but gameScreen.js passes
 // an explicit one pinned at the moment the press STARTED (via renderBoard's
-// onPressStart) — the hold timer can take up to HOLD_THRESHOLD_MS to fire,
+// onPressStart) — the hold timer can take up to the hold time to fire,
 // and during that wait something else could reassign state.selectedTool
 // (e.g. a hint step auto-selecting a character, triggered by a second,
 // unrelated touch elsewhere on the page while this hold is still pending) —
@@ -514,15 +575,26 @@ export function handleCellHold(state, grid, row, col, tool = state.selectedTool)
     return { ok: false, reason: "row-col-conflict" };
   }
   const before = state.placements.get(tool.id) || null;
+  const here = cellMarks(state, key(row, col));
   const removedAutoX = takeAutoX(state, tool.id); // stale X's from their old cell, if moving
   const clearedCandidates = clearCandidatesForCharacter(state, tool.id);
   const clearedLineNotes = clearLineNotesForCharacter(state, tool.id);
   state.placements.set(tool.id, { row, col });
   state.xMarks.delete(key(row, col));
   state.candidates.delete(key(row, col));
-  const autoXMarks = autoMarkRowCol(state, grid, row, col);
+  state.reserveConflicts.delete(key(row, col));
+  const autoXMarks = state.autoCross ? autoMarkRowCol(state, grid, row, col) : [];
   state.autoXByCharacter.set(tool.id, autoXMarks);
-  state.undoStack.push({ type: "place", characterId: tool.id, before, removedAutoX, autoXMarks, clearedCandidates, clearedLineNotes });
+  state.undoStack.push({
+    type: "place",
+    characterId: tool.id,
+    before,
+    here,
+    removedAutoX,
+    autoXMarks,
+    clearedCandidates,
+    clearedLineNotes,
+  });
   return { ok: true };
 }
 
@@ -540,9 +612,10 @@ export function handleCellDrag(state, grid, row, col) {
     if (state.penMode === "place") return { ok: false }; // in «Piazza» mode a drag places nobody
     if (state.penMode === "reserve") {
       // a stroke reserves every cell it crosses (never frees one), and is ONE undo step
-      const refused = refuseIfReserved(state, row, col, tool.id);
+      const refused = refuseToReserve(state, row, col, tool.id);
       if (refused) return refused;
-      if (state.reservations.get(key(row, col)) === tool.id) return { ok: true };
+      const k = key(row, col);
+      if (state.reservations.get(k) === tool.id || involves(state.reserveConflicts.get(k), tool.id)) return { ok: true };
       return reserveOne(state, tool.id, row, col, state.stroke);
     }
     if (occupiedBy(state, row, col)) return { ok: false };
@@ -615,16 +688,8 @@ export function fillNotes(state, domains) {
   return { ok: true, people: people.size };
 }
 
-// The cells of a room somebody can stand on.
-export function roomCells(grid, zoneId) {
-  const cells = [];
-  for (let row = 0; row < grid.size.rows; row++) {
-    for (let col = 0; col < grid.size.cols; col++) {
-      if (grid.cells[row][col].zoneId === zoneId && isOccupiable(grid, row, col)) cells.push({ row, col });
-    }
-  }
-  return cells;
-}
+// The cells of a room (or of another area: a role's, a seal's) somebody can stand on.
+export const roomCells = (grid, areaId) => areaCells(grid, areaId).filter(({ row, col }) => isOccupiable(grid, row, col));
 
 const notesOn = (state, keys) => keys.map((k) => [k, [...(state.candidates.get(k) ?? [])]]);
 
@@ -706,31 +771,32 @@ export function toggleRoomReservation(state, grid, zoneId, tool = state.selected
   return { ok: true, joined: !leaving };
 }
 
-// What the rooms panel lists, room by room: the free cells (see freeCounts; `only` narrows them) and who has to do with the
-// room. `status`: "placed" (they are there), "certain" (all their notes are in it), "possible" (some are); `manual`: a note
-// put on the room by hand. -> Map zoneId -> { free, people: [{ characterId, status, manual }] }
+// What the rooms panel lists, area by area (the rooms, the cells of each role and of each seal): the free cells (see freeCounts; `only` narrows them) and who has to do with the
+// area. `status`: "placed" (they are there), "certain" (all their notes are in it), "possible" (some are); `manual`: a note
+// put on the area by hand. -> Map area id -> { free, people: [{ characterId, status, manual }] }
 export function roomSummaries(state, grid, only = null) {
   const taken = lineTracker(grid, [...state.placements.values()]);
-  const rooms = new Map(grid.zones.map((zone) => [zone.id, { free: 0, found: new Map() }]));
-  const noteRooms = new Map(); // characterId -> Set<zoneId>
-  const zoneOf = (row, col) => grid.cells[row]?.[col]?.zoneId;
+  const rooms = new Map(areaIds(grid).map((id) => [id, { free: 0, found: new Map() }]));
+  const noted = new Map(); // characterId -> { cells: how many have their note, areas: Map<area id, how many of them are in it> }
   for (let row = 0; row < grid.size.rows; row++) {
     for (let col = 0; col < grid.size.cols; col++) {
-      const room = rooms.get(zoneOf(row, col));
-      if (!room || !isOccupiable(grid, row, col)) continue;
+      if (!isOccupiable(grid, row, col)) continue;
+      const here = areasAt(grid, row, col).filter((id) => rooms.has(id));
       const k = key(row, col);
-      if (!taken.has(row, col) && !state.xMarks.has(k) && (!only || only.has(k))) room.free++;
+      if (!taken.has(row, col) && !state.xMarks.has(k) && (!only || only.has(k))) for (const id of here) rooms.get(id).free++;
       // under a cross or a placed person the notes are kept but not shown: they do not count
       if (state.xMarks.has(k) || occupiedBy(state, row, col)) continue;
       for (const id of state.candidates.get(k) ?? []) {
         if (state.placements.has(id)) continue;
-        if (!noteRooms.has(id)) noteRooms.set(id, new Set());
-        noteRooms.get(id).add(zoneOf(row, col));
+        if (!noted.has(id)) noted.set(id, { cells: 0, areas: new Map() });
+        const own = noted.get(id);
+        own.cells++;
+        for (const area of here) own.areas.set(area, (own.areas.get(area) ?? 0) + 1);
       }
     }
   }
-  for (const [id, zones] of noteRooms) {
-    for (const zoneId of zones) rooms.get(zoneId).found.set(id, { status: zones.size === 1 ? "certain" : "possible", manual: false });
+  for (const [id, { cells, areas }] of noted) {
+    for (const [area, count] of areas) rooms.get(area).found.set(id, { status: count === cells ? "certain" : "possible", manual: false });
   }
   for (const [zoneId, room] of rooms) {
     for (const id of state.lineNotes.get(lineKey("room", zoneId)) ?? []) {
@@ -738,7 +804,8 @@ export function roomSummaries(state, grid, only = null) {
       room.found.set(id, { status: room.found.get(id)?.status ?? "possible", manual: true });
     }
   }
-  for (const [id, { row, col }] of state.placements) rooms.get(zoneOf(row, col))?.found.set(id, { status: "placed", manual: false });
+  for (const [id, { row, col }] of state.placements)
+    for (const area of areasAt(grid, row, col)) rooms.get(area)?.found.set(id, { status: "placed", manual: false });
   return new Map(
     [...rooms].map(([zoneId, { free, found }]) => [
       zoneId,
@@ -774,7 +841,7 @@ function toggleOccupied(state, grid, row, col) {
   }
   if (!isOccupiable(grid, row, col)) return { ok: false };
   state.occupied.set(k, []);
-  const autoX = autoMarkRowCol(state, grid, row, col);
+  const autoX = state.autoCross ? autoMarkRowCol(state, grid, row, col) : [];
   state.occupied.set(k, autoX);
   state.undoStack.push({ type: "occupy", row, col, autoX });
   return { ok: true };
@@ -829,6 +896,7 @@ export function undo(state) {
       }
       set.add(action.characterId);
     }
+    restoreCell(state, action.here); // the cross and the notes of the others that were in that very cell
   } else if (action.type === "remove") {
     state.placements.set(action.characterId, action.before);
     for (const { row, col } of action.removedAutoX || []) state.xMarks.add(key(row, col));
@@ -837,6 +905,7 @@ export function undo(state) {
     state.xMarks.delete(key(action.row, action.col));
   } else if (action.type === "unmark") {
     state.xMarks.add(key(action.row, action.col));
+    if (action.conflict) state.reserveConflicts.set(key(action.row, action.col), action.conflict);
   } else if (action.type === "candidate") {
     const k = key(action.row, action.col);
     let set = state.candidates.get(k);
@@ -877,20 +946,10 @@ export function undo(state) {
   } else if (action.type === "lineNotes-clear") {
     state.lineNotes.set(action.key, new Set(action.before));
   } else if (action.type === "reserve") {
-    for (const k of action.cells) state.reservations.delete(k);
-    if (action.lineKey) state.reservedLines.delete(action.lineKey);
-    for (const k of action.addedNotes) {
-      const set = state.candidates.get(k);
-      set?.delete(action.characterId);
-      if (set && set.size === 0) state.candidates.delete(k);
-    }
-    for (const { k, ids } of action.removedNotes) {
-      let set = state.candidates.get(k);
-      if (!set) {
-        set = new Set();
-        state.candidates.set(k, set);
-      }
-      for (const id of ids) set.add(id);
+    for (const marks of action.cells) restoreCell(state, marks);
+    if (action.line) {
+      putOrDrop(state.reservedLines, action.line.k, action.line.holder);
+      putOrDrop(state.reserveConflicts, action.line.k, action.line.conflict);
     }
   } else if (action.type === "room") {
     if (action.before) state.roomReservations.set(action.zoneId, action.before);
@@ -901,9 +960,6 @@ export function undo(state) {
     }
     if (action.lineBefore) state.lineNotes.set(lineKey("room", action.zoneId), new Set(action.lineBefore));
     else state.lineNotes.delete(lineKey("room", action.zoneId));
-  } else if (action.type === "unreserve") {
-    for (const k of action.cells) state.reservations.set(k, action.characterId);
-    if (action.lineKey) state.reservedLines.set(action.lineKey, action.characterId);
   } else {
     undoCellSetAction(state, action); // the sets of cells (player/cellSets.js)
   }
@@ -916,6 +972,7 @@ export function clearAll(state) {
   state.lineNotes.clear();
   state.reservations.clear();
   state.reservedLines.clear();
+  state.reserveConflicts.clear();
   state.roomReservations.clear();
   state.autoXByCharacter.clear();
   state.occupied.clear();

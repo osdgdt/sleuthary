@@ -353,7 +353,7 @@
 
 /* Pressione prolungata su una casella (per piazzare il personaggio
    selezionato) — una rotella circolare reale che si riempie mentre il timer
-   di HOLD_THRESHOLD_MS conta (src/util/boardRender.js). z-index:4 sulla
+   di holdMs() conta (src/util/settings.js). z-index:4 sulla
    cella stessa, sopra gli anelli hint/hover (3); la rotella (un vero nodo
    DOM figlio, .hold-wheel, non uno pseudo-elemento: le celle usano già
    ::before/::after per .x-mark, un terzo
@@ -379,7 +379,7 @@
   stroke-linecap: round;
   stroke-dasharray: 100.5; /* ~2*pi*16, la circonferenza del cerchio r=16 */
   stroke-dashoffset: 100.5;
-  animation: hold-wheel-fill 500ms linear forwards; /* 500ms = HOLD_THRESHOLD_MS in boardGestures.js, sincronizzati a mano */
+  animation: hold-wheel-fill var(--hold-ms, 500ms) linear forwards; /* util/settings.js, messo da boardGestures.js */
 }
 @keyframes hold-wheel-fill {
   to { stroke-dashoffset: 0; }
@@ -669,7 +669,7 @@
 }
 .board-label.reserved { outline: 2px solid var(--mark-color, var(--accent)); outline-offset: -2px; }
 /* a press on a row/column label that is becoming a hold (reserve the line): the border fills in */
-.board-label.holding { animation: label-hold 500ms linear forwards; } /* 500ms = LABEL_HOLD_MS in boardRender.js */
+.board-label.holding { animation: label-hold var(--hold-ms, 500ms) linear forwards; } /* util/settings.js, messo da boardRender.js */
 @keyframes label-hold {
   from { box-shadow: inset 0 0 0 0 var(--accent); }
   to { box-shadow: inset 0 0 0 5px var(--accent); }
@@ -706,6 +706,9 @@
 .line-notes .candidate-mark.auto.certain { background: var(--mark-color); border-color: var(--mark-color); color: #fff; }
 .line-notes .candidate-mark.manual { box-shadow: 0 0 0 2px var(--ink, currentColor); opacity: 1; transform: none; }
 .board-label-row .line-notes { max-width: calc(var(--cell-size, 56px) * 1.3); }
+/* a row's label stays in its row: with notes its number and the count go side by side, and the notes of the selected person do not grow */
+.board-label-row:has(> .line-notes) { flex-flow: row wrap; align-content: center; gap: 1px 4px; }
+.line-notes .candidate-mark.highlighted, .line-notes .candidate-mark.auto.highlighted { transform: none; box-shadow: 0 0 0 1.5px var(--mark-color, var(--accent)); }
 @media (max-width: 600px) {
   .line-notes.crowded .candidate-mark, .line-notes.crowded .candidate-mark.auto {
     width: 7px;
@@ -731,6 +734,24 @@
 .rooms-panel h3 { margin: 0; font-size: 1rem; }
 .room-key { margin: 0 0 0.35rem; font-size: 0.7rem; }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.35rem; }
+.room-card { position: relative; display: grid; min-width: 0; }
+.room-card.with-light .room-head { padding-right: 1.75rem; }
+.room-light { position: absolute; top: 2px; right: 2px; width: 1.8rem; height: 1.8rem; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 0.85rem; line-height: 1; opacity: 0.55; box-shadow: none; }
+.room-light:hover, .room-light:focus-visible { opacity: 1; border-color: var(--border); }
+.room-light.on { opacity: 1; background: var(--gold-soft); border-color: var(--gold); }
+.room-head strong { flex: 1; }
+.room-section { margin: 0.7rem 0 0.35rem; font-size: 0.9rem; }
+.room-need { font-size: 0.72rem; }
+.area-sign { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 0.15em; box-sizing: border-box; border-radius: 0.4em; color: #fff; font-size: 0.8rem; font-weight: 900; line-height: 1; }
+.area-sign.seal { padding: 0; }
+.area-sign svg, .kind-icon svg { display: block; width: 100%; height: 100%; }
+.room-objects { margin-top: 0.7rem; }
+.room-objects summary { cursor: pointer; font-size: 0.85rem; font-weight: 800; min-height: 1.8rem; }
+.kind-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.kind-item { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2rem; padding: 0.15rem 0.6rem 0.15rem 0.35rem; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--ink); font-size: 0.8rem; font-weight: 700; box-shadow: none; }
+.kind-item:hover { border-color: var(--accent); }
+.kind-item.on { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+.kind-icon { flex: none; width: 1.4em; height: 1.4em; }
 .room-row { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; padding: 0.3rem 0.35rem; border-radius: 8px; border: 1px solid var(--border); border-left: 5px solid var(--room-color); background: color-mix(in srgb, var(--room-color) 14%, var(--panel)); cursor: pointer; user-select: none; touch-action: manipulation; -webkit-touch-callout: none; }
 .room-row:hover { border-color: var(--accent); border-left-color: var(--room-color); }
 .room-row.shown { outline: 3px solid var(--accent); }
@@ -766,8 +787,6 @@
   .room-count { width: 3.7rem; font-size: 1.2rem; line-height: 26px; }
   .rooms-panel .candidate-mark { width: 26px; height: 26px; font-size: 15px; }
 }
-.line-summary-button[aria-pressed="true"] { outline: 2px solid var(--accent); }
-.line-summary-button[aria-pressed="false"] { opacity: 0.65; }
 .fill-notes-button { margin: 0.4rem 0 0; }
 
 /* the aids switch in the header: a pill with a word, not a round icon button */
@@ -795,3 +814,39 @@
   max-width: 100%;
   font: inherit;
 }
+/* The legend under the map as switches (player/kindLegend.js): a tap lights every cell of a kind. */
+.kinds-on .role-legend-item, .kinds-on .room-legend-item { cursor: pointer; border-radius: 8px; padding: 0.1rem 0.4rem; margin: -0.1rem -0.4rem; }
+.kinds-on .role-legend-item:hover, .kinds-on .room-legend-item:hover { background: var(--accent-soft); }
+.kinds-on .role-legend-item.on, .kinds-on .room-legend-item.on { background: var(--gold-soft); box-shadow: 0 0 0 2px var(--gold); }
+.board-foot { grid-column: 1 / -1; width: 0; min-width: 100%; margin-top: 4px; display: flex; align-items: center; gap: 0.5rem; }
+.board-foot .cell-info { flex: 1; width: auto; min-width: 0; margin: 0; }
+.kind-strip { flex: none; display: flex; gap: 0.35rem; }
+.board-grid:not(.kinds-on) .kind-strip { display: none; }
+.kind-strip .kind-item, .kind-more { min-height: 0; height: 1.6rem; padding-block: 0; border-radius: 999px; font-size: 0.75rem; line-height: 1; white-space: nowrap; }
+.kind-more { border: 1px solid var(--border); padding-inline: 0.6rem; background: var(--panel); color: var(--ink); font-weight: 700; box-shadow: none; }
+.kind-objects { position: relative; }
+.kind-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 30; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; width: max-content; max-width: min(22rem, 80vw); max-height: 60vh; overflow: auto; padding: 0.6rem; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow-md); }
+.kind-menu .kind-item { height: 2.2rem; font-size: 0.85rem; }
+.kind-menu.hidden { display: none; }
+
+/* the switches hang a little over the line of text and the frame, so that the map keeps all its height */
+.board-foot { height: 1.4em; font-size: 0.85rem; }
+.board-foot .cell-info { font-size: inherit; min-height: 0; line-height: 1.2; max-height: 2.4em; overflow: hidden; }
+
+/* The options (player/settingsDialog.js) */
+.no-timer #timer { display: none; }
+.clue-card ul, .selected-clue ul { zoom: var(--clue-scale, 1); }
+.settings { width: min(34rem, 94vw); max-height: 88vh; padding: 1rem 1.2rem 1.2rem; overflow: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow-md); }
+.settings::backdrop { background: rgba(30, 20, 10, 0.55); }
+.settings-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.settings h2 { margin: 0; }
+.settings h3 { margin: 1rem 0 0.2rem; font-size: 1.05rem; }
+.settings-off { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--danger); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.3rem 0; border-top: 1px solid var(--border); }
+.setting label { flex: 1; cursor: pointer; }
+.setting-title { display: block; font-weight: 700; }
+.setting-note { display: block; font-size: 0.82rem; color: var(--ink-soft); }
+.setting input[type="checkbox"] { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); }
+.setting select { flex: none; max-width: 45%; }
+.setting:has(:disabled) { opacity: 0.55; }
+.settings-reset { margin-top: 1rem; }

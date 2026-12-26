@@ -8,7 +8,7 @@ import { hasNotebook, pagesOf } from "../model/notebook.js";
 import { t } from "../i18n/i18n.js";
 import { cornerCells, sealOf } from "../model/grid.js";
 import { sealIcon } from "../skin/paper/seals.js";
-import { hasRoles, roleName, rolesSummary } from "../model/roles.js";
+import { hasRoles, roleMarks, rolesSummary } from "../model/roles.js";
 import { zoneTitle } from "../model/terrain.js";
 import { hasSectors, sectorAxis, sectorIndexAlong, isFloorPadding, localRow } from "../model/sectors.js";
 import { wayIdOf, wayNumbers } from "../model/floors.js";
@@ -86,8 +86,7 @@ function renderMapGrid(puzzle) {
         cellNode.appendChild(mark);
       }
       if (typeof cellData.roleCell === "string") {
-        const name = roleName(puzzle, cellData.roleCell);
-        cellNode.appendChild(el("span", { class: "print-role-mark", title: name }, name === "?" ? "◆" : [...name][0].toUpperCase()));
+        cellNode.appendChild(el("span", { class: "print-role-mark" }, el("b", {}, roleMarks(puzzle.roles).get(cellData.roleCell) ?? "◆")));
       }
       for (const o of grid.objects) {
         if (o.row !== r || o.col !== c || !isEdgeObjectType(o.typeId)) continue;

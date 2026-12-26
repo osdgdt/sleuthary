@@ -4,7 +4,7 @@ import { renderBoard } from "../util/boardRender.js";
 import { setSolutionPlacement, removeSolutionPlacement, placementFor, characterColor } from "../model/puzzle.js";
 import { isOccupiable } from "../model/grid.js";
 import { lineTracker } from "../model/sectors.js";
-import { hasRoles, setSolutionRole } from "../model/roles.js";
+import { hasRoles, roleLabel, setSolutionRole } from "../model/roles.js";
 import { t } from "../i18n/i18n.js";
 
 let selectedCharacterId = null;
@@ -18,7 +18,7 @@ function renderRoleChoices(puzzle, onChange) {
     const value = current === undefined ? "" : current === null ? "none" : current;
     const options = [
       el("option", { value: "", selected: value === "" || undefined }, t("— da scegliere —")),
-      ...puzzle.roles.defs.map((d) => el("option", { value: d.id, selected: value === d.id || undefined }, d.name)),
+      ...puzzle.roles.defs.map((d) => el("option", { value: d.id, selected: value === d.id || undefined }, roleLabel(d))),
       puzzle.roles.everyone ? null : el("option", { value: "none", selected: value === "none" || undefined }, t("nessun ruolo")),
     ];
     const select = el(

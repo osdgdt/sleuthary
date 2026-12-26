@@ -1,15 +1,16 @@
-// The «Stanze» panel beside the board: for each room who has to do with it, the free cells, how many men and women, and the
+// The «Stanze» panel beside the board, and under the rooms the cells of each role and of each seal: for each of them who has to do with it, the free cells, how many men and women, and the
 // group it is reserved for. A room is used like the label of a row: a tap notes it for the selected character, a long press
-// (or a tap in «Riserva» mode) reserves it; with nobody selected a tap shows the room on the map.
+// (or a tap in «Riserva» mode) reserves it; with nobody selected a tap shows the room on the map (and so does, at any time, the 💡 beside it).
 import { el, clear, keepFocus } from "../util/dom.js";
 import { zoneDisplayName, isNameHidden, placeNameLabels } from "../model/placeNames.js";
 import { roomCells, roomSummaries } from "./board.js";
 import { makeMark } from "./boardView.js";
 import { t } from "../i18n/i18n.js";
+import { holdMs } from "../util/settings.js";
+import { objectKinds, specialAreas } from "./areas.js";
 import { hasTimeline, momentAt } from "../model/timeline.js";
 import { rosterOf, shownMoment } from "./timelineView.js";
 
-const HOLD_MS = 500; // as on the board
 const SLIP = 10; // px: a finger that moves more than this is scrolling
 
 // Men and women of a room: for sure (there, or with all their notes in it) and, besides, possibly.
@@ -35,7 +36,7 @@ function wirePress(node, onTap, onHold) {
     timer = setTimeout(() => {
       held = true;
       onHold();
-    }, HOLD_MS);
+    }, holdMs());
   });
   node.addEventListener("pointermove", (e) => {
     if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > SLIP) cancel();
@@ -54,9 +55,9 @@ function wirePress(node, onTap, onHold) {
   });
 }
 
-// `handlers`: { tap(zoneId), hold(zoneId) }. `shown`: the room lit on the map, if any.
+// `handlers`: { tap(id), hold(id), name(id, name), light(id) }. `shown`: the kind of cell lit on the map, if any (areas.js).
 export function renderRoomPanel(container, puzzle, state, handlers, shown = null) {
-  const visible = state.showLineSummary !== false;
+  const visible = state.aids.rooms;
   // told backwards: the rooms (and the people) of the minute on screen
   const moment = shownMoment(puzzle.grid, state);
   const rooms = puzzle.grid.zones.filter((zone) => {
@@ -71,29 +72,40 @@ export function renderRoomPanel(container, puzzle, state, handlers, shown = null
   }
   const summaries = roomSummaries(state, puzzle.grid, state.countedCells);
   const selected = state.selectedTool?.kind === "character" ? state.selectedTool.id : null;
-  const data = rooms.map((zone) => {
-    const { free, people } = summaries.get(zone.id);
-    const members = state.roomReservations.get(zone.id)?.members ?? new Set();
+  // what is the same for a room and for the cells of a role or of a seal
+  const standing = (id) => {
+    const { free, people } = summaries.get(id);
+    const members = state.roomReservations.get(id)?.members ?? new Set();
     const order = new Map(people.map((p) => [p.characterId, p]));
     return {
-      id: zone.id,
+      id,
+      free,
+      shown: shown === id,
+      members: puzzle.characters.filter((c) => members.has(c.id)).map((c) => c.id),
+      people: roster.filter((c) => order.has(c.id)).map((c) => order.get(c.id)),
+    };
+  };
+  const special = specialAreas(puzzle).map((area) => ({ ...area, ...standing(area.id) }));
+  const data = rooms.map((zone) => {
+    return {
+      ...standing(zone.id),
       name: isNameHidden(zone) && state.nameGuesses?.has(zone.id) ? `${state.nameGuesses.get(zone.id)}?` : zoneDisplayName(zone),
       hidden: isNameHidden(zone),
       guess: state.nameGuesses?.get(zone.id) ?? "",
       taken: [...(state.nameGuesses ?? [])].filter(([id]) => id !== zone.id).map(([, n]) => n),
       labels: isNameHidden(zone) ? placeNameLabels(puzzle.grid) : [],
       color: zone.color,
-      free,
-      shown: shown === zone.id,
-      members: puzzle.characters.filter((c) => members.has(c.id)).map((c) => c.id),
-      people: roster.filter((c) => order.has(c.id)).map((c) => order.get(c.id)),
     };
   });
-  const signature = JSON.stringify([puzzle.id, selected, data]);
+  const signature = JSON.stringify([puzzle.id, selected, data, special, state.aids.kinds, shown]);
   if (container.__roomsSignature === signature && container.isConnected) return;
   container.__roomsSignature = signature;
   container.__roomsHandlers = handlers;
-  keepFocus(container, ".room-row", () => build(container, puzzle, data, selected));
+  const objects = state.aids.kinds ? objectKinds(puzzle.grid) : [];
+  const open = !!container.querySelector(".room-objects")?.open;
+  keepFocus(container, ".room-row, .room-light, .kind-item", () =>
+    build(container, puzzle, { rooms: data, special, objects, open, shown, lights: state.aids.kinds }, selected)
+  );
 }
 
 // One person of a room: the same coloured letter as on the map, full when sure, dashed when only possible.
@@ -138,57 +150,113 @@ function nameChooser(room, container) {
   return select;
 }
 
-function build(container, puzzle, data, selected) {
+function build(container, puzzle, { rooms, special, objects, open, shown, lights }, selected) {
   clear(container);
   container.appendChild(el("h3", { "aria-level": "2" }, t("Stanze")));
   container.appendChild(el("p", { class: "room-key muted" }, t("Pieno: di sicuro. Tratteggiato: forse.")));
-  const grid = el("div", { class: "room-grid" });
-  container.appendChild(grid);
   const byId = new Map(puzzle.characters.map((c) => [c.id, c]));
-  for (const room of data) {
-    const names = room.members.map((id) => byId.get(id).name).join(", ");
-    const of = (gender) => room.people.filter((p) => (byId.get(p.characterId).gender ?? "") === gender);
-    const lines = room.people.length
-      ? [
-          genderLine(t("Uomini"), "♂", of("male"), byId, selected),
-          genderLine(t("Donne"), "♀", of("female"), byId, selected),
-          of("").length ? genderLine(t("Altri"), "•", of(""), byId, selected) : null,
-        ]
-      : [el("span", { class: "room-empty muted" }, t("Nessuna nota qui"))];
-
-    const row = el(
+  const cards = (areas) =>
+    el(
       "div",
-      {
-        class: "room-row" + (room.shown ? " shown" : "") + (room.members.length ? " reserved" : ""),
-        role: "button",
-        tabindex: "0",
-      },
-      [
-        el("span", { class: "room-head" }, [
-          el("strong", { title: room.name }, room.name),
-          el(
-            "span",
-            {
-              class: "room-free" + (room.free === 0 ? " none" : ""),
-              title: room.free === 1 ? t("1 libera") : t("{count} libere", { count: room.free }),
-            },
-            [
-              el("span", { "aria-hidden": "true" }, String(room.free)),
-              el("span", { class: "visually-hidden" }, room.free === 1 ? t("1 libera") : t("{count} libere", { count: room.free })),
-            ]
-          ),
-        ]),
-        ...lines,
-        room.hidden ? nameChooser(room, container) : null,
-        room.members.length ? el("span", { class: "room-group" }, `🔒 ${t("Riservata a {name}", { name: names })}`) : null,
-      ]
+      { class: "room-grid" },
+      areas.map((area) => areaCard(container, area, byId, selected, lights))
     );
-    row.style.setProperty("--room-color", room.color);
-    wirePress(
-      row,
-      () => container.__roomsHandlers.tap(room.id),
-      () => container.__roomsHandlers.hold(room.id)
-    );
-    grid.appendChild(row);
+  container.appendChild(cards(rooms));
+  for (const [group, title] of [
+    ["role", t("Ruoli")],
+    ["seal", t("Sigilli")],
+  ]) {
+    const areas = special.filter((area) => area.group === group);
+    if (areas.length) container.append(el("h4", { class: "room-section", "aria-level": "3" }, title), cards(areas));
   }
+  if (objects.length) {
+    const list = objects.map((kind) => kindButton(kind, shown === kind.id, () => container.__roomsHandlers.light(kind.id)));
+    container.appendChild(
+      el("details", { class: "room-objects", open }, [
+        el("summary", {}, t("💡 Illumina gli oggetti")),
+        el("div", { class: "kind-list" }, list),
+      ])
+    );
+  }
+}
+
+// A kind of cell to light on the map: its drawing and its name.
+export function kindButton({ id, name, icon }, on, onClick, props = {}) {
+  const drawing = el("span", { class: "kind-icon", "aria-hidden": "true" });
+  drawing.innerHTML = icon;
+  return el(
+    "button",
+    { type: "button", class: "kind-item" + (on ? " on" : ""), "aria-pressed": String(on), "data-kind": id, onClick, ...props },
+    [drawing, name]
+  );
+}
+
+// What tells a role or a seal apart, before its name: the same sign as on the map.
+function areaSign({ color, mark, icon }) {
+  if (!mark && !icon) return null;
+  const sign = el("span", { class: icon ? "area-sign seal" : "area-sign", "aria-hidden": "true" }, mark ?? "");
+  if (icon) sign.innerHTML = icon;
+  else sign.style.background = color;
+  return sign;
+}
+
+function areaCard(container, room, byId, selected, lights) {
+  const names = room.members.map((id) => byId.get(id).name).join(", ");
+  const of = (gender) => room.people.filter((p) => (byId.get(p.characterId).gender ?? "") === gender);
+  const lines = room.people.length
+    ? [
+        genderLine(t("Uomini"), "♂", of("male"), byId, selected),
+        genderLine(t("Donne"), "♀", of("female"), byId, selected),
+        of("").length ? genderLine(t("Altri"), "•", of(""), byId, selected) : null,
+      ]
+    : [el("span", { class: "room-empty muted" }, t("Nessuna nota qui"))];
+  const free = room.free === 1 ? t("1 libera") : t("{count} libere", { count: room.free });
+
+  const row = el(
+    "div",
+    {
+      class: "room-row" + (room.shown ? " shown" : "") + (room.members.length ? " reserved" : ""),
+      role: "button",
+      tabindex: "0",
+      "data-area": room.id,
+    },
+    [
+      el("span", { class: "room-head" }, [
+        areaSign(room),
+        el("strong", { title: room.name }, room.name),
+        el("span", { class: "room-free" + (room.free === 0 ? " none" : ""), title: free }, [
+          el("span", { "aria-hidden": "true" }, String(room.free)),
+          el("span", { class: "visually-hidden" }, free),
+        ]),
+      ]),
+      Number.isInteger(room.count)
+        ? el("span", { class: "room-need muted" }, room.count === 1 ? t("È una persona sola") : t("Sono in {n}", { n: room.count }))
+        : null,
+      ...lines,
+      room.hidden ? nameChooser(room, container) : null,
+      room.members.length ? el("span", { class: "room-group" }, `🔒 ${t("Riservata a {name}", { name: names })}`) : null,
+    ]
+  );
+  wirePress(
+    row,
+    () => container.__roomsHandlers.tap(room.id),
+    () => container.__roomsHandlers.hold(room.id)
+  );
+  const light = lights
+    ? el(
+        "button",
+        {
+          type: "button",
+          class: "room-light" + (room.shown ? " on" : ""),
+          "aria-pressed": String(room.shown),
+          "aria-label": t("Illumina sulla mappa: {name}", { name: room.name }),
+          title: t("Illumina sulla mappa: {name}", { name: room.name }),
+          onClick: () => container.__roomsHandlers.light(room.id),
+        },
+        "💡"
+      )
+    : null;
+  const card = el("div", { class: "room-card" + (light ? " with-light" : "") }, [row, light]);
+  card.style.setProperty("--room-color", room.color);
+  return card;
 }

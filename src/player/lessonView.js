@@ -29,7 +29,7 @@ const cellOf = (boardEl, row, col) => boardEl.querySelector(`[data-row="${row}"]
 
 function emptyState() {
   const state = createBoardState();
-  state.showLineSummary = false;
+  state.aids = { takenLines: true, hoverLines: true }; // nothing beside rows and columns
   return state;
 }
 

@@ -107,7 +107,7 @@ function lineEntries(puzzle, state, id, summaries) {
     }));
 }
 
-const summariesOf = (state) => (state.showLineSummary === false ? new Map() : lineSummaries(state));
+const summariesOf = (state) => (state.aids.lineSummary ? lineSummaries(state) : new Map());
 
 const CROWDED_LABEL = 3;
 
@@ -127,7 +127,7 @@ function renderLineNotes(labelNode, puzzle, entries, highlightId) {
 }
 
 // How many cells of each row/column are still free (see board.js); with a character selected, how many of those lit for them.
-const countsOf = (state, grid) => (state.showLineSummary === false ? new Map() : freeCounts(state, grid, state.countedCells));
+const countsOf = (state, grid) => (state.aids.freeCounts ? freeCounts(state, grid, state.countedCells) : new Map());
 
 function renderFreeCount(labelNode, count) {
   if (count === undefined) return;
@@ -255,10 +255,11 @@ function clearCell(cellNode) {
       child.classList.contains("char-token") ||
       child.classList.contains("candidate-grid") ||
       child.classList.contains("reserve-tag") ||
-      child.classList.contains("set-layer")
+      child.classList.contains("set-layer") ||
+      child.classList.contains("occupied-badge")
     )
       child.remove();
-  cellNode.classList.remove("x-mark", "notes-compact", "notes-corner", "reserved", "in-set");
+  cellNode.classList.remove("x-mark", "notes-compact", "notes-corner", "reserved", "in-set", "occupied-unknown");
   delete cellNode.dataset.setColor;
   cellNode.style.removeProperty("--reserve-color");
 }
@@ -309,6 +310,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
   const handlers = { onCellTap, onCellHold, onCellEnter, onPressStart, onLineTap, onLineHold };
   const selectedId = state.selectedTool?.kind === "character" ? state.selectedTool.id : null;
   const known = container.__playerBoard;
+  if (known) known.hoverLines = state.aids.hoverLines; // (read by boardAids.js)
   if (known && known.grid === puzzle.grid && known.characterCount === puzzle.characters.length && container.isConnected) {
     known.handlers = handlers;
     updateBoard(container, known, puzzle, state, selectedId);
@@ -320,6 +322,7 @@ export function renderPlayerBoard(container, puzzle, state, onCellTap, onCellHol
 
   const board = {
     grid: puzzle.grid,
+    hoverLines: state.aids.hoverLines,
     characterCount: puzzle.characters.length,
     handlers,
     cells: new Map(),

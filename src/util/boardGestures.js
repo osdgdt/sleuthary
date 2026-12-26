@@ -4,6 +4,7 @@
 // belongs to the board it began on. renderBoard() (boardRender.js) wires the cells to the exported functions below and
 // refreshes that board's callbacks on every render.
 import { el } from "./dom.js";
+import { holdMs } from "./settings.js";
 
 // Shared "is the mouse button currently held while over the board" flag, so a
 // press-and-drag across cells can paint each one it enters (candidates, X
@@ -40,12 +41,9 @@ let pressBoard = null;
 const cellEntered = (row, col) => callbacks.get(pressBoard)?.onCellEnter?.(row, col);
 const boardOf = (node) => node.closest?.(".board-grid") ?? null;
 
-// Threshold for "hold" vs "tap": press-and-release before this elapses (and
+// Threshold for "hold" vs "tap" (holdMs, an option of the player): press-and-release before this elapses (and
 // without leaving the pressed cell) is a tap; staying down past it, still on
-// the same cell, is a hold. Kept in sync by hand with the `hold-wheel-fill`
-// CSS animation duration in styles/player.css (same manual-duplication
-// tradeoff attachHoldToConfirm/700ms already accepts, src/util/dom.js).
-const HOLD_THRESHOLD_MS = 500;
+// the same cell, is a hold. The wheel that fills up gets the same time in `--hold-ms`.
 // Timer counting down a hold-in-progress; null whenever no press is pending a
 // hold decision (nothing down, hold already fired, or already converted to a
 // drag).
@@ -202,6 +200,8 @@ export function startPress(r, c, node, { onPressStart, onCellHold }) {
     node.classList.add("holding");
     holdingCellNode = node;
     holdWheelNode = el("div", { class: "hold-wheel", "aria-hidden": "true" });
+    const wait = holdMs(); // the press the player chose in the options
+    document.documentElement.style.setProperty("--hold-ms", `${wait}ms`); // (the time of the animation)
     holdWheelNode.innerHTML =
       '<svg viewBox="0 0 40 40"><circle class="hold-wheel-track" cx="20" cy="20" r="16"/><circle class="hold-wheel-fill" cx="20" cy="20" r="16"/></svg>';
     node.appendChild(holdWheelNode);
@@ -210,7 +210,7 @@ export function startPress(r, c, node, { onPressStart, onCellHold }) {
       holdFired = true;
       clearHoldingVisual();
       onCellHold(r, c);
-    }, HOLD_THRESHOLD_MS);
+    }, wait);
   }
 }
 

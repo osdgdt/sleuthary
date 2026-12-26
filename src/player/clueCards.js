@@ -6,6 +6,7 @@ import { cluesForCharacter, genericClues, lockedCluesFor, characterColor } from 
 import { genderMarks } from "./genderMark.js";
 import { pieceMarks } from "./pieceMark.js";
 import { t } from "../i18n/i18n.js";
+import { holdMs } from "../util/settings.js";
 import { hasNotebook } from "../model/notebook.js";
 import { notebookCard } from "./notebookView.js";
 import { baseName, momentOf, personOf, hasTimeline } from "../model/timeline.js";
@@ -182,7 +183,6 @@ function clueLine(clue, puzzle, onClueHover, onClueHoverEnd, pin) {
 // Left click pins the clue; a right click (or the Menu key, Shift+F10) or a long press of a finger explains it, or the word in
 // bold that was pointed at (cluePopover.js, loaded at the first use). Without `onClick` (a page of a torn notebook, which cannot
 // be pinned) a plain click explains too.
-const HOLD_MS = 500;
 function wireExplain(button, puzzle, clue, onClick) {
   let timer = null;
   let held = false;
@@ -204,7 +204,7 @@ function wireExplain(button, puzzle, clue, onClick) {
       timer = null;
       held = true;
       explain(word);
-    }, HOLD_MS);
+    }, holdMs());
   });
   button.addEventListener("pointermove", (e) => {
     if (timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel(); // the finger is scrolling

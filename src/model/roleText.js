@@ -15,7 +15,7 @@ const PIECE_SIGHT = {
 export function roleFacts(def, { count } = {}) {
   const lines = [`${ROLE_RULE_LABELS[def.rule] ?? ROLE_RULE_LABELS.none}.`];
   if (def.rule === "inNoble" || def.rule === "notInNoble") lines.push(t("Le aree nobili sono le stanze con la corona ♛."));
-  if (def.rule === "onRoleCell") lines.push(t("Le sue caselle hanno la cornice tratteggiata con la sua iniziale."));
+  if (def.rule === "onRoleCell") lines.push(t("Le sue caselle sono quelle con la sua iniziale."));
   if (isChessPiece(def.piece)) {
     lines.push(PIECE_SIGHT[def.piece]);
     if (def.piece === "pawn") lines.push(t("Guarda {way}.", { way: FACING_LABELS[def.facing === "south" ? "south" : "north"] }));

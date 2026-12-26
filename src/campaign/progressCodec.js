@@ -22,6 +22,7 @@ export function toFirestoreSafe(serialized) {
     autoXByCharacter: serialized.autoXByCharacter.map(([charId, cells]) => ({ charId, cells })),
     reservations: (serialized.reservations || []).map(([key, charId]) => ({ key, charId })),
     reservedLines: (serialized.reservedLines || []).map(([key, charId]) => ({ key, charId })),
+    reserveConflicts: (serialized.reserveConflicts || []).map(([key, { from, by }]) => ({ key, from, by })),
     roomReservations: (serialized.roomReservations || []).map(([zoneId, { members, cells, added }]) => ({
       zoneId,
       members,
@@ -46,6 +47,7 @@ export function fromFirestoreSafe(saved) {
     autoXByCharacter: (saved.autoXByCharacter || []).map((a) => [a.charId, a.cells]),
     reservations: (saved.reservations || []).map((r) => [r.key, r.charId]),
     reservedLines: (saved.reservedLines || []).map((r) => [r.key, r.charId]),
+    reserveConflicts: (saved.reserveConflicts || []).map((r) => [r.key, { from: r.from, by: r.by }]),
     roomReservations: (saved.roomReservations || []).map((r) => [
       r.zoneId,
       { members: r.members, cells: r.cells, added: (r.added || []).map((a) => [a.charId, a.keys]) },

@@ -115,10 +115,42 @@ export function roleDef(puzzle, roleId) {
   return puzzle?.roles?.defs?.find((d) => d.id === roleId) || null;
 }
 
-export function roleName(puzzle, roleId) {
-  const name = roleDef(puzzle, roleId)?.name;
-  if (!name) return "?";
-  return getLanguage() === "en" ? t(name) : name; // (the built-in role names are in the dictionary; the author's own stay as written)
+// The built-in names as an English author writes them: a case made in English says «Cacciatore» on the Italian site.
+const FROM_ENGLISH = {
+  hunter: "Cacciatore",
+  fisher: "Pescatore",
+  fisherman: "Pescatore",
+  craftsman: "Artigiano",
+  crafter: "Artigiano",
+  gatherer: "Raccoglitore",
+  tamer: "Domatore",
+  outlaw: "Fuorilegge",
+  noble: "Nobile",
+  villager: "Villico",
+  knight: "Cavaliere",
+};
+
+// The name of a role in the language of the site: the built-in ones are translated both ways, the author's own stay as written.
+export function roleLabel(def) {
+  if (!def?.name) return "?";
+  const name = FROM_ENGLISH[def.name.trim().toLowerCase()] ?? def.name;
+  return getLanguage() === "en" ? t(name) : name;
+}
+
+export const roleName = (puzzle, roleId) => roleLabel(roleDef(puzzle, roleId));
+
+// What marks a role on the map: the initial of its name in the language of the site; when two roles of the case share it, as
+// many letters as it takes to tell them apart («Ca» and «Cu»). -> Map<roleId, letters>
+export function roleMarks(roles) {
+  const names = (roles?.defs || []).map((def) => [def.id, [...roleLabel(def)]]);
+  const cut = (letters, n) => letters[0].toUpperCase() + letters.slice(1, n).join("").toLowerCase();
+  return new Map(
+    names.map(([id, letters]) => {
+      let n = 1;
+      while (n < 3 && names.some(([other, theirs]) => other !== id && cut(theirs, n) === cut(letters, n))) n++;
+      return [id, cut(letters, n)];
+    })
+  );
 }
 
 // «an Outlaw», «a Noble»: the role with its English article (Italian reads «un Fuorilegge» from its own template).
@@ -344,11 +376,18 @@ export function withRoles(puzzle, roleOf) {
   return { ...puzzle, roleOf };
 }
 
-// The colour of a role's reserved cells: by its place among the roles of the case, dark enough to read on every room colour.
-const ROLE_COLORS = ["#8b1e3f", "#1d4f91", "#2f6b2f", "#7a3e9d", "#a8540c", "#0f6e70", "#4a3b1f", "#3d3d3d"];
+// The colour of a role's reserved cells, dark enough to read on every room colour. The tasks of the book have the same one in
+// every case; the others take, in order, those that are left.
+const TASK_COLORS = { Cacciatore: "#a3262f", Pescatore: "#1d5a9e", Raccoglitore: "#2f6b2f", Artigiano: "#9a4d08", Domatore: "#74379a" };
+const ROLE_COLORS = ["#8b1e3f", "#0f6e70", "#4a3b1f", ...Object.values(TASK_COLORS).slice(1), "#3d3d3d"];
 export function roleColor(roles, roleId) {
-  const index = (roles?.defs || []).findIndex((d) => d.id === roleId);
-  return ROLE_COLORS[(index < 0 ? ROLE_COLORS.length - 1 : index) % ROLE_COLORS.length];
+  const defs = roles?.defs || [];
+  const own = (def) => TASK_COLORS[FROM_ENGLISH[def.name?.trim().toLowerCase()] ?? def.name];
+  const taken = new Set(defs.map(own));
+  const left = ROLE_COLORS.filter((color) => !taken.has(color));
+  const def = defs.find((d) => d.id === roleId);
+  if (!def) return ROLE_COLORS.at(-1);
+  return own(def) ?? left[defs.filter((d) => !own(d)).indexOf(def) % left.length];
 }
 
 // What the case says about its roles, as sentences for the player and the print: the roles with how many people have
@@ -356,7 +395,7 @@ export function roleColor(roles, roleId) {
 export function rolesSummary(puzzle) {
   if (!hasRoles(puzzle)) return [];
   const { defs, counts = {}, everyone } = puzzle.roles;
-  const parts = defs.map((d) => (Number.isInteger(counts[d.id]) ? `${d.name} (${counts[d.id]})` : d.name));
+  const parts = defs.map((d) => (Number.isInteger(counts[d.id]) ? `${roleLabel(d)} (${counts[d.id]})` : roleLabel(d)));
   const lines = [t("Ruoli nascosti: {roles}.", { roles: parts.join(", ") })];
   if (everyone) lines.push(t("Ognuno ha un ruolo."));
   const noble = puzzle.grid.zones.filter(isNobleZone).map((z) => zoneDisplayName(z));

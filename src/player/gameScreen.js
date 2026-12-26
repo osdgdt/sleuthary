@@ -23,7 +23,6 @@ import {
   undo,
   clearAll,
   key,
-  roomCells,
   toggleRoomReservation,
   setNameGuess,
 } from "./board.js";
@@ -44,8 +43,10 @@ import { startProgress } from "../util/progressBanner.js";
 import { SET_COLORS, createCellSet, selectCellSet, renameCellSet, clearCellSet, deleteCellSet, clearAllCellSets } from "./cellSets.js";
 import { notifyInTitle } from "../util/tabTitle.js";
 import { t } from "../i18n/i18n.js";
-import { readJson, writeJson } from "../storage/storage.js";
-import { aidsOn, wireAidsToggle, AIDS_CHANGED } from "../util/aids.js";
+import { activeAids, wireAidsToggle, AIDS_CHANGED } from "../util/aids.js";
+import { CLUE_SIZES, SETTINGS_CHANGED, readSettings } from "../util/settings.js";
+import { kindCells } from "./areas.js";
+import { drawKindLegend } from "./kindLegend.js";
 
 // What is only needed after the board is on screen — the hint logic, the solver (hints, the solution check, highlighting what a clue
 // refers to) and the win panel, about a quarter of the page's code — is loaded afterwards, in the idle time right after the first
@@ -127,7 +128,7 @@ export function createGameScreen({
   let hintChainIndex = 0;
   let spotlightOff = false; // Esc: the cells of the selected person are not lit (until a person or tool is picked again)
   let pinnedClueId = null; // a clue whose cells stay highlighted until it is clicked again
-  let shownRoomId = null; // a room lit on the map from the rooms panel
+  let shownKind = null; // a kind of cell lit on the map (a room, a role, a seal, an object: see areas.js)
   const roomsEl = el("div", { class: "panel rooms-panel hidden" });
   let hintLevels = []; // per chain step: how much of a graded hint is revealed (hintLogic.js)
   let timerInterval = null;
@@ -170,6 +171,7 @@ export function createGameScreen({
     // «Piazza» is for one placement: picking another person goes back to notes (it used to stay on, and every tap then placed)
     const another = tool?.kind !== "character" || state.selectedTool?.kind !== "character" || state.selectedTool.id !== tool.id;
     if (another && state.penMode === "place") state.penMode = "note";
+    if (another || !tool) shownKind = null; // back to the cells of whoever is picked now
     state.selectedTool = tool;
     if (tool?.kind === "character") {
       const character = puzzle.characters.find((c) => c.id === tool.id);
@@ -274,13 +276,13 @@ export function createGameScreen({
   }
   function showCharacterHover(characterId) {
     clearHover();
-    if (!H || !aidsOn()) return;
+    if (!H || !state.aids.spotlight) return;
     light(H.resolveCharacterHoverDomain(puzzle, characterId, state.placements, state), "hover-target", "spot-hover");
     markCorners(characterId, "corner-hover");
   }
   function showClueHover(clue) {
     clearHover();
-    if (!H || !aidsOn()) return;
+    if (!H || !state.aids.spotlight) return;
     light(H.resolveClueSpotCells(clue, puzzle, state.placements, state), "hover-target", "spot-hover");
     markCorners(clue.characterId, "corner-hover");
   }
@@ -311,22 +313,42 @@ export function createGameScreen({
     boardEl.classList.remove("spot-hover", "spot-pick");
     boardEl.querySelectorAll(".corner-mark").forEach((n) => n.remove());
     boardEl.querySelectorAll(".corner-pick,.corner-hover").forEach((n) => n.classList.remove("corner-pick", "corner-hover"));
-    if (!H || !aidsOn() || hintHighlight || spotlightOff || state.selectedTool?.kind !== "character") return;
+    if (!H || !state.aids.spotlight || hintHighlight || shownKind || spotlightOff || state.selectedTool?.kind !== "character") return;
     const { id } = state.selectedTool;
     light(H.resolveCharacterHoverDomain(puzzle, id, state.placements, state), "char-target", "spot-pick");
     markCorners(id, "corner-pick");
   }
   function applyPinnedClue() {
     const clue = puzzle.clues.find((c) => c.id === pinnedClueId);
-    if (!H || !aidsOn() || !clue || hintHighlight) return;
+    if (!H || !state.aids.spotlight || !clue || hintHighlight || shownKind) return;
     light(H.resolveClueSpotCells(clue, puzzle, state.placements, state), "clue-pin", "spot-pick");
     markCorners(clue.characterId, "corner-pick");
   }
   // The rooms panel: with somebody selected a room is used like a row label (tap = note, hold or «Riserva» = reservation);
   // with nobody selected a tap lights it up on the map.
-  function applyShownRoom() {
-    if (!shownRoomId || state.selectedTool?.kind === "character" || hintHighlight) return;
-    light(roomCells(puzzle.grid, shownRoomId), "clue-pin", "spot-pick");
+  // Every cell of the kind being shown; with somebody selected, only those they can still be in (furniture nobody can stand on,
+  // like a tree, is always shown whole). -> cells
+  function shownCells(kind) {
+    const { cells, standable } = kindCells(puzzle.grid, kind);
+    if (standable.length === 0) return cells;
+    const tool = state.selectedTool;
+    if (!H || tool?.kind !== "character") return standable;
+    const possible = new Set(H.resolveCharacterHoverDomain(puzzle, tool.id, state.placements, state).map(({ row, col }) => key(row, col)));
+    return standable.filter(({ row, col }) => possible.has(key(row, col)));
+  }
+  function applyShownKind() {
+    if (shownKind && !hintHighlight) light(shownCells(shownKind), "clue-pin", "spot-pick");
+  }
+  function onKind(kind) {
+    shownKind = shownKind === kind ? null : kind;
+    clearHover();
+    if (shownKind && shownCells(shownKind).length === 0) {
+      shownKind = null;
+      const name = puzzle.characters.find((c) => c.id === state.selectedTool?.id)?.name ?? "";
+      showNotice(t("{name} non può stare su nessuna di queste caselle", { name }));
+    }
+    renderBoardAndClues();
+    if (shownKind) announce(t("Caselle illuminate: {count}", { count: shownCells(shownKind).length }));
   }
   function onRoomName(zoneId, name) {
     applyBoardChange(() => setNameGuess(state, zoneId, name));
@@ -338,12 +360,11 @@ export function createGameScreen({
     const tool = state.selectedTool;
     if (tool?.kind === "character" && state.penMode === "reserve") return onRoomHold(zoneId);
     if (tool?.kind === "character" || tool?.kind === "erase") return applyBoardChange(() => handleLineTap(state, "room", zoneId));
-    shownRoomId = shownRoomId === zoneId ? null : zoneId;
-    clearHover();
-    renderBoardAndClues();
+    onKind(zoneId);
   }
   function togglePinnedClue(clue) {
-    if (!aidsOn()) return;
+    if (!state.aids.spotlight) return;
+    shownKind = null;
     pinnedClueId = pinnedClueId === clue.id ? null : clue.id;
     clearHover();
     const owner = pinnedClueId && hasTimeline(puzzle.grid) && puzzle.characters.find((c) => c.id === clue.characterId);
@@ -481,9 +502,10 @@ export function createGameScreen({
     applyHintHighlight();
     applySelectedCharacterTargets();
     applyPinnedClue();
-    applyShownRoom();
+    applyShownKind();
+    drawKindLegend(boardEl, puzzle, { on: state.aids.kinds, shown: shownKind, onKind });
     if (!roomsEl.isConnected) selectedClueEl.after(roomsEl);
-    renderRoomPanel(roomsEl, puzzle, state, { tap: onRoomTap, hold: onRoomHold, name: onRoomName }, shownRoomId);
+    renderRoomPanel(roomsEl, puzzle, state, { tap: onRoomTap, hold: onRoomHold, name: onRoomName, light: onKind }, shownKind);
     const pin = { clueId: pinnedClueId, onToggle: togglePinnedClue };
     const pick = (id) => {
       if (state.selectedTool?.kind !== "character" || state.selectedTool.id !== id)
@@ -496,7 +518,7 @@ export function createGameScreen({
   // What the numbers beside rows and columns count with somebody selected: the cells lit for them. null = every free cell.
   function litForSelected() {
     const tool = state.selectedTool;
-    if (!H || !state.showLineSummary || tool?.kind !== "character" || state.placements.has(tool.id)) return null;
+    if (!H || !(state.aids.freeCounts || state.aids.rooms) || tool?.kind !== "character" || state.placements.has(tool.id)) return null;
     return new Set(H.resolveCharacterHoverDomain(puzzle, tool.id, state.placements, state).map(({ row, col }) => key(row, col)));
   }
 
@@ -752,37 +774,26 @@ export function createGameScreen({
     }
   }
 
-  // The aids switch (util/aids.js): with it off the lit cells, the counts and the buttons that work things out for the player are
-  // gone; turning it on again puts back what the player had chosen.
-  let summaryChosen = true;
-  function applyAids({ redraw = true } = {}) {
-    const on = aidsOn();
-    state.aidsOff = !on;
-    state.showLineSummary = on && summaryChosen;
-    for (const node of cluesEl.parentElement?.querySelectorAll(".line-summary-button, .fill-notes-button") ?? []) node.hidden = !on;
-    if (!on) {
+  // The aids that are on (util/aids.js) and the options (util/settings.js), put to work: at the start and whenever one changes.
+  function applyOptions({ redraw = true } = {}) {
+    const settings = readSettings();
+    state.aids = activeAids();
+    state.crossConflicts = settings.crossConflicts;
+    state.autoCross = settings.autoCross;
+    document.body.classList.toggle("no-timer", !settings.timer);
+    document.documentElement.style.setProperty("--clue-scale", String(CLUE_SIZES[settings.clueSize]));
+    hintBtn.classList.toggle("hidden", !settings.hints);
+    const column = cluesEl.parentElement;
+    column?.querySelector(".fill-notes-button")?.classList.toggle("hidden", !state.aids.fillNotes);
+    column?.querySelector(".solution-button")?.classList.toggle("hidden", !settings.hints);
+    if (!puzzle.walkthrough?.guide) column?.querySelector(".walkthrough-button")?.classList.toggle("hidden", !settings.hints);
+    if (!settings.hints && hintChain.length) clearHint();
+    if (!state.aids.spotlight) {
       pinnedClueId = null;
       clearHover();
     }
+    if (!state.aids.kinds) shownKind = null;
     if (redraw) renderBoardAndClues();
-  }
-
-  // The switch of the summary beside rows and columns (who has notes there), on by default and remembered.
-  function addSummaryButton() {
-    const KEY = "murdoku:line-summary";
-    summaryChosen = readJson(KEY, true) !== false;
-    state.showLineSummary = aidsOn() && summaryChosen;
-    if (cluesEl.parentElement?.querySelector(".line-summary-button")) return;
-    const button = el("button", { type: "button", class: "btn line-summary-button" }, t("👥 Riepilogo di righe e colonne"));
-    button.setAttribute("aria-pressed", String(summaryChosen));
-    button.addEventListener("click", () => {
-      summaryChosen = !summaryChosen;
-      state.showLineSummary = summaryChosen;
-      writeJson(KEY, summaryChosen);
-      button.setAttribute("aria-pressed", String(summaryChosen));
-      renderBoardAndClues();
-    });
-    cluesEl.before(button);
   }
 
   // «Metti tutte le note»: everybody gets a note on the cells that light up for them, worked out from their own clues, who is
@@ -939,8 +950,10 @@ export function createGameScreen({
     const key = e.key.toLowerCase();
     if (key === "escape") {
       // Esc puts the lights out: the cells of the selected person and of a pinned clue (the person stays selected for notes)
-      if (spotlightOff && !pinnedClueId) return;
+      if (document.querySelector("dialog[open]")) return; // the key closes that window
+      if (spotlightOff && !pinnedClueId && !shownKind) return;
       spotlightOff = true;
+      shownKind = null;
       pinnedClueId = null;
       clearHover();
       renderBoardAndClues();
@@ -983,7 +996,7 @@ export function createGameScreen({
       selectTool({ kind: "erase" });
     } else if (key === "u") {
       undoBtn.click();
-    } else if (key === "h" && !hintBtn.disabled) {
+    } else if (key === "h" && !hintBtn.disabled && !hintBtn.classList.contains("hidden")) {
       hintBtn.click();
     }
   }
@@ -994,6 +1007,7 @@ export function createGameScreen({
   // where this only ever runs once per page load.
   function start() {
     playLayout = arrangePlayLayout();
+    applyOptions({ redraw: false });
     if (challenge?.noHints) {
       hintBtn.disabled = true;
       hintBtn.title = t("Nella sfida del giorno i suggerimenti non ci sono");
@@ -1023,11 +1037,12 @@ export function createGameScreen({
     addWalkthroughButton();
     addSolutionButton();
     addLessonButton();
-    addSummaryButton();
     addFillNotesButton();
     wireAidsToggle();
-    document.addEventListener(AIDS_CHANGED, () => applyAids());
-    applyAids({ redraw: false });
+    for (const btn of document.querySelectorAll("[data-settings-open]"))
+      btn.addEventListener("click", () => import("./settingsDialog.js").then((m) => m.openSettings()));
+    for (const changed of [AIDS_CHANGED, SETTINGS_CHANGED]) document.addEventListener(changed, () => applyOptions());
+    applyOptions({ redraw: false }); // (again, for the buttons just added)
     clear(resultEl);
     startTimer();
     wireControls();

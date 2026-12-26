@@ -12,6 +12,7 @@ import community from "./en/community.js";
 import reasoning from "./en/reasoning.js";
 import deductions from "./en/deductions.js";
 import lessons from "./en/lessons.js";
+import options from "./en/options.js";
 
 export default {
   ...campaign,
@@ -25,4 +26,5 @@ export default {
   ...reasoning,
   ...deductions,
   ...lessons,
+  ...options,
 };

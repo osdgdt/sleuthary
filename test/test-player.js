@@ -567,10 +567,11 @@ export const tests = [
     },
   },
   {
-    name: "riserva: una riga intera (pressione lunga sull'etichetta) e di nuovo per toglierla; una riga con celle d'altri è rifiutata",
+    name: "riserva: una riga intera (pressione lunga sull'etichetta) e di nuovo per toglierla; senza le X sui conflitti una riga con celle d'altri è rifiutata",
     fn: () => {
       const grid = grid3x3();
       const state = createBoardState();
+      state.crossConflicts = false;
       state.selectedTool = { kind: "character", id: "anna" };
       assert(handleLineHold(state, grid, "row", 1).ok);
       assertEqual(state.reservations.size, 3);
