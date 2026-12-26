@@ -205,6 +205,10 @@ function wireNavigation(container) {
   });
 }
 
+// The colour of a room beside its name: the Water has its own on the map (board.css .terrain-water), whatever the author chose.
+const swatchOf = (zone) =>
+  el("span", { class: "room-label-swatch", style: `background:${isWaterZone(zone) ? "#a9d3ee" : roomColor(zone.color)}` });
+
 export function renderBoard(
   container,
   grid,
@@ -575,10 +579,7 @@ export function renderBoard(
           rowLabelNode.appendChild(stack);
         }
         stack.appendChild(
-          el("span", { class: "room-label" }, [
-            el("span", { class: "room-label-swatch", style: `background:${roomColor(zone.color)}` }),
-            el("span", { class: "room-label-text" }, zoneDisplayName(zone)),
-          ])
+          el("span", { class: "room-label" }, [swatchOf(zone), el("span", { class: "room-label-text" }, zoneDisplayName(zone))])
         );
       }
 
@@ -680,12 +681,7 @@ export function renderBoard(
       el(
         "div",
         { class: "room-legend", "aria-hidden": "true" },
-        legendZones.map((zone) =>
-          el("span", { class: "room-legend-item" }, [
-            el("span", { class: "room-label-swatch", style: `background:${roomColor(zone.color)}` }),
-            el("span", {}, zoneDisplayName(zone)),
-          ])
-        )
+        legendZones.map((zone) => el("span", { class: "room-legend-item" }, [swatchOf(zone), el("span", {}, zoneDisplayName(zone))]))
       )
     );
   }

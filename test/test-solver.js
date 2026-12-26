@@ -3912,10 +3912,7 @@ export const tests = [
         property: "custom",
         customClue: { type: "zoneAdjacentTo", params: { zoneId: bagno.id } },
       });
-      assertEqual(
-        describeClue(clue, puzzle),
-        'C\'è qualcuno a 2 righe a nord di lui/lei che verifica: si trova in una stanza adiacente a "Bagno".'
-      );
+      assertEqual(describeClue(clue, puzzle), 'C\'è qualcuno a 2 righe a nord di lui/lei: si trova in una stanza adiacente a "Bagno".');
     },
   },
   {

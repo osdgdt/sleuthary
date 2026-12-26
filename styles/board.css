@@ -258,6 +258,26 @@
   font-size: clamp(9px, 1.9vmin, 15px);
   border-radius: 0 4px 0 6px;
 }
+/* What is under the map spans every column and must not widen the (max-content) one of the row labels. */
+.board-notes,
+.role-legend {
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.8rem;
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 10px;
+}
+.board-notes {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+.board-notes p {
+  margin: 0;
+  color: inherit;
+}
 .role-legend {
   display: flex;
   flex-wrap: wrap;

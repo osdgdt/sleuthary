@@ -609,7 +609,7 @@ export const PLACEMENT_CLUES = {
       const where = offsetWhere(params);
       if (params.property === "custom") {
         const nested = describeNestedClue(params.customClue, puzzle);
-        return nested ? t("C'è qualcuno {where} che verifica: {nested}.", { where, nested }) : t("C'è qualcuno {where}.", { where });
+        return nested ? t("C'è qualcuno {where}: {nested}.", { where, nested }) : t("C'è qualcuno {where}.", { where });
       }
       return t("C'è {who} {where}.", { who: offsetWho(params, puzzle), where });
     },

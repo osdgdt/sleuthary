@@ -6,7 +6,9 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { validatePuzzleShape } from "../../src/model/puzzle.js";
+import { addCharacter, createPuzzle, validatePuzzleShape } from "../../src/model/puzzle.js";
+import { addZone, paintCellZone, resizeGrid } from "../../src/model/grid.js";
+import { setZoneTerrain } from "../../src/model/terrain.js";
 import { buildBigPuzzle } from "./lib/bigPuzzle.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -23,10 +25,29 @@ const bigPuzzle = buildBigPuzzle();
 const valid = validatePuzzleShape(bigPuzzle);
 if (!valid.valid) throw new Error("the test case is not valid: " + valid.errors.join(", "));
 
+// A small case with a line of text under its map (a ship of unknown position): the words must not push the map to the right.
+function shipPuzzle() {
+  const puzzle = createPuzzle("Ghost ship");
+  puzzle.grid = resizeGrid(puzzle.grid, 4, 4);
+  const water = addZone(puzzle.grid, "Acqua", "#ccddee");
+  const ship = addZone(puzzle.grid, "Fregata", "#ffeecc");
+  for (let row = 0; row < 4; row++)
+    for (let col = 0; col < 4; col++) paintCellZone(puzzle.grid, row, col, row === 0 && col < 2 ? ship.id : water.id);
+  setZoneTerrain(puzzle.grid, water.id, "water");
+  setZoneTerrain(puzzle.grid, ship.id, "ship");
+  ship.floating = { width: 2, height: 1 };
+  ["V", "A", "B", "C"].forEach((name, i) => addCharacter(puzzle, name, `person${(i % 2) + 1}`, i === 0));
+  return puzzle;
+}
+
 const server = createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (pathname === "/__big.murdoku.json") {
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(bigPuzzle));
+    return;
+  }
+  if (pathname === "/__ship.murdoku.json") {
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(shipPuzzle()));
     return;
   }
   const file = path.join(root, pathname === "/" ? "index.html" : pathname);
@@ -51,15 +72,32 @@ const pageFits = (page) => page.evaluate(() => document.documentElement.scrollWi
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
-  const open = async (viewport) => {
+  const open = async (viewport, name = "big") => {
     const context = await browser.newContext({ locale: "en-US", viewport, serviceWorkers: "block", hasTouch: viewport.width < 800 });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(`${base}/player.html?import=/__big.murdoku.json`);
+    await page.goto(`${base}/player.html?import=/__${name}.murdoku.json`);
     await page.waitForSelector("#board [role=gridcell]");
     return { context, page, errors };
   };
+
+  // ---- the text under a map takes no room from the column of the row labels
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ]) {
+    const { context, page } = await open({ width, height }, "ship");
+    await page.waitForSelector("#board .board-notes");
+    await page.waitForTimeout(400);
+    const { gutter, inside } = await page.evaluate(() => {
+      const board = document.getElementById("board").getBoundingClientRect();
+      const cells = [...document.querySelectorAll("#board .board-cell")].map((c) => c.getBoundingClientRect());
+      return { gutter: cells[0].left - board.left, inside: Math.max(...cells.map((c) => c.right)) <= Math.min(board.right, innerWidth) };
+    });
+    check(`${width}: a note under the map leaves the row labels narrow`, gutter < 90 && inside, `${gutter}px, inside ${inside}`);
+    await context.close();
+  }
 
   // ---- the player at four widths: the page never scrolls sideways; the board does when it must
   for (const [width, height] of [
