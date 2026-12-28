@@ -20,6 +20,25 @@ function tinyPuzzle(size) {
 
 export const tests = [
   {
+    name: "solver umano: i ragionamenti tolti con `without` non si usano, e il caso si risolve lo stesso con la ricerca",
+    fn: async () => {
+      let tried = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const puzzle = uniqueCase(seed);
+        if (!puzzle) continue;
+        const free = humanSolve(puzzle);
+        if (free.status !== "solved" || !free.hardest || free.hardest === "exhaustive") continue;
+        const without = [free.hardest];
+        const bound = humanSolve(puzzle, { without });
+        assertEqual(bound.status, "solved", `caso ${seed} senza ${free.hardest}`);
+        assert(!bound.counts[free.hardest], `caso ${seed}: ${free.hardest} era tolto`);
+        assertEqual(JSON.stringify([...bound.placements].sort()), JSON.stringify([...free.placements].sort()), `caso ${seed}`);
+        tried++;
+      }
+      assert(tried >= 5, `solo ${tried} casi provati`);
+    },
+  },
+  {
     name: "solver umano: set di indizi che una persona risolve con la logica (e che prima uscivano «Esperto» per ipotesi) ora hanno il livello giusto, con le soluzioni giuste",
     fn: async () => {
       const fixtures = JSON.parse(await readRepoFile("test/fixtures/false-expert.json"));

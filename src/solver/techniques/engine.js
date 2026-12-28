@@ -6,7 +6,8 @@ import { looseNumbers } from "../../model/clueTypes.js";
 // catalog.js), always with the easiest reasoning that still gets somewhere, and says which ones it needed.
 //
 //   humanSolve(puzzle, options) -> {   (options: maxLevel, maxWork, deadline, shouldStop, onProgress, placements, proofs,
-//                                        domains: the cells each person is limited to from the start)
+//                                        domains: the cells each person is limited to from the start, without: ids of reasonings
+//                                        not to use)
 //     status:  "solved"        every character was placed by reasonings (the case has one solution)
 //              "stuck"         the reasonings allowed by `maxLevel` are not enough
 //              "contradiction" the clues cannot all hold
@@ -1338,6 +1339,7 @@ export function humanSolve(
     placements = null,
     proofs = false,
     domains = null,
+    without = [],
   } = {}
 ) {
   const ctx = buildContext(puzzle, { maxWork, deadline, shouldStop });
@@ -1356,7 +1358,9 @@ export function humanSolve(
     }
   }
   syncRoles(ctx, state);
-  const allowed = techniquesUpTo(maxLevel).map((t) => t.id);
+  const allowed = techniquesUpTo(maxLevel)
+    .map((t) => t.id)
+    .filter((id) => !without.includes(id));
   const total = puzzle.characters.length;
 
   const result = (status) => {
