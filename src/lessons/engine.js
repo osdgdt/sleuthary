@@ -29,7 +29,10 @@ export function buildLessonCase(def) {
   const built = buildWorld({ ...def.world, cast });
   const { puzzle, grid, characters } = built;
   if (def.idol) grid.idol = true;
-  if (def.notebook) setNotebook(grid, true);
+  if (def.notebook) {
+    setNotebook(grid, true);
+    grid.pagesInOrder = true; // the words of the lesson name them by number
+  }
   if (def.notebook === "forged") setForged(grid, true);
   if (def.story) puzzle.story = def.story;
   const ctx = { characters, objects: built.objects, zones: built.zones, roles: built.roles, grid };

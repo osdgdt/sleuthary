@@ -1,7 +1,7 @@
 // Il taccuino strappato: le pagine non hanno nome, valgono se si possono dare una a testa.
 import { createPuzzle, addCharacter } from "../src/model/puzzle.js";
 import { resizeGrid, addZone, paintCellZone } from "../src/model/grid.js";
-import { setNotebook, setForged } from "../src/model/notebook.js";
+import { pagesOf, setNotebook, setForged } from "../src/model/notebook.js";
 import { buildPredicates, notebookOwners } from "../src/solver/predicates/index.js";
 import { matchPages } from "../src/solver/predicates/notebook.js";
 import { solvePuzzle } from "../src/solver/solver.js";
@@ -35,6 +35,31 @@ const ruleOf = (puzzle) => buildPredicates(puzzle).find((r) => r.clue.type === "
 const at = (ids, cells) => new Map(ids.map((id, i) => [id, { row: cells[i][0], col: cells[i][1] }]));
 
 export const tests = [
+  {
+    name: "taccuino: l'ordine delle pagine non segue mai quello delle persone, ed è lo stesso su ogni dispositivo",
+    fn: () => {
+      const firsts = new Set();
+      for (let seed = 0; seed < 300; seed++) {
+        const puzzle = createPuzzle("Prova");
+        setNotebook(puzzle.grid, true);
+        const count = 4 + (seed % 4);
+        // the ids as the campaigns have them: k1, k2, k3… written in the order of the people
+        const owners = Array.from({ length: count }, (_, i) => addCharacter(puzzle, `P${i}`, "person1", false).id);
+        const params = (i) => ({ axis: "row", parity: "index", index: ((seed + i) % 9) + 1 });
+        puzzle.clues = owners.map((id, i) => ({ id: `k${i + 1}`, type: "inRowOrCol", characterId: id, params: params(i), negate: false }));
+        const places = pagesOf(puzzle).map((clue) => owners.indexOf(clue.characterId));
+        assertEqual([...places].sort().join(), owners.map((_, i) => i).join(), "tutte, una volta sola");
+        assert(places.filter((place, i) => place === i).length <= 1, `seme ${seed}: ${places}`);
+        assert(places.filter((place, i) => place === count - 1 - i).length <= 1, `seme ${seed}, al contrario: ${places}`);
+        assertEqual(pagesOf(structuredClone(puzzle)).map((c) => c.id).join(), pagesOf(puzzle).map((c) => c.id).join()); // prettier-ignore
+        firsts.add(places[0]);
+      }
+      assert(firsts.size > 4, "la prima pagina non è sempre della stessa persona");
+      const { puzzle } = scene();
+      puzzle.grid.pagesInOrder = true;
+      assertEqual(pagesOf(puzzle).map((c) => c.id).join(), "c1,c2,c3", "le lezioni le tengono in ordine"); // prettier-ignore
+    },
+  },
   {
     name: "taccuino: le pagine si possono scambiare di autore, ma ognuno ne ha una sola",
     fn: () => {
