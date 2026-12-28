@@ -29,7 +29,8 @@
 //     clues (true clues turned around), the others only true ones; the idol must be the only cell that fits the solution;
 //   - torn notebook (`grid.notebook: true`, `forged?: true`): each suspect gets exactly one page (a clue about themselves,
 //     drawn at random among the true ones; with `forged` the murderer's page is false), then clues about nobody are added
-//     until the case has one solution;
+//     until the case has one solution; `pageNaming` (0.7): how often what is added to a page names somebody else (the fewer,
+//     the more people can have written it);
 //   - clay court (`grid.clay: true` or `clay: { wet: [[r, c]], murderer: key }` in the case): the trails are drawn here from
 //     the solution, each from an edge to where the suspect stopped; the murderer's goes over the victim's cell (it takes the
 //     place of the room rule), the others never do; a suspect on a wet cell walked into it straight from the last footprint.
@@ -507,7 +508,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
             (k) => !used.has(JSON.stringify([k.type, k.params, !!k.negate])) && !again(k) && (!k.negate || pick() < 0.4)
           );
           const naming = left.filter(others);
-          const from = naming.length > 0 && pick() < 0.7 ? naming : left;
+          const from = naming.length > 0 && pick() < (c.pageNaming ?? 0.7) ? naming : left;
           return from.length > 0 ? from[Math.floor(pick() * from.length)] : null;
         };
         for (const key of Object.keys(partsBy)) if (partsBy[key].length === 0) partsBy[key].push(more(key));
