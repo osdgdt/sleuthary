@@ -7,6 +7,7 @@ import { getCollections, importCollection, removeCollection, resetCase, resetCol
 import { DEFAULT_PATHS, DEFAULT_REPO, getSource, removeSource, saveSource, syncPrivateCollection } from "../storage/privateSource.js";
 import { fetchBookSteps } from "../storage/bookStepsSync.js";
 import { bookStepsIndex, isStuckCase, nextToWrite } from "../storage/bookStepsStore.js";
+import { readCaseNote, writeCaseNote } from "../storage/notesStore.js";
 import { t } from "../i18n/i18n.js";
 
 export function renderCollectionSection(onChange, openKey = null) {
@@ -147,6 +148,8 @@ export function renderCollectionSection(onChange, openKey = null) {
                         )
                       )
                         return;
+                      const notes = `puzzle:${id}`;
+                      if (readCaseNote(notes) && confirm(t("Cancellare anche i tuoi appunti su questo caso?"))) writeCaseNote(notes, "");
                       resetCase(id);
                       onChange();
                     },

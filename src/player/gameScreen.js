@@ -47,6 +47,9 @@ import { activeAids, wireAidsToggle, AIDS_CHANGED } from "../util/aids.js";
 import { CLUE_SIZES, SETTINGS_CHANGED, readSettings } from "../util/settings.js";
 import { kindCells } from "./areas.js";
 import { drawKindLegend } from "./kindLegend.js";
+import { setCurrentCase } from "../help/context.js";
+import { readCaseNote } from "../storage/notesStore.js";
+import { openHelp } from "../help/helpButton.js";
 
 // What is only needed after the board is on screen — the hint logic, the solver (hints, the solution check, highlighting what a clue
 // refers to) and the win panel, about a quarter of the page's code — is loaded afterwards, in the idle time right after the first
@@ -838,6 +841,16 @@ export function createGameScreen({
     cluesEl.before(el("button", { type: "button", class: "btn case-glossary-button", onClick: open }, t("📖 Glossario di questo caso")));
   }
 
+  // The player's own notes on this case (storage/notesStore.js), in the window of the «?».
+  function addNotesButton() {
+    if (cluesEl.parentElement?.querySelector(".notes-button")) return;
+    const button = el("button", { type: "button", class: "btn notes-button", onClick: () => openHelp("notes") });
+    const label = () => (button.textContent = readCaseNote(achievementKey) ? t("📝 Appunti ✓") : t("📝 Appunti"));
+    label();
+    document.addEventListener("murdoku:notes", label);
+    cluesEl.before(button);
+  }
+
   // The special rules of this case explained with examples, whenever the player wants (src/lessons/).
   function addLessonButton() {
     const lessons = lessonsFor(puzzle);
@@ -1010,6 +1023,7 @@ export function createGameScreen({
   // where this only ever runs once per page load.
   function start() {
     playLayout = arrangePlayLayout();
+    setCurrentCase({ key: achievementKey, title: puzzle.title, lessons: lessonsFor(puzzle) });
     applyOptions({ redraw: false });
     if (challenge?.noHints) {
       hintBtn.disabled = true;
@@ -1037,6 +1051,7 @@ export function createGameScreen({
     playLayout?.fit();
     renderBriefing();
     addGlossaryButton();
+    addNotesButton();
     addWalkthroughButton();
     addSolutionButton();
     addLessonButton();

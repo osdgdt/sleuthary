@@ -476,6 +476,7 @@ body.playing .footer-note { display: none; }
   body.playing .topbar .theme-toggle { width: 1.9rem; height: 1.9rem; font-size: 0.9rem; }
   body.playing .topbar .aids-toggle { width: 1.9rem; height: 1.9rem; padding: 0; overflow: hidden; white-space: nowrap; }
   body.playing .topbar .timer { font-size: 0.82rem; }
+  body.playing .topbar [data-settings-open] ~ [data-lang-toggle] { display: none; } /* it is among the options */
 }
 
 /* a phone held upright: the tools used less get only their sign, so that the others keep a readable word */

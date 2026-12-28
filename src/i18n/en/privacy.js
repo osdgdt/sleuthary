@@ -4,8 +4,8 @@ export default {
   "Sleuthary non ha pubblicità, statistiche di visita né cookie di tracciamento. Ecco, per intero, cosa viene salvato e dove.":
     "Sleuthary has no ads, no visit statistics and no tracking cookies. Here is, in full, what is stored and where.",
   "Sul tuo dispositivo": "On your device",
-  "Casi, progressi di gioco, note, traguardi, storico delle risoluzioni, tema e lingua vengono salvati nella memoria locale del browser (localStorage). Restano sul tuo dispositivo e non vengono inviati a nessun server.":
-    "Cases, game progress, notes, achievements, solve history, theme and language are saved in the browser's local storage (localStorage). They stay on your device and are not sent to any server.",
+  "Casi, progressi di gioco, note, appunti, osservazioni sul sito, traguardi, storico delle risoluzioni, tema e lingua vengono salvati nella memoria locale del browser (localStorage). Restano sul tuo dispositivo e non vengono inviati a nessun server. Le osservazioni partono solo se premi tu «Condividi», e vanno dove scegli tu.":
+    "Cases, game progress, marks, notes, remarks about the site, achievements, solve history, theme and language are saved in the browser's local storage (localStorage). They stay on your device and are not sent to any server. Remarks leave only if you press “Share” yourself, and go where you choose.",
   "Se accedi con Google": "If you sign in with Google",
   "L'accesso serve solo per le campagne e per sincronizzare i traguardi tra dispositivi. Usa Firebase (Google): vengono trattati l'identificativo e l'indirizzo email dell'account Google e, nel database Firestore, i tuoi progressi nelle campagne e i tuoi traguardi. Solo tu puoi leggere e modificare questi dati. Senza accesso, nulla di tutto questo esiste.":
     "Signing in is only needed for campaigns and for syncing achievements across devices. It uses Firebase (Google): the identifier and email address of your Google account are processed and, in the Firestore database, your campaign progress and your achievements. Only you can read and change this data. Without signing in, none of this exists.",

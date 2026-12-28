@@ -1,7 +1,8 @@
 // Dresses the static page markup in the paper skin: the logo in the top bar,
 // the illustrated icons on the landing cards and the hero scene. Pages work
-// without it (the markup carries plain-text fallbacks); this only upgrades them.
+// without it (the markup carries plain-text fallbacks); this only upgrades them. It also puts the «?» button in the top bar.
 import "./defs.js";
+import { addHelpButton } from "../../help/helpButton.js";
 import { logoMark } from "./logo.js";
 import { UI_ICONS, heroArt } from "./ui-icons.js";
 
@@ -15,6 +16,7 @@ function dress() {
   }
   const hero = document.getElementById("hero-art");
   if (hero) hero.innerHTML = heroArt();
+  addHelpButton();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dress, { once: true });

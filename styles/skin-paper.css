@@ -101,6 +101,11 @@ a:hover { color: var(--accent); }
   z-index: 5;
 }
 .topbar::after { display: none; }
+@media (max-width: 600px) { /* the buttons of the header go on a second line rather than out of the screen */
+  body:not(.playing) .topbar { gap: 0.6rem; padding-inline: 0.8rem; }
+  body:not(.playing) .topbar :is(.topbar-right, .topbar-nav, .topbar-actions) { flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.6rem !important; }
+  body:not(.playing) .topbar nav a { margin-left: 0.3rem; }
+}
 .topbar .brand {
   display: inline-flex;
   align-items: center;

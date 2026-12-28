@@ -62,9 +62,9 @@ let currentUserState = null;
 let campaign = null;
 
 function renderAuthBar() {
-  const themeBtn = authBar.querySelector("[data-theme-toggle]");
+  const buttons = authBar.querySelectorAll(".theme-toggle"); // help, language, theme
   clear(authBar);
-  authBar.appendChild(themeBtn);
+  authBar.append(...buttons);
   if (currentUserState) {
     authBar.appendChild(el("span", { class: "muted" }, currentUserState.email));
     authBar.appendChild(el("button", { onClick: () => signOutUser() }, t("Esci")));

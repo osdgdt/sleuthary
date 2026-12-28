@@ -1,6 +1,6 @@
 // The ⚙️ window: the options of the game (util/settings.js), each one working at once. Loaded when it is opened.
 import { el } from "../util/dom.js";
-import { t } from "../i18n/i18n.js";
+import { getLanguage, setLanguage, t } from "../i18n/i18n.js";
 import { AIDS_CHANGED, aidsOn } from "../util/aids.js";
 import { AID_SETTINGS, SETTINGS_CHANGED, readSettings, resetSettings, setSetting } from "../util/settings.js";
 
@@ -73,6 +73,23 @@ export function openSettings() {
       el("button", { type: "button", class: "btn", onClick: () => dialog.close() }, t("Chiudi")),
     ]),
     ...groups().map(({ title, options }, index) => el("section", {}, [el("h3", {}, title), index === 0 ? off : null, ...options.map(row)])),
+    // (on a phone the button of the header makes room for the title of the case: styles/play.css)
+    el("div", { class: "setting setting-language" }, [
+      el("span", { class: "setting-title" }, t("Lingua")),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn",
+          lang: getLanguage() === "it" ? "en" : "it",
+          onClick: () => {
+            setLanguage(getLanguage() === "it" ? "en" : "it");
+            location.reload();
+          },
+        },
+        getLanguage() === "it" ? "English" : "Italiano"
+      ),
+    ]),
     el("button", { type: "button", class: "btn settings-reset", onClick: resetSettings }, t("Rimetti com'era all'inizio"))
   );
   document.addEventListener(SETTINGS_CHANGED, paint);

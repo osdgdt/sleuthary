@@ -1,5 +1,9 @@
 // English text of the options of the game (the ⚙️ window) and of what can be lit on the map: the pages one plays on.
 export default {
+  Lingua: "Language",
+  "Cancellare anche i tuoi appunti su questo caso?": "Delete your notes on this case too?",
+  "📝 Appunti": "📝 Notes",
+  "📝 Appunti ✓": "📝 Notes ✓",
   Opzioni: "Options",
   Aiuti: "Aids",
   "Gli aiuti sono tutti spenti dal tasto 💡: riaccendilo per usare queste scelte.":
