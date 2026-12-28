@@ -24,8 +24,10 @@ import { makeMark } from "../player/boardView.js";
 import { characterIndexForKey, stepForKey, steppedCharacter } from "../player/characterKeys.js";
 import { describeDeductions } from "../solver/deductions/describe.js";
 import { cellsOfClue } from "../solver/deductions/clueCells.js";
+import { SOLVER_VERSION } from "../solver/techniques/catalog.js";
+import { techniqueName } from "../solver/techniques/names.js";
 import { factHolds } from "../solver/deductions/holds.js";
-import { cancelSolver, entailsAsync, findPremisesAsync } from "../solver/solverClient.js";
+import { cancelSolver, entailsAsync, findPremisesAsync, reachAsync } from "../solver/solverClient.js";
 import * as store from "../storage/puzzleStore.js";
 import { getCollections } from "../storage/collectionStore.js";
 import { bookStepsFor, isPending, isStuckCase, nextToWrite, placeOfCase, putBookSteps } from "../storage/bookStepsStore.js";
@@ -45,6 +47,7 @@ const barEl = qs("#steps-bar");
 
 const SAVE_DELAY_MS = 30_000;
 const CHECK_TIME_MS = 45_000;
+const REACH_TIME_MS = 15_000; // for what the human solver makes of a fact
 const MAX_LISTED = 8; // cells named in a sentence; more are only counted
 const MAX_CLUES = 3; // clues quoted in a sentence
 const MAX_NOTES = 9; // a person with this many cells left, or fewer, has their initial on them
@@ -156,29 +159,33 @@ function scheduleChecks() {
   checkTimer = setTimeout(() => runChecks().catch(() => {}), 500);
 }
 
-// Two rounds: first whether each fact follows, which is what the author waits for; then, for those that do, which clues and which
-// facts it takes (it goes into `premises`, and is what the sentence quotes).
+// Three rounds: first whether each fact follows, which is what the author waits for; then, for those that do, whether the human solver
+// would find it by itself (asked again when the solver has learnt something since: SOLVER_VERSION); last, the slowest, which clues and
+// which facts it takes (it goes into `premises`, and is what the sentence quotes).
 const wantsPremises = (step) => ["yes", "more"].includes(answerOf(step)) && !record.checks[step.id].found;
+
+const wantsReach = (step) => ["yes", "more"].includes(answerOf(step)) && record.checks[step.id].reach?.solver !== SOLVER_VERSION;
 
 async function runChecks() {
   if (checking !== null) return; // the loop is running: it looks for the next one by itself
   for (;;) {
     const list = book()?.steps ?? [];
-    const step = list.find((s) => answerOf(s) === null) ?? list.find(wantsPremises);
+    const step = list.find((s) => answerOf(s) === null) ?? list.find(wantsReach) ?? list.find(wantsPremises);
     if (!step) break;
     const asked = answerOf(step) === null;
+    const reaching = !asked && wantsReach(step);
     const { before, key } = askedOf(step);
     checking = step.id;
     if (asked) renderStatuses();
     let result;
     try {
-      result = asked ? await followOf(step, before) : await premisesOf(step, before);
+      result = await (asked ? followOf : reaching ? reachedBy : premisesOf)(step, before);
     } catch (err) {
       if (err?.name === "AbortError") {
         checking = null;
         return;
       }
-      result = asked ? { answer: "unknown" } : { found: true }; // too long, or the worker failed: not decided
+      result = asked ? { answer: "unknown" } : reaching ? { reach: { how: "unknown", solver: SOLVER_VERSION } } : { found: true }; // too long, or the worker failed: not decided
     }
     checking = null;
     // the author may have gone on meanwhile: the answer is for the fact as it was asked
@@ -210,6 +217,12 @@ async function followOf(step, before) {
   }
   if (answer === "no" && counterexample) counterexamples.set(step.id, counterexample);
   return { answer };
+}
+
+async function reachedBy(step, before) {
+  const query = { facts: before.map((s) => s.conclusion), conclusion: step.conclusion, timeMs: REACH_TIME_MS };
+  const { how, technique } = await reachAsync(puzzle, query, { timeMs: CHECK_TIME_MS });
+  return { reach: { how, ...(technique ? { technique } : {}), solver: SOLVER_VERSION } };
 }
 
 async function premisesOf(step, before) {
@@ -625,6 +638,19 @@ function paintStatus(node, step) {
   node.setAttribute("aria-label", words);
 }
 
+// What the human solver makes of a fact of the book: what it finds by itself, and what it could learn.
+function reachLine(step) {
+  const reach = ["yes", "more"].includes(answerOf(step)) ? record.checks[step.id].reach : null;
+  if (reach?.solver !== SOLVER_VERSION || reach.how === "known") return null;
+  const words = {
+    reasoning: () => t("🧠 Il solver ci arriva: {name}", { name: techniqueName(reach.technique) }),
+    trying: () => t("🧪 Il solver ci arriva solo per tentativi"),
+    no: () => t("🎓 Il solver non ci arriva: questo passo gli insegna qualcosa"),
+    unknown: () => t("Troppo lungo per dire se il solver ci arriva"),
+  }[reach.how];
+  return words ? el("span", { class: `steps-reach is-${reach.how}` }, words()) : null;
+}
+
 function factRow(step, line, writable) {
   const status = button("", () => {
     if (statusOf(step)[0] !== "no") return;
@@ -657,6 +683,7 @@ function factRow(step, line, writable) {
       ),
       step.rule === "hypothesis" ? el("em", {}, ` ${t("(per tentativi)")}`) : null,
       state === "no" || state === "more" ? el("span", { class: `steps-why is-${state}` }, words) : null,
+      reachLine(step),
     ]),
     writable
       ? button("×", () => (change((target) => steps.removeFact(target, step.id)), render()), {

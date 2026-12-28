@@ -486,55 +486,13 @@ export default {
     focus: "a",
   },
   lastInLine: {
-    map: ["BBDC", "DDDC", "DDDD", "DDAD"],
-    objects: [
-      {
-        type: "table",
-        at: [1, 2],
-      },
-      {
-        type: "lamp",
-        at: [1, 0],
-      },
-    ],
-    cast: {
-      a: {},
-      b: {},
-      c: {},
-      d: {
-        victim: true,
-      },
-    },
+    map: ["AAC#", "AACC", "#ACC", "BBBB"],
+    objects: [{ type: "plant", at: [1, 1] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
     clues: [
-      {
-        owner: "b",
-        type: "diagonal",
-        params: {
-          targetId: "@o:1",
-        },
-        negate: false,
-      },
-      {
-        owner: "c",
-        type: "orClue",
-        params: {
-          a: {
-            type: "between",
-            params: {
-              targetAId: "@z:A",
-              targetBId: "@t:table",
-            },
-          },
-          b: {
-            type: "between",
-            params: {
-              targetAId: "@c:b",
-              targetBId: "@z:D",
-            },
-          },
-        },
-        negate: false,
-      },
+      { owner: "b", type: "inRoom", params: { zoneId: "@z:A" }, negate: false },
+      { owner: "c", type: "inRoom", params: { zoneId: "@z:C" }, negate: false },
+      { owner: "d", type: "inRoom", params: { zoneId: "@z:A" }, negate: false },
     ],
     focus: "a",
   },
@@ -802,16 +760,72 @@ export default {
     focus: "c",
   },
   hiddenGroups: {
-    map: ["BAAA", "AAAA", "AABA", "AAAA"],
-    objects: [
-      { type: "chair", at: [3, 0] },
-      { type: "table", at: [2, 0] },
-    ],
-    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { victim: true, gender: "female" } },
+    map: ["AAABB", "AAABB", "AABBB", "CCCCC", "CCCCC"],
+    objects: [{ type: "lamp", at: [0, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
     clues: [
-      { owner: null, type: "peopleNear", params: { count: 2, targetId: "@z:A", together: "any" }, negate: false },
-      { owner: "b", type: "inRowOrCol", params: { axis: "row", parity: "odd" }, negate: false },
+      { owner: null, type: "peopleNear", params: { count: 2, targetId: "@o:0", together: "any" }, negate: false },
+      { owner: "c", type: "adjacent", params: { targetId: "@o:0" }, negate: true },
+      { owner: "d", type: "adjacent", params: { targetId: "@o:0" }, negate: true },
     ],
+    focus: "a",
+  },
+  fullLines: {
+    map: ["##A#", "AAAA", "BBBB", "BBBB"],
+    objects: [{ type: "plant", at: [2, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    clues: [{ owner: "a", type: "adjacent", params: { targetId: "@o:0" }, negate: false }],
+    focus: "b",
+  },
+  fullPlaces: {
+    map: ["AAAB", "BBBB", "CCCC", "CCCC"],
+    objects: [{ type: "lamp", at: [3, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    clues: [{ owner: null, type: "roomsWithStateCount", params: { count: 0, state: "empty" }, negate: false }],
+    focus: "a",
+  },
+  scenePair: {
+    map: ["AABB", "AABB", "CCCC", "CCCC"],
+    objects: [{ type: "table", at: [3, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    clues: [
+      { owner: "a", type: "inOwnRoom", params: { who: "nobody" }, negate: false },
+      { owner: "b", type: "inRoom", params: { zoneId: "@z:A" }, negate: false },
+    ],
+    focus: "a",
+  },
+  companions: {
+    map: ["AABB", "AABB", "CCBB", "CCBB"],
+    objects: [{ type: "table", at: [3, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    clues: [
+      { owner: "b", type: "inRoom", params: { zoneId: "@z:B" }, negate: false },
+      { owner: "b", type: "inOwnRoom", params: { who: "someone", property: "female" }, negate: false },
+      { owner: "a", type: "inRoom", params: { zoneId: "@z:C" }, negate: false },
+    ],
+    focus: "c",
+  },
+  roleHolders: {
+    map: ["AAAA", "AAAA", "BBBB", "BBBB"],
+    objects: [{ type: "lamp", at: [0, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    roles: { defs: { x: ["Fuorilegge", "none"] }, counts: { x: 1 } },
+    clues: [
+      {
+        owner: null,
+        type: "roleSatisfies",
+        params: { roleId: "@r:x", quantifier: "all", customClue: { type: "adjacent", params: { targetId: "@o:0" } } },
+        negate: false,
+      },
+      { owner: "a", type: "hasRole", params: { roleId: "@r:x" }, negate: true },
+    ],
+    focus: "a",
+  },
+  roomForAll: {
+    map: ["AAAA", "AAAA", "BBBB", "BBBB"],
+    objects: [{ type: "lamp", at: [0, 0] }],
+    cast: { a: { gender: "female" }, b: { gender: "male" }, c: { gender: "female" }, d: { victim: true, gender: "male" } },
+    clues: [{ owner: "c", type: "adjacent", params: { targetId: "@o:0" }, negate: false }],
     focus: "a",
   },
   alternatives: {

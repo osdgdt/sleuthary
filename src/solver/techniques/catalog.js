@@ -7,6 +7,9 @@
 //
 // No i18n and no DOM here (the solver runs in a worker): the names and explanations the person reads are in names.js.
 
+// Goes up by one whenever the solver learns a reasoning: what was said of it before («it does not get there») is asked again.
+export const SOLVER_VERSION = 2;
+
 export const LEVELS = ["easy", "medium", "hard", "expert"];
 
 export const TECHNIQUES = [
@@ -49,8 +52,20 @@ export const TECHNIQUES = [
   { id: "lineGroups", level: "hard" },
   // K cells where somebody certainly stands that only K characters can reach are theirs: they lose every cell outside them
   { id: "hiddenGroups", level: "hard" },
+  // every row (column) holds somebody: K rows that only K people reach, or whose cells are in K columns, are taken
+  { id: "fullLines", level: "hard" },
+  // a place that must have somebody (no empty rooms), or a count of people or rooms that is already full
+  { id: "fullPlaces", level: "hard" },
   // a clue ties a character to TWO others who are still open: cells with no partners' cells that satisfy it are ruled out
   { id: "mutualSupport", level: "hard" },
+  // a clue about the whole scene ("the only one sitting") read with one other person at a time: cells that leave them none are ruled out
+  { id: "scenePair", level: "hard" },
+  // a clue that wants somebody ("a woman was with him"): who it can be, and where
+  { id: "companions", level: "hard" },
+  // the people with a hidden role need a place too, whoever they are
+  { id: "roleHolders", level: "hard" },
+  // a cell that would leave somebody else without a place, or a count that could no longer come out right
+  { id: "roomForAll", level: "hard" },
   // "A or B" clues: what is impossible under both alternatives is ruled out
   { id: "alternatives", level: "hard" },
   // clues about the whole scene (empty rooms of the same size, nobody with a property...)

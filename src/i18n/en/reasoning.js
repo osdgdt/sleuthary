@@ -155,6 +155,36 @@ export default {
   "Anna e Bruno hanno caselle possibili solo nelle righe 2 e 3: quelle due righe sono loro, e Carla non può usarle.":
     "Alice and Ben have possible cells only in rows 2 and 3: those two rows are theirs, and Clara cannot use them.",
   "Caselle riservate": "Reserved cells",
+  "Righe e colonne da riempire": "Rows and columns to fill",
+  "Quando le persone sono tante quante le righe, in ogni riga c'è qualcuno. Se a una riga resta una sola colonna, quella colonna è occupata: nessun altro può usarla. Se tante righe sono raggiungibili solo da altrettante persone, quelle persone stanno lì. Vale anche scambiando righe e colonne.":
+    "When there are as many people as rows, every row has somebody in it. If only one column is left in a row, that column is taken: nobody else can use it. If a few rows can be reached by just as many people, those people are there. The same with rows and columns swapped.",
+  "Nella riga 1 resta libera solo la colonna 3, e qualcuno nella riga 1 deve pur starci: la colonna 3 è sua, e le altre caselle di quella colonna sono escluse per tutti.":
+    "In row 1 only column 3 is free, and somebody has to be in row 1: column 3 is theirs, and the other cells of that column are ruled out for everybody.",
+  "Posti pieni e stanze da riempire": "Full places and rooms to fill",
+  "Conta chi è sicuramente in un posto e chi potrebbe esserci. Se il numero detto da un indizio è già raggiunto, gli altri stanno fuori; se basta appena, stanno tutti dentro. Se una stanza deve avere qualcuno e le sue caselle rimaste sono tutte in una riga (o colonna), quella riga è occupata.":
+    "Count who is certainly in a place and who may be. If the number a clue gives is already reached, the others are outside; if there are only just enough, they are all inside. If a room must have somebody and the cells left in it are all in one row (or column), that row is taken.",
+  "«Nessuna stanza è vuota» e la cucina sta tutta nella riga 1: qualcuno in cucina ci deve essere, quindi il resto della riga 1 è escluso per tutti.":
+    "“No room is empty” and the kitchen is all in row 1: somebody has to be in the kitchen, so the rest of row 1 is ruled out for everybody.",
+  "Indizio sulla scena e un'altra persona": "A clue about the scene and another person",
+  "Un indizio su tutta la scena («era l'unica seduta», «era sola nella stanza») si confronta con una persona alla volta: una casella è esclusa se, con lei lì, all'altra persona non resta nessuna casella che non lo renda falso. Vale anche al contrario.":
+    "A clue about the whole scene (“was the only one sitting”, “was alone in the room”) is read with one other person at a time: a cell is ruled out if, with her there, the other person has no cell left that does not make it false. The other way round too.",
+  "«Anna è sola nella sua stanza» e Bruno è di sicuro in cucina: Anna non può essere in cucina.":
+    "“Alice is alone in her room” and Ben is certainly in the kitchen: Alice cannot be in the kitchen.",
+  "Chi può essere il compagno": "Who the companion can be",
+  "Un indizio vuole qualcuno («con lui c'era una donna», «due righe più a nord c'era un uomo»), e la vittima vuole l'assassino: si cerca chi può essere e dove. Se in una casella nessuno può esserlo, o solo chi toglierebbe il posto a qualcun altro, la casella è esclusa. Se può essere una persona sola, è lei e sta lì.":
+    "A clue wants somebody (“a woman was with him”, “two rows north there was a man”), and the victim wants the murderer: look for who it can be, and where. If nobody can be in that case, or only somebody who would leave another person without a place, the cell is ruled out. If only one person can be, it is them, and they are there.",
+  "«Nella stanza di Bruno c'è una donna». Le donne sono Anna e Carla, e Anna è in un'altra stanza: la donna è Carla, quindi Carla è nella stanza di Bruno.":
+    "“There is a woman in Ben's room”. The women are Alice and Clara, and Alice is in another room: the woman is Clara, so Clara is in Ben's room.",
+  "Un posto per chi ha il ruolo": "A place for those with the role",
+  "Si sa quante persone hanno un ruolo, anche se non si sa chi: anche a loro serve un posto. Una casella è esclusa se toglierebbe il posto a chi deve avere quel ruolo; un ruolo è escluso se gli altri non basterebbero a completare il numero, o se è già di altri.":
+    "It is known how many people have a role, even if not who: they need a place too. A cell is ruled out if it would take the place away from whoever must have that role; a role is ruled out if the others would not be enough to make up the number, or if it is already somebody else's.",
+  "C'è un solo Fuorilegge ed è accanto alla lampada, quindi in una di due caselle. Anna, che non è un Fuorilegge, non può stare nella casella che le blocca tutte e due.":
+    "There is just one Outlaw, and they are next to the lamp, so in one of two cells. Alice, who is not an Outlaw, cannot be in the cell that blocks both.",
+  "Posto per tutti": "Room for everybody",
+  "Una casella è esclusa se, con lei lì, a qualcun altro non resterebbe nessuna casella, oppure un numero detto da un indizio non potrebbe più tornare.":
+    "A cell is ruled out if, with them there, somebody else would be left without any cell, or a number given by a clue could no longer come out right.",
+  "Carla è accanto alla lampada, quindi in una di due caselle. Se Anna stesse nella casella che le blocca tutte e due, a Carla non resterebbe posto: Anna non è lì.":
+    "Clara is next to the lamp, so in one of two cells. If Alice were in the cell that blocks both, Clara would have no place: Alice is not there.",
   "Se tante caselle dove c'è sicuramente qualcuno quanti sono i personaggi che possono raggiungerle sono raggiungibili solo da loro, quei personaggi stanno lì: non possono stare altrove.":
     "If as many cells where somebody certainly is as there are characters who can reach them can be reached by those characters only, those characters are there: they cannot be anywhere else.",
   "In due caselle c'è sicuramente qualcuno, e solo Anna e Bruno possono ancora arrivarci: Anna e Bruno stanno in quelle due caselle, e le loro altre caselle sono escluse.":

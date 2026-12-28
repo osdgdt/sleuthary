@@ -41,7 +41,7 @@ export function buildReasoningExample(techniqueId) {
   const world = REASONING_WORLDS[techniqueId];
   if (!world) return null;
   const built = buildWorld({ ...world, rooms: ROOM_NAMES });
-  const ctx = { characters: built.characters, objects: built.objects, zones: built.zones };
+  const ctx = { characters: built.characters, objects: built.objects, zones: built.zones, roles: built.roles };
   built.puzzle.clues = world.clues.map((c, i) => ({
     id: `g${i}`,
     characterId: c.owner ? built.characters[c.owner].id : null,

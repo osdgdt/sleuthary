@@ -36,15 +36,18 @@ import { looseNumbers } from "../../model/clueTypes.js";
 import { buildPredicates } from "../predicates/index.js";
 import { hasGems, knowComers } from "../../model/gems.js";
 import { dependenciesOf } from "../predicates/dependencies.js";
-import { isNextTo, resolveTargetPositions, victimId, zoneAt } from "../predicates/helpers.js";
+import { victimId, zoneAt } from "../predicates/helpers.js";
 import { hasMate } from "../../model/mate.js";
 import { hasClay, clayAllows } from "../../model/clay.js";
 import { hasIdol } from "../../model/idol.js";
 import { hasNotebook, isPage } from "../../model/notebook.js";
 import { countByProperty, probeFinished } from "./wholeScene.js";
+import { clash, companions, fullLines, fullPlaces, roomForAll, scenePair } from "./others.js";
+import { roleHolders } from "./roleHolders.js";
+import { countsOf } from "./counts.js";
 import { buildPredicate } from "../predicates/index.js";
 import { applyNakedSubsets, createOpsBudget, PROPAGATION_MAX_SUBSET_OPS } from "../propagation.js";
-import { lineKeyFns, makeLineTracker, sharedAxes, hasFloors, localRow } from "../../model/sectors.js";
+import { lineKeyFns, makeLineTracker, sharedAxes, hasFloors } from "../../model/sectors.js";
 import { hasTimeline } from "../../model/timeline.js";
 import { solvePuzzle } from "../solver.js";
 import { isOccupiable } from "../../model/grid.js";
@@ -166,10 +169,10 @@ function initialState(ctx) {
 }
 
 // The role clues: types that read the role of their owner or of everybody, and the clues made of other clues.
-const ROLE_CLUE_TYPES = new Set(["hasRole", "hasPiece", "seesCount", "seesTarget", "roleDirection", "roleOnObjectType", "roleAllInRoom"]);
+const ROLE_CLUE_TYPES = new Set(["hasRole", "hasPiece", "seesCount", "seesTarget", "sameRole", "onlyOfOwnRole"]);
 function readsRoles(spec) {
   if (!spec || typeof spec !== "object") return false;
-  if (ROLE_CLUE_TYPES.has(spec.type)) return true;
+  if (ROLE_CLUE_TYPES.has(spec.type) || spec.params?.roleId) return true;
   const params = spec.params || {};
   return [params.a, params.b, params.customClue, ...nestedClues(params)].some(readsRoles);
 }
@@ -252,6 +255,12 @@ const READS = {
   lineGroups: "domains",
   hiddenGroups: "domains",
   mutualSupport: "domains",
+  fullLines: "domains",
+  roleHolders: "domains",
+  fullPlaces: "domains",
+  scenePair: "domains",
+  companions: "domains",
+  roomForAll: "domains",
   alternatives: "domains",
   globalCount: "placed",
   finishedBoard: "domains",
@@ -629,39 +638,6 @@ function existentialsOf(ctx) {
     .map((clue) => ({ clue, base: buildPredicate({ ...clue, negate: false }, ctx.puzzle) })));
 }
 
-// Clues that say «exactly N people are in this group of cells» (a room; next to a target): the group is fixed by the map.
-function countsOf(ctx) {
-  if (ctx.counts) return ctx.counts;
-  const { puzzle, cells } = ctx;
-  const counts = [];
-  const near = (targetId) => {
-    const targets = resolveTargetPositions(new Map(), puzzle, targetId);
-    return targets && targets.length > 0 ? cells.filter((cell) => targets.some((t) => isNextTo(puzzle, cell, t))) : null;
-  };
-  for (const original of trueClues(puzzle)) {
-    if (looseNumbers(currentClue(original)).length > 0) continue; // only «esattamente N»
-    const clue = narrowClue(currentClue(original));
-    if (clue.negate || clue.characterId) continue;
-    const params = clue.params ?? {};
-    let k = null;
-    let region = null;
-    if (clue.type === "peopleIn" && Number.isInteger(params.count)) {
-      const index = params.index - 1;
-      const inside = (cell) =>
-        params.axis === "row"
-          ? localRow(puzzle.grid, cell.row) === index
-          : params.axis === "col"
-            ? cell.col === index
-            : idsOf(params.zoneId).includes(zoneAt(puzzle, cell)); // one room, or several counted together
-      [k, region] = [params.count, cells.filter(inside)];
-    } else if (clue.type === "peopleNear" && Number.isInteger(params.count) && (params.together !== "same" || params.count === 1)) {
-      [k, region] = [params.count, near(params.targetId)];
-    }
-    if (k !== null && k >= 1 && region && region.length > 0) counts.push({ clue, k, region });
-  }
-  return (ctx.counts = counts);
-}
-
 // A way to give each of the cells to a different open character that can take it (Kuhn's matching).
 function canFill(state, cellsToFill, open) {
   const owner = new Map(); // character id -> index of the cell it took
@@ -681,6 +657,18 @@ function canFill(state, cellsToFill, open) {
 }
 
 const COUNT_MAX_COMBINATIONS = 4000;
+
+// what others.js uses of this file
+const toolsFor = (ctx, state) => ({
+  open: unplacedCharacters(ctx, state),
+  removeCells,
+  record,
+  countsOf,
+  trueClues,
+  combinations,
+  narrowRoles,
+  clash,
+});
 
 const RUNNERS = {
   clueFilter(ctx, state, rec) {
@@ -807,7 +795,7 @@ const RUNNERS = {
   // them is certainly occupied.
   regionCount(ctx, state, rec) {
     let total = 0;
-    for (const { clue, k, region } of countsOf(ctx)) {
+    for (const { clue, k, region } of countsOf(ctx, trueClues)) {
       if (state.dead) break;
       const open = unplacedCharacters(ctx, state);
       let inside = 0;
@@ -1173,6 +1161,13 @@ const RUNNERS = {
     );
   },
 
+  fullLines: (ctx, state, rec) => fullLines(ctx, state, rec, toolsFor(ctx, state)),
+  fullPlaces: (ctx, state, rec) => fullPlaces(ctx, state, rec, toolsFor(ctx, state)),
+  roleHolders: (ctx, state, rec) => roleHolders(ctx, state, rec, toolsFor(ctx, state)),
+  scenePair: (ctx, state, rec) => scenePair(ctx, state, rec, toolsFor(ctx, state)),
+  companions: (ctx, state, rec) => companions(ctx, state, rec, toolsFor(ctx, state)),
+  roomForAll: (ctx, state, rec) => roomForAll(ctx, state, rec, toolsFor(ctx, state)),
+
   alternatives(ctx, state, rec) {
     const orInfos = depInfos(ctx).filter((i) => i.isOr);
     let total = 0;
@@ -1413,12 +1408,21 @@ export function humanSolve(
       if (!allowed.includes("exhaustive")) return result("stuck");
       return exhaustive(ctx, state, rec, result);
     }
-    if (!consistent(ctx, state)) return result("contradiction");
+    if (!consistent(ctx, state) || !rolesFit(ctx, state)) return result("contradiction");
     return result("solved");
   } catch (error) {
     if (error instanceof LimitReached) return result("limit");
     throw error;
   }
+}
+
+// Everybody has a place, but some role may still be open: is there a way to give them that keeps every clue? (`consistent` cannot tell:
+// a clue about a role nobody is known to have is neither true nor false)
+function rolesFit(ctx, state) {
+  if (!ctx.roleful || [...state.roles.values()].every((set) => set.size === 1)) return true;
+  const stats = {};
+  const found = solvePuzzle(ctx.source, { maxSolutions: 1, fixedPlacements: state.confirmed, maxWork: 200000, stats });
+  return found.length > 0 || !!(stats.workCapHit || stats.nodeCapHit || stats.timedOut);
 }
 
 const techniqueIndex = (id) => TECHNIQUES.findIndex((t) => t.id === id);

@@ -135,6 +135,7 @@ export const solutionPathAsync = (puzzle, placements, callOptions = {}) =>
 // entails: { answer: "yes" | "no" | "unknown", counterexample: [{ characterId, row, col }] | null }
 export const entailsAsync = (puzzle, query, callOptions = {}) => callWorker("entails", "entails", { puzzle, query }, callOptions);
 export const findPremisesAsync = (puzzle, query, callOptions = {}) => callWorker("entails", "findPremises", { puzzle, query }, callOptions);
+export const reachAsync = (puzzle, query, callOptions = {}) => callWorker("entails", "reach", { puzzle, query }, callOptions);
 export const verifyDeductionsAsync = (puzzle, deductions, callOptions = {}) =>
   callWorker("path", "verifyDeductions", { puzzle, deductions }, callOptions);
 export const deductionsFromSolverAsync = (puzzle, callOptions = {}) => callWorker("path", "deductionsFromSolver", { puzzle }, callOptions);

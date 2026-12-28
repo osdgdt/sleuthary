@@ -9,7 +9,7 @@
 //
 // Protocol:
 //   request  -> { id: number, type: "computeHintChain"|"deriveSolution"|"checkUniqueness"|"analyze"|"compose"|"entails"|
-//                 "findPremises"|"verifyDeductions"|"deductionsFromSolver"|"solutionPath", payload, progress?: boolean }
+//                 "findPremises"|"reach"|"verifyDeductions"|"deductionsFromSolver"|"solutionPath", payload, progress?: boolean }
 //   response -> { id: number, ok: true, result } | { id: number, ok: false, error: string }
 //   while it works, and only for a request that set `progress`:  { id: number, progress: number }  (0..1, an estimate,
 //   never going back); these are not answers: the request stays open until the one with `ok`
@@ -49,6 +49,12 @@ const ready = (async () => {
       const witness = {};
       const answer = entails(payload.puzzle, { ...payload.query, witness });
       return { answer, counterexample: witness.placements ?? null };
+    },
+    // would the human solver find a fact copied from a book? (editor/bookStepsApp.js)
+    reach: async (payload) => {
+      const { reachOf } = await import("./deductions/reach.js");
+      const { timeMs = null, ...query } = payload.query;
+      return reachOf(payload.puzzle, { ...query, deadline: timeMs === null ? null : performance.now() + timeMs });
     },
     findPremises: async (payload) => {
       const { findPremises } = await import("./deductions/fromSolver.js");

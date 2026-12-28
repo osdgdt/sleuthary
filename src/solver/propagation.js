@@ -147,6 +147,9 @@ export function applyNakedSubsets(
         const subsetChars = [];
         for (let i = 0; i < n; i++) if (mask & (1 << i)) subsetChars.push(unplaced[i]);
 
+        // (somebody with more cells than the group has people: the cells together are more too, and say nothing)
+        if (subsetChars.some((character) => domains.get(character.id).length > size)) continue;
+
         const unionMap = new Map(); // row * 64 + col -> {row,col} (a grid has at most 16 columns)
         for (const character of subsetChars) {
           for (const cell of domains.get(character.id)) unionMap.set(cell.row * 64 + cell.col, cell);

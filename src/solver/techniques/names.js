@@ -120,6 +120,48 @@ const TEXTS = {
         "Se alcuni personaggi hanno insieme esattamente tante celle possibili quanti sono, quelle celle sono loro: gli altri non possono usarle."
       ),
   },
+  fullLines: {
+    name: () => t("Righe e colonne da riempire"),
+    text: () =>
+      t(
+        "Quando le persone sono tante quante le righe, in ogni riga c'è qualcuno. Se a una riga resta una sola colonna, quella colonna è occupata: nessun altro può usarla. Se tante righe sono raggiungibili solo da altrettante persone, quelle persone stanno lì. Vale anche scambiando righe e colonne."
+      ),
+  },
+  fullPlaces: {
+    name: () => t("Posti pieni e stanze da riempire"),
+    text: () =>
+      t(
+        "Conta chi è sicuramente in un posto e chi potrebbe esserci. Se il numero detto da un indizio è già raggiunto, gli altri stanno fuori; se basta appena, stanno tutti dentro. Se una stanza deve avere qualcuno e le sue caselle rimaste sono tutte in una riga (o colonna), quella riga è occupata."
+      ),
+  },
+  scenePair: {
+    name: () => t("Indizio sulla scena e un'altra persona"),
+    text: () =>
+      t(
+        "Un indizio su tutta la scena («era l'unica seduta», «era sola nella stanza») si confronta con una persona alla volta: una casella è esclusa se, con lei lì, all'altra persona non resta nessuna casella che non lo renda falso. Vale anche al contrario."
+      ),
+  },
+  companions: {
+    name: () => t("Chi può essere il compagno"),
+    text: () =>
+      t(
+        "Un indizio vuole qualcuno («con lui c'era una donna», «due righe più a nord c'era un uomo»), e la vittima vuole l'assassino: si cerca chi può essere e dove. Se in una casella nessuno può esserlo, o solo chi toglierebbe il posto a qualcun altro, la casella è esclusa. Se può essere una persona sola, è lei e sta lì."
+      ),
+  },
+  roleHolders: {
+    name: () => t("Un posto per chi ha il ruolo"),
+    text: () =>
+      t(
+        "Si sa quante persone hanno un ruolo, anche se non si sa chi: anche a loro serve un posto. Una casella è esclusa se toglierebbe il posto a chi deve avere quel ruolo; un ruolo è escluso se gli altri non basterebbero a completare il numero, o se è già di altri."
+      ),
+  },
+  roomForAll: {
+    name: () => t("Posto per tutti"),
+    text: () =>
+      t(
+        "Una casella è esclusa se, con lei lì, a qualcun altro non resterebbe nessuna casella, oppure un numero detto da un indizio non potrebbe più tornare."
+      ),
+  },
   mutualSupport: {
     name: () => t("Indizio tra tre personaggi aperti"),
     text: () =>
@@ -208,6 +250,27 @@ const EXAMPLES = {
   hiddenGroups: () =>
     t(
       "In due caselle c'è sicuramente qualcuno, e solo Anna e Bruno possono ancora arrivarci: Anna e Bruno stanno in quelle due caselle, e le loro altre caselle sono escluse."
+    ),
+  fullLines: () =>
+    t(
+      "Nella riga 1 resta libera solo la colonna 3, e qualcuno nella riga 1 deve pur starci: la colonna 3 è sua, e le altre caselle di quella colonna sono escluse per tutti."
+    ),
+  fullPlaces: () =>
+    t(
+      "«Nessuna stanza è vuota» e la cucina sta tutta nella riga 1: qualcuno in cucina ci deve essere, quindi il resto della riga 1 è escluso per tutti."
+    ),
+  scenePair: () => t("«Anna è sola nella sua stanza» e Bruno è di sicuro in cucina: Anna non può essere in cucina."),
+  companions: () =>
+    t(
+      "«Nella stanza di Bruno c'è una donna». Le donne sono Anna e Carla, e Anna è in un'altra stanza: la donna è Carla, quindi Carla è nella stanza di Bruno."
+    ),
+  roleHolders: () =>
+    t(
+      "C'è un solo Fuorilegge ed è accanto alla lampada, quindi in una di due caselle. Anna, che non è un Fuorilegge, non può stare nella casella che le blocca tutte e due."
+    ),
+  roomForAll: () =>
+    t(
+      "Carla è accanto alla lampada, quindi in una di due caselle. Se Anna stesse nella casella che le blocca tutte e due, a Carla non resterebbe posto: Anna non è lì."
     ),
   subsets: () => t("Anna e Bruno possono stare solo in due stesse caselle: quelle due caselle sono loro, e Carla non può usarle."),
   mutualSupport: () =>

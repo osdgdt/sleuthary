@@ -95,6 +95,25 @@ export const tests = [
     },
   },
   {
+    name: "solver umano con ruoli: tutti hanno un posto, ma nessun modo di dare i ruoli rende veri gli indizi: è una contraddizione",
+    fn: () => {
+      const puzzle = createPuzzle("ruoli impossibili");
+      puzzle.grid = resizeGrid(puzzle.grid, 3, 3);
+      const rooms = [addZone(puzzle.grid, "Sala", "#cfe"), addZone(puzzle.grid, "Piazza", "#fec")];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) paintCellZone(puzzle.grid, r, c, rooms[r < 2 ? 0 : 1].id);
+      const outlaw = addRole(puzzle, "Fuorilegge", "none");
+      const people = ["V", "A", "B"].map((name, i) => addCharacter(puzzle, name, `person${i + 1}`, i === 0));
+      const customClue = { type: "inRoom", params: { zoneId: rooms[1].id } };
+      addClue(puzzle, null, "roleSatisfies", { roleId: outlaw.id, quantifier: "all", customClue });
+      const placements = new Map(people.map((c, i) => [c.id, { row: i, col: i }])); // in Piazza c'è solo B
+      setRoleCount(puzzle, outlaw.id, 1);
+      assertEqual(humanSolve(puzzle, { maxLevel: "hard", placements }).status, "solved");
+      setRoleCount(puzzle, outlaw.id, 2);
+      assertEqual(solvePuzzle(puzzle, { maxSolutions: 1, fixedPlacements: placements }).length, 0);
+      assertEqual(humanSolve(puzzle, { maxLevel: "hard", placements }).status, "contradiction");
+    },
+  },
+  {
     name: "solver umano con ruoli: non contraddice mai la ricerca esatta (casi casuali con pezzi)",
     fn: () => {
       const stats = { solved: 0, ambiguous: 0, contradiction: 0, usedRoles: 0 };

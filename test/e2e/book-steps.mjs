@@ -191,6 +191,9 @@ try {
   await settled(6);
   check("everybody has a place", (await page.locator(".ok-message").count()) === 1);
 
+  await page.waitForFunction(() => document.querySelectorAll(".steps-reach").length >= 4);
+  check("beside a fact, the reasoning that gets the solver there", /The solver gets there: \w+/.test(await page.locator(".steps-reach").first().innerText())); // prettier-ignore
+
   // ---- a step that was forgotten, before another
   await page.click("[data-key=before-1]");
   check("a new step can go before another", /before step 2/.test(await page.locator(".steps-writer h2").innerText()));
