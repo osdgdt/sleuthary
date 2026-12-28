@@ -6,9 +6,7 @@
 // passaggi/statistiche.json (one record per case, kept by the fingerprint of its steps: only the new cases are worked out again).
 // Only numbers and the kinds of clues come out: no name, no sentence, no map. It writes only inside that folder.
 globalThis.__SLEUTHARY_LANG__ = "it";
-import { fork } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,77 +20,46 @@ if (!folder) {
   console.error("Uso: node tools/book-stats.mjs <cartella del repository privato> [--jobs=4] [--write]");
   process.exit(1);
 }
-const VERSION = 3; // to be raised when what is worked out for a case changes
+const VERSION = 6; // to be raised when what is worked out for a case changes
 const SOLVE_MS = 60_000; // time for the human solver on a whole case
 const FACT_MS = 15_000; // and on a fact
 const OUT = path.join(folder, "passaggi", "statistiche.json");
 
-const { migratePuzzle } = await import("../src/model/migrations.js");
+const { fingerprint, readCollections, recordsOf, sizesOf } = await import("./lib/private-cases.mjs");
 const { bookFromWalkthrough, bookProgress, domainsAt, standableCells } = await import("../src/model/bookSteps.js");
 
-function readCases() {
-  const cases = [];
-  const sizes = {};
-  for (const file of readdirSync(folder).filter((f) => f.endsWith("-raccolta.json"))) {
-    const { title, cases: list } = JSON.parse(readFileSync(path.join(folder, file), "utf8"));
-    const collection = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    sizes[collection] = list.length;
-    list.forEach((puzzle, i) => {
-      migratePuzzle(puzzle);
-      const copied = path.join(folder, "passaggi", collection, `${String(i + 1).padStart(3, "0")}.json`);
-      const record = existsSync(copied) ? JSON.parse(readFileSync(copied, "utf8")) : null;
-      const book = record?.book ?? (puzzle.walkthrough ? bookFromWalkthrough(puzzle, puzzle.walkthrough) : null);
-      if (!book?.steps.length) return;
-      const key = createHash("sha1")
-        .update(JSON.stringify([VERSION, puzzle.clues, puzzle.grid, book]))
-        .digest("hex")
-        .slice(0, 16);
-      cases.push({
-        id: `${collection}/${i + 1}`,
-        collection,
-        number: i + 1,
-        of: list.length,
-        puzzle,
-        book,
-        key,
-        copiedAt: record?.editedAt ?? null,
-      });
-    });
-  }
-  return { cases, sizes };
-}
+// The cases with the steps of the book: those copied by hand come before those written in the collection.
+const all = readCollections(folder);
+const cases = all.flatMap((c) => {
+  const copied = path.join(folder, "passaggi", c.collection, `${String(c.number).padStart(3, "0")}.json`);
+  const record = existsSync(copied) ? JSON.parse(readFileSync(copied, "utf8")) : null;
+  const book = record?.book ?? (c.puzzle.walkthrough ? bookFromWalkthrough(c.puzzle, c.puzzle.walkthrough) : null);
+  if (!book?.steps.length) return [];
+  return [{ ...c, book, key: fingerprint(VERSION, c.puzzle.clues, c.puzzle.grid, book), copiedAt: record?.editedAt ?? null }];
+});
 
 // ---- one worker: every `jobs`-th case --------------------------------------------------------------------------------------
 if (process.env.BOOK_STATS_IDS !== undefined) {
   const { humanSolve } = await import("../src/solver/techniques/engine.js");
   const { reachOf } = await import("../src/solver/deductions/reach.js");
-  const { findPremises } = await import("../src/solver/deductions/fromSolver.js");
+  const { fewestPremises } = await import("./lib/book-premises.mjs");
   const { familyIdOf } = await import("../src/model/clueFamilies.js");
   const wanted = new Set(JSON.parse(process.env.BOOK_STATS_IDS));
-  for (const { id, collection, number, of, puzzle, book, key, copiedAt } of readCases().cases.filter((c) => wanted.has(c.id))) {
+  for (const { id, collection, number, of, puzzle, book, key, copiedAt } of cases.filter((c) => wanted.has(c.id))) {
     const clueOf = new Map(puzzle.clues.map((c) => [c.id, c]));
     const groupOf = new Map(book.groups.flatMap((group, i) => group.steps.map((stepId) => [stepId, i])));
     const victim = puzzle.characters.find((c) => c.isVictim)?.id;
     const at = new Map(book.steps.map((step, i) => [step.id, i]));
+    // the people by number, in the order in which the book first speaks of them (which says nothing of who they are)
+    const met = [...new Set(book.steps.map((s) => s.conclusion.characterId).filter(Boolean))];
     const depth = new Map();
     const facts = book.steps.map((step, i) => {
       const { conclusion } = step;
       const before = book.steps.slice(0, i);
       const own = puzzle.clues.filter((c) => c.characterId && c.characterId === conclusion.characterId).map((c) => c.id);
-      const cited = step.premises?.clues ?? [];
-      // (a step copied on the page has its premises already found there; a solution written in the collection cites everything before)
-      const premises =
-        (copiedAt && cited.length + (step.premises?.steps?.length ?? 0) > 0 ? step.premises : null) ??
-        findPremises(puzzle, {
-          conclusion,
-          scope: before.map((s) => ({ id: s.id, fact: s.conclusion })),
-          clueIds: cited.length > 0 ? cited : own,
-          maxWork: 1_500_000,
-          trialWork: 6_000,
-        });
+      // (the premises are looked for again even where the book has some: a solution written in the collection cites everything before)
+      const scope = before.map((s) => ({ id: s.id, fact: s.conclusion }));
+      const premises = fewestPremises(puzzle, conclusion, scope, step.premises?.clues ?? []);
       const steps = (premises?.steps ?? []).filter((n) => at.has(n) && at.get(n) < i);
       depth.set(step.id, 1 + Math.max(0, ...steps.map((n) => depth.get(n) ?? 0)));
       const cellsLeft = (stepId) => domainsAt(puzzle, book, stepId)?.get(conclusion.characterId)?.size ?? null;
@@ -100,6 +67,7 @@ if (process.env.BOOK_STATS_IDS !== undefined) {
       const reach = reachOf(puzzle, { facts: before.map((s) => s.conclusion), conclusion, deadline: performance.now() + FACT_MS });
       return {
         type: conclusion.type,
+        person: conclusion.characterId ? met.indexOf(conclusion.characterId) : null,
         group: groupOf.get(step.id) ?? null,
         trial: step.rule === "hypothesis",
         // how many cells the person had before it, and after
@@ -107,6 +75,7 @@ if (process.env.BOOK_STATS_IDS !== undefined) {
         after: conclusion.characterId ? cellsLeft(step.id) : null,
         cells,
         known: !!premises,
+        loose: !!premises?.loose, // the premises could not be thinned out
         clues: (premises?.clues ?? []).map((c) => clueOf.get(c)?.type).filter(Boolean),
         ownClue: (premises?.clues ?? []).some((c) => own.includes(c)),
         back: steps.map((n) => i - at.get(n)), // how far behind the facts it uses are
@@ -148,6 +117,7 @@ if (process.env.BOOK_STATS_IDS !== undefined) {
         steps: solved.steps.length,
         counts: solved.counts,
         placed: placedAt.map((p) => p.at),
+        people: placedAt.map((p) => met.indexOf(p.who)), // who they are, numbered as in the facts of the book
         sameOrder: pairs ? same / pairs : null, // how often two people find their place in the same order as in the book
         ms: Math.round(performance.now() - started),
       },
@@ -155,26 +125,17 @@ if (process.env.BOOK_STATS_IDS !== undefined) {
   }
   process.disconnect();
 } else {
-  const { cases, sizes } = readCases();
-  const known = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")).cases : [];
-  const done = new Map(known.map((record) => [record.key, record]));
-  const todo = cases.filter((c) => !done.has(c.key)).map((c) => c.id);
-  const jobs = Math.min(Number(flag("jobs", cpus().length)), Math.max(1, todo.length));
-  await Promise.all(
-    Array.from({ length: todo.length ? jobs : 0 }, (_, part) => {
-      const mine = todo.filter((_id, i) => i % jobs === part);
-      const child = fork(fileURLToPath(import.meta.url), args, { env: { ...process.env, BOOK_STATS_IDS: JSON.stringify(mine) } });
-      child.on("message", (record) => {
-        done.set(record.key, record);
-        console.error(`${record.id}: ${record.steps} passi, ${record.facts.length} fatti; il solver ${record.solver.steps}`);
-      });
-      return new Promise((resolve, reject) => child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`exit ${code}`)))));
-    })
-  );
+  const { records, fresh } = await recordsOf(cases, {
+    file: OUT,
+    script: fileURLToPath(import.meta.url),
+    args,
+    variable: "BOOK_STATS_IDS",
+    jobs: Number(flag("jobs", cpus().length)),
+    told: (r) => `${r.id}: ${r.steps} passi, ${r.facts.length} fatti; il solver ${r.solver.steps}`,
+  });
   const { CLUE_FAMILIES } = await import("../src/model/clueFamilies.js");
   const { CLUE_TYPES } = await import("../src/model/clueTypes.js");
   const { techniqueName } = await import("../src/solver/techniques/names.js");
-  const records = cases.map((c) => done.get(c.key));
   const types = new Set(records.flatMap((r) => r.clues.map((c) => c.type)));
   const techniques = new Set(records.flatMap((r) => [...Object.keys(r.solver.counts), ...r.facts.map((f) => f.technique)]).filter(Boolean));
   const labels = {
@@ -182,8 +143,8 @@ if (process.env.BOOK_STATS_IDS !== undefined) {
     families: Object.fromEntries(CLUE_FAMILIES.map((f) => [f.id, f.title()])),
     techniques: Object.fromEntries([...techniques].map((id) => [id, techniqueName(id)])),
   };
-  const text = JSON.stringify({ format: "murdoku-book-stats", version: VERSION, sizes, labels, cases: records });
+  const text = JSON.stringify({ format: "murdoku-book-stats", version: VERSION, sizes: sizesOf(all), labels, cases: records });
   if (args.includes("--write")) writeFileSync(OUT, `${text}\n`);
   else console.log(text);
-  console.error(`${records.length} casi, ${todo.length} nuovi`);
+  console.error(`${records.length} casi, ${fresh} nuovi`);
 }
