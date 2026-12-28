@@ -5,7 +5,7 @@
 //     label  the number the reader sees: 1, 2, 3 for the steps of the path, 4.1, 4.2 for the steps inside the hypothesis 4
 //     rule   the name of the reasoning (names.js), text the sentence
 //   Options: `maxCells`, `maxClues`: more cells or clues than this are only counted; `quiet`: the ids of the steps whose premises are
-//   not known yet (nothing is said of them).
+//   not known yet (nothing is said of them); `areas`: cells that are all of a row, a column or up to three rooms are said so.
 //
 // What a person can still be is followed along the path: when the cells left are fewer than the ones a step rules out, the
 // sentence says where the person can still be («Anna può stare solo in R2 C3 o R4 C5») instead of listing every cell ruled out.
@@ -15,6 +15,8 @@ import { describeClue } from "../../model/clueTypes.js";
 import { isOccupiable } from "../../model/grid.js";
 import { cellName } from "../../model/cellName.js";
 import { FREE_RULE } from "../../model/deductions.js";
+import { hasSectors } from "../../model/sectors.js";
+import { hasHiddenNames, zoneDisplayName } from "../../model/placeNames.js";
 
 const key = ({ row, col }) => `${row}:${col}`;
 
@@ -25,6 +27,26 @@ function cellList(puzzle, cells, max = Infinity) {
   if (cells.length > max) return t("{n} caselle", { n: cells.length });
   const names = cells.map((cell) => cellName(puzzle, cell));
   return names.length <= 1 ? (names[0] ?? "") : t("{first} o {last}", { first: names.slice(0, -1).join(", "), last: names.at(-1) });
+}
+
+// «riga 4», «colonna 2», ««Bosco» o «Radura»»: `cells` said as whole places, when out of `among` (the cells that were in play) they
+// are exactly a row, a column or a few rooms. null when they are not.
+const MAX_ROOMS = 3;
+function placeWords(puzzle, cells, among) {
+  if (cells.length < 3) return null;
+  const { grid } = puzzle;
+  const count = (test) => among.filter(test).length === cells.length;
+  const [{ row, col }] = cells;
+  if (!hasSectors(grid)) {
+    if (cells.every((c) => c.row === row) && count((c) => c.row === row)) return t("riga {n}", { n: row + 1 });
+    if (cells.every((c) => c.col === col) && count((c) => c.col === col)) return t("colonna {n}", { n: col + 1 });
+  }
+  if (hasHiddenNames(puzzle)) return null;
+  const zoneOf = (c) => grid.cells[c.row][c.col].zoneId;
+  const ids = new Set(cells.map(zoneOf));
+  if (ids.size > MAX_ROOMS || ids.has(null) || ids.has(undefined) || !count((c) => ids.has(zoneOf(c)))) return null;
+  const names = grid.zones.filter((z) => ids.has(z.id)).map((zone) => t("«{name}»", { name: zoneDisplayName(zone) }));
+  return names.length === 1 ? names[0] : t("{first} o {last}", { first: names.slice(0, -1).join(", "), last: names.at(-1) });
 }
 
 const nameOf = (puzzle, id) => puzzle.characters.find((c) => c.id === id)?.name ?? "?";
@@ -42,12 +64,13 @@ function clueLabel(puzzle, clueId) {
 export function describeDeductions(
   puzzle,
   deductions = puzzle.deductions,
-  { maxCells = Infinity, maxClues = Infinity, quiet = null } = {}
+  { maxCells = Infinity, maxClues = Infinity, quiet = null, areas = false } = {}
 ) {
   if (!deductions?.steps) return [];
   const cells = [];
   for (let r = 0; r < puzzle.grid.size.rows; r++)
     for (let c = 0; c < puzzle.grid.size.cols; c++) if (isOccupiable(puzzle.grid, r, c)) cells.push({ row: r, col: c });
+  const listed = (list, among) => (areas && placeWords(puzzle, list, among)) || cellList(puzzle, list, maxCells);
   const labelOf = new Map();
   const assign = (steps, prefix) =>
     steps.forEach((step, i) => {
@@ -104,12 +127,13 @@ export function describeDeductions(
         const out = new Set(c.cells.map(key));
         const left = cells.filter((cell) => before.has(key(cell)) && !out.has(key(cell)));
         const name = nameOf(puzzle, c.characterId);
+        const known = cells.filter((cell) => before.has(key(cell)));
         line.text =
           left.length > 0 && left.length < c.cells.length
-            ? t("{name} può stare solo in {cells} ({why}).", { name, cells: cellList(puzzle, left, maxCells), why: why(step, enclosing) })
-            : t("{name} non è in {cells} ({why}).", { name, cells: cellList(puzzle, c.cells, maxCells), why: why(step, enclosing) });
+            ? t("{name} può stare solo in {cells} ({why}).", { name, cells: listed(left, known), why: why(step, enclosing) })
+            : t("{name} non è in {cells} ({why}).", { name, cells: listed(c.cells, cells), why: why(step, enclosing) });
       } else if (c.type === "empty") {
-        line.text = t("Nessuno è in {cells} ({why}).", { cells: cellList(puzzle, c.cells, maxCells), why: why(step, enclosing) });
+        line.text = t("Nessuno è in {cells} ({why}).", { cells: listed(c.cells, cells), why: why(step, enclosing) });
       } else if (c.type === "clue") {
         const words = describeClue({ id: "fact", ...c.clue }, puzzle).replace(/\.$/, "");
         line.text = c.clue.characterId

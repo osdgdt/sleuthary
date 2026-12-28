@@ -11,7 +11,7 @@ const pairs = (cells) => cells.map(({ row, col }) => [row, col]);
 
 export function bookWalkthrough(puzzle, book) {
   const lines = new Map(
-    describeDeductions(puzzle, book, { maxCells: MAX_LISTED, maxClues: MAX_CLUES }).map((line) => [line.id, line.text])
+    describeDeductions(puzzle, book, { maxCells: MAX_LISTED, maxClues: MAX_CLUES, areas: true }).map((line) => [line.id, line.text])
   );
   const facts = new Map(book.steps.map((step) => [step.id, step.conclusion]));
   return {

@@ -110,8 +110,18 @@ try {
   // ---- the first step: Anna in two cells, nobody somewhere, with the author's words
   await cell(0, 0).click();
   check("a tap with nobody picked asks for a person", /person/.test(await page.locator(".steps-notice").innerText()));
+  const mapTop = async () => (await page.locator("#board").boundingBox()).y;
+  const top = await mapTop();
   await pick("Anna");
-  await page.click("[data-mode=only]");
+  check("the clues of the person are shown", (await page.locator(".steps-cite").count()) === 2);
+  // (Anna's clue says row 1: its cells at a tap, and it is the clue cited)
+  await page.locator(".steps-own-row button:not(.steps-cite)").first().click();
+  check("the cells of a clue are chosen at a tap", (await page.locator(".steps-keep").count()) === 4);
+  check("... and the clue is cited", (await page.locator(".steps-cite.on").count()) === 1);
+  check("the map stays where it is", (await mapTop()) === top, `${top} → ${await mapTop()}`);
+  await page.keyboard.press("Escape");
+  await page.locator(".steps-cite.on").click();
+  await page.keyboard.press("s");
   await cell(0, 0).click();
   await cell(0, 1).click();
   check("the cells tapped are marked", (await page.locator(".steps-keep").count()) === 2);
@@ -142,7 +152,24 @@ try {
   check("cited clues that are not enough are told", await told.waitFor({ timeout: 20_000 }).then(() => true, () => false)); // prettier-ignore
 
   // ---- a fact said as a clue
+  // ---- what a fact says, on the map; many cells at once by dragging, and by the name of the room
+  await page.locator(".steps-say").first().click();
+  check("a fact tapped shows its cells", (await page.locator(".steps-keep, .steps-out").count()) > 0);
+  await page.locator(".steps-say[aria-pressed=true]").click();
   await pick("Carla");
+  await page.click("[data-mode=not]");
+  const [from, to] = [await cell(3, 0).boundingBox(), await cell(3, 3).boundingBox()];
+  await page.mouse.move(from.x + 9, from.y + 9);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 9, to.y + 9, { steps: 20 });
+  await page.mouse.up();
+  check("dragging chooses the cells it crosses", (await page.locator(".steps-out").count()) === 4);
+  await page.keyboard.press("Escape");
+  await page.click("[data-mode=only]");
+  await page.click('.steps-rooms button:has-text("South")');
+  check("a room is chosen whole", (await page.locator(".steps-keep").count()) === 8);
+  await page.keyboard.press("Escape");
+  await page.click("[data-mode=at]");
   await page.click("[data-key=other-fact]");
   check("the window of the clues speaks of a fact", /fact about Carla/.test(await page.locator("#clue-wizard-title").innerText()));
   await page.fill("#clue-wizard input[type=search], #clue-wizard input[type=text]", "corner");
@@ -163,6 +190,20 @@ try {
   await page.click("[data-key=close-step]");
   await settled(6);
   check("everybody has a place", (await page.locator(".ok-message").count()) === 1);
+
+  // ---- a step that was forgotten, before another
+  await page.click("[data-key=before-1]");
+  check("a new step can go before another", /before step 2/.test(await page.locator(".steps-writer h2").innerText()));
+  await page.click("[data-mode=empty]");
+  await cell(3, 0).click();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  check("... and it is there, with Enter", /Nobody is in R4 C1/.test(await page.locator(".steps-done").nth(1).innerText()));
+  await page.click(".steps-done:nth-child(2) button:last-of-type");
+  await page.waitForFunction(() => document.querySelectorAll(".steps-done").length === 3);
+  check("the next case to write is offered", (await page.locator("[data-key=next-to-write]").count()) === 1);
+  await settled(6);
 
   // ---- the photo of the page: beside the map, and it opens and closes
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("[data-key=photo]")]);

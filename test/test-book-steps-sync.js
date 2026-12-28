@@ -2,7 +2,15 @@
 import { useBackendForTests } from "../src/storage/storage.js";
 import * as store from "../src/storage/puzzleStore.js";
 import { getSource, saveSource, saveWriteToken } from "../src/storage/privateSource.js";
-import { bookStepsIndex, getBookSteps, isStuckCase, placeOfCase, putBookSteps } from "../src/storage/bookStepsStore.js";
+import {
+  bookStepsIndex,
+  getBookSteps,
+  isStuckCase,
+  nextToWrite,
+  placeOfCase,
+  putBookSteps,
+  setStuckCases,
+} from "../src/storage/bookStepsStore.js";
 import { canSaveBookSteps, fetchBookSteps, saveBookSteps, savePendingBookSteps, saveTimes } from "../src/storage/bookStepsSync.js";
 import { recordSolveEntry } from "../src/storage/solveHistoryStore.js";
 import { addFact, addGroup, emptyBook } from "../src/model/bookSteps.js";
@@ -85,6 +93,24 @@ const rejects = async (promise) => {
 };
 
 export const tests = [
+  {
+    name: "passaggi su GitHub: il prossimo caso da scrivere è prima uno in cui il solver si ferma, poi uno qualsiasi, mai uno scritto",
+    fn: () =>
+      withDevice(() => {
+        const ids = [1, 2, 3, 4].map((n) => `coll_libro-finto_00${n}`);
+        const done = (n) => putBookSteps(ids[n - 1], { editedAt: "2026-01-01T10:00:00Z", book: emptyBook(), checks: {} }, "done");
+        assertEqual(nextToWrite(ids), ids[0]);
+        setStuckCases({ "libro-finto": [2, 4] });
+        assertEqual(nextToWrite(ids), ids[1]);
+        assertEqual(nextToWrite(ids, ids[1]), ids[3], "quello dopo");
+        done(4);
+        assertEqual(nextToWrite(ids, ids[2]), ids[1], "dalla fine si torna in cima");
+        done(2);
+        assertEqual(nextToWrite(ids, ids[0]), ids[2]);
+        [1, 3].forEach(done);
+        assertEqual(nextToWrite(ids), null);
+      }),
+  },
   {
     name: "passaggi su GitHub: senza la chiave che scrive non si salva; con la chiave un file per caso, poi niente da salvare",
     fn: () =>

@@ -6,7 +6,7 @@ import * as store from "../storage/puzzleStore.js";
 import { getCollections, importCollection, removeCollection, resetCase, resetCollection } from "../storage/collectionStore.js";
 import { DEFAULT_PATHS, DEFAULT_REPO, getSource, removeSource, saveSource, syncPrivateCollection } from "../storage/privateSource.js";
 import { fetchBookSteps } from "../storage/bookStepsSync.js";
-import { bookStepsIndex, isStuckCase } from "../storage/bookStepsStore.js";
+import { bookStepsIndex, isStuckCase, nextToWrite } from "../storage/bookStepsStore.js";
 import { t } from "../i18n/i18n.js";
 
 export function renderCollectionSection(onChange, openKey = null) {
@@ -98,8 +98,23 @@ export function renderCollectionSection(onChange, openKey = null) {
       ? el("span", { class: "steps-mark stuck", title: t("Senza andare per tentativi il solver qui si blocca") }, t("⭐ passaggi preziosi"))
       : null;
   };
+  const stepsSummary = (ids) => {
+    const done = ids.filter((id) => steps[id]?.progress === "done").length;
+    const next = nextToWrite(ids);
+    return el("p", { class: "steps-summary" }, [
+      el("span", {}, t("📖 Passaggi del libro: {done} casi scritti su {total}.", { done, total: ids.length })),
+      next
+        ? el(
+            "a",
+            { href: `steps.html?id=${encodeURIComponent(next)}` },
+            t("Scrivi il prossimo: {title}", { title: rows.get(next)?.title ?? "" })
+          )
+        : null,
+    ]);
+  };
   const listOf = (collection) => {
     const panel = el("div", { class: "panel library-list" });
+    panel.appendChild(stepsSummary(collection.ids.filter((id) => rows.has(id))));
     for (const id of collection.ids) {
       const entry = rows.get(id);
       if (!entry) continue;

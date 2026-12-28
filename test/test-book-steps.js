@@ -5,16 +5,19 @@ import {
   bookFromWalkthrough,
   bookProgress,
   domainsAfter,
+  domainsAt,
   emptyBook,
   onlyIn,
   removeFact,
   removeGroup,
   setGroupText,
+  standableCells,
 } from "../src/model/bookSteps.js";
 import { deductionsProblems } from "../src/model/deductions.js";
 import { entails } from "../src/solver/deductions/entails.js";
 import { verifyDeductions } from "../src/solver/deductions/verify.js";
 import { describeDeductions } from "../src/solver/deductions/describe.js";
+import { cellsOfClue } from "../src/solver/deductions/clueCells.js";
 import { factHolds } from "../src/solver/deductions/holds.js";
 import { bookWalkthrough } from "../src/player/bookSolution.js";
 import { walkthroughState, walkthroughSteps } from "../src/player/walkthrough.js";
@@ -164,6 +167,72 @@ export const tests = [
       const short = say({ maxCells: 2, maxClues: 2 });
       assert(short.includes("3 caselle") && short.includes("da 4 indizi"), short);
       assertEqual(say({ maxCells: 2, quiet: new Set([step.id]) }), "Anna non è in 3 caselle.");
+    },
+  },
+  {
+    name: "passaggi del libro: righe, colonne e stanze intere si dicono per nome, le altre caselle una per una",
+    fn: () => {
+      const { puzzle, anna } = world();
+      const all = standableCells(puzzle.grid);
+      const say = (keep) => {
+        const book = emptyBook();
+        addFact(book, addGroup(book), { type: "not", characterId: anna, cells: all.filter((c) => !keep(c)) });
+        return describeDeductions(puzzle, book, { areas: true, quiet: new Set([1]) })[0].text;
+      };
+      assertEqual(
+        say((c) => c.row === 1),
+        "Anna può stare solo in riga 2."
+      );
+      assertEqual(
+        say((c) => c.col === 0),
+        "Anna può stare solo in colonna 1."
+      );
+      const zoneOf = (c) => puzzle.grid.cells[c.row][c.col].zoneId;
+      const [north, , south] = puzzle.grid.zones;
+      assertEqual(
+        say((c) => zoneOf(c) === south.id),
+        "Anna può stare solo in «Sud»."
+      );
+      assertEqual(
+        say((c) => zoneOf(c) === north.id),
+        "Anna non è in «Sud».",
+        "si dicono le caselle che sono di meno"
+      );
+      assert(/R\d C\d/.test(say((c) => c.row === c.col)), "caselle sparse");
+    },
+  },
+  {
+    name: "passaggi del libro: un passo nuovo si infila prima di un altro, e una casella guardata è quella di quel momento",
+    fn: () => {
+      const { puzzle, anna } = world();
+      const book = emptyBook();
+      const last = addFact(book, addGroup(book), { type: "at", characterId: anna, cell: cell(0, 0) });
+      const first = addFact(book, addGroup(book, 0), { type: "not", characterId: anna, cells: [cell(1, 1)] });
+      assertEqual(book.steps.map((s) => s.id).join(), `${first.id},${last.id}`);
+      assertEqual(last.premises.steps.includes(last.id), false);
+      assertEqual(domainsAt(puzzle, book, last.id).get(anna).size, 1);
+      assert(domainsAt(puzzle, book, first.id).get(anna).size > 1);
+      assertEqual(deductionsProblems({ ...puzzle, deductions: book }).join("; "), "");
+    },
+  },
+  {
+    name: "passaggi del libro: le caselle di un indizio da solo tengono sempre quella giusta, e quelle che dice una riga sono la riga",
+    fn: () => {
+      const { puzzle } = world();
+      const at = new Map(puzzle.solution.placements.map((p) => [p.characterId, p]));
+      for (const clue of puzzle.clues) {
+        const cells = cellsOfClue(puzzle, clue);
+        if (!clue.characterId) {
+          assertEqual(cells, null);
+          continue;
+        }
+        const { row, col } = at.get(clue.characterId);
+        assert(
+          cells.some((c) => c.row === row && c.col === col),
+          clue.type
+        );
+        if (clue.type === "inRowOrCol" && clue.params.axis === "row") assert(cells.every((c) => c.row === clue.params.index - 1));
+      }
     },
   },
   {

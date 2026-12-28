@@ -40,6 +40,15 @@ export function removeBookSteps(id) {
   writeJson(INDEX_KEY, index);
 }
 
+// The next case of a collection to write, after `id` (from the top when it is not given, and again from the top at the end): first
+// those where the solver gets stuck, then the others. null when they are all written.
+export function nextToWrite(ids, id = null) {
+  const index = bookStepsIndex();
+  const at = ids.indexOf(id) + 1;
+  const todo = [...ids.slice(at), ...ids.slice(0, at)].filter((other) => other !== id && index[other]?.progress !== "done");
+  return todo.find(isStuckCase) ?? todo[0] ?? null;
+}
+
 export const pendingBookSteps = () =>
   Object.entries(bookStepsIndex())
     .filter(([, entry]) => entry?.pending)

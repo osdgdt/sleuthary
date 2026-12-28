@@ -33,6 +33,16 @@ export function domainsAfter(puzzle, book, count = null) {
   return domainsFrom(puzzle.characters, standableCells(puzzle.grid), facts);
 }
 
+// Where everybody can still be once a fact has been said (what the map shows of a fact that is looked at).
+export function domainsAt(puzzle, book, stepId) {
+  const upTo = book.steps.slice(0, book.steps.findIndex((step) => step.id === stepId) + 1);
+  return domainsFrom(
+    puzzle.characters,
+    standableCells(puzzle.grid),
+    upTo.map((step) => step.conclusion)
+  );
+}
+
 export function addGroup(book, at = book.groups.length) {
   book.groups.splice(at, 0, { steps: [] });
   return at;

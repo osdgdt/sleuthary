@@ -1,6 +1,9 @@
 // The solution path told in words (src/solver/deductions/describe.js), the printed solution (src/print/printView.js, print.html)
 // and the editor's «Percorso» tab (src/editor/deductionsEditor.js).
 export default {
+  "riga {n}": "row {n}",
+  "colonna {n}": "column {n}",
+  "«{name}»": "“{name}”",
   "{first} o {last}": "{first} or {last}",
   "da un indizio che non c'è più": "from a clue that is no longer there",
   "dall'indizio di {name} «{text}»": "from {name}'s clue «{text}»",

@@ -42,6 +42,8 @@ export default {
   "È una persona sola": "Just one person",
   "Sono in {n}": "{n} people",
   "📖 Passaggi": "📖 Steps",
+  "📖 Passaggi del libro: {done} casi scritti su {total}.": "📖 Steps of the book: {done} cases of {total} written.",
+  "Scrivi il prossimo: {title}": "Write the next one: {title}",
   "📖 passaggi scritti": "📖 steps written",
   "📖 passaggi a metà": "📖 steps half written",
   "⭐ passaggi preziosi": "⭐ precious steps",
