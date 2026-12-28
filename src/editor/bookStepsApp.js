@@ -894,8 +894,13 @@ async function bringIn() {
   const before = record?.editedAt;
   try {
     await fetchBookSteps([placeOfCase(puzzle.id).collection]);
-    await savePendingBookSteps();
     cloud = { state: "idle", text: "" };
+  } catch (err) {
+    cloud = { state: "error", text: err.message };
+  }
+  try {
+    // what is waiting is saved even when the others' could not be read
+    if ((await savePendingBookSteps()) > 0) cloud = { state: "idle", text: "" };
   } catch (err) {
     cloud = { state: "error", text: err.message };
   }

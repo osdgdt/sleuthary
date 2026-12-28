@@ -11,7 +11,14 @@ import {
   putBookSteps,
   setStuckCases,
 } from "../src/storage/bookStepsStore.js";
-import { canSaveBookSteps, fetchBookSteps, saveBookSteps, savePendingBookSteps, saveTimes } from "../src/storage/bookStepsSync.js";
+import {
+  canSaveBookSteps,
+  checkKey,
+  fetchBookSteps,
+  saveBookSteps,
+  savePendingBookSteps,
+  saveTimes,
+} from "../src/storage/bookStepsSync.js";
 import { recordSolveEntry } from "../src/storage/solveHistoryStore.js";
 import { addFact, addGroup, emptyBook } from "../src/model/bookSteps.js";
 import { addCharacter, createPuzzle } from "../src/model/puzzle.js";
@@ -25,6 +32,8 @@ function fakeGitHub() {
   const files = new Map();
   const calls = [];
   let version = 0;
+  const refused = new Set(); // the keys GitHub does not know
+  let blind = false; // it does not see the repository
   let mood = "ok"; // "offline" | "expired" | "readonly"
   const answer = (status, body) => ({ ok: status < 300, status, json: async () => body });
   const text = (content) => new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0)));
@@ -32,6 +41,8 @@ function fakeGitHub() {
   return {
     files,
     calls,
+    refuse: (key) => refused.add(`Bearer ${key}`),
+    hide: () => (blind = true),
     setMood: (value) => (mood = value),
     put: (path, data) => files.set(path, { sha: `v${++version}`, content: pack(data) }),
     read: (path) => JSON.parse(text(files.get(path).content)),
@@ -39,7 +50,8 @@ function fakeGitHub() {
       if (mood === "offline") throw new TypeError("network");
       const path = decodeURIComponent(new URL(url).pathname.split("/contents/")[1]);
       calls.push({ method, path, key: headers.Authorization, host: new URL(url).host });
-      if (mood === "expired") return answer(401, {});
+      if (mood === "expired" || refused.has(headers.Authorization)) return answer(401, {});
+      if (path === "") return blind ? answer(404, {}) : answer(200, []);
       if (method === "PUT") {
         if (mood === "readonly") return answer(403, {});
         const sent = JSON.parse(body);
@@ -141,6 +153,35 @@ export const tests = [
         assertEqual([getSource().token, getSource().writeToken, getSource().shareTimes].join(), "legge2,scrive,true");
         saveSource({ repo: "altro/repo", paths: ["y.json"], token: "legge2" });
         assertEqual(getSource().writeToken, undefined, "un altro repository vuole la sua chiave");
+      }),
+  },
+  {
+    name: "passaggi su GitHub: se la chiave che legge è scaduta si usa quella che scrive, e viceversa",
+    fn: () =>
+      withDevice(async ({ puzzle, github }) => {
+        const file = { format: "murdoku-book-steps", version: 1, editedAt: "2026-01-01T10:00:00Z", book: bookWith(puzzle, 1), checks: {} };
+        github.put(FILE, file);
+        saveSource({ repo: "a/b", paths: ["x.json"], token: "legge" });
+        saveWriteToken("scrive");
+        github.refuse("legge");
+        assertEqual(await fetchBookSteps(["libro-finto"], github), 1, "legge con quella che scrive");
+        github.refuse("scrive");
+        assert(await rejects(fetchBookSteps(["libro-finto"], github)), "tutte e due rifiutate: lo dice");
+        saveWriteToken("scaduta");
+        github.refuse("scaduta");
+        saveSource({ repo: "a/b", paths: ["x.json"], token: "legge-nuova" });
+        assertEqual(await fetchBookSteps(["libro-finto"], github), 0, "legge con l'altra");
+      }),
+  },
+  {
+    name: "passaggi su GitHub: una chiave appena incollata si prova, e quello che non va si dice",
+    fn: () =>
+      withDevice(async ({ github }) => {
+        assertEqual(await rejects(checkKey("a/b", "buona", github)), null);
+        github.refuse("sbagliata");
+        assert(/non riconosce/.test(await rejects(checkKey("a/b", "sbagliata", github))));
+        github.hide();
+        assert(/non vede/.test(await rejects(checkKey("a/b", "buona", github))));
       }),
   },
   {

@@ -23,6 +23,9 @@ export function getSource() {
   return paths.length ? { ...found, paths } : null;
 }
 
+// The keys that can read the repository, the best first: the one that can also write is the newer, and either may have expired.
+export const keysToRead = (source) => [...new Set([source.writeToken, source.token])].filter(Boolean);
+
 const listOf = (paths) => (Array.isArray(paths) ? paths : String(paths || "").split(/[\n,;]/)).map((p) => String(p).trim()).filter(Boolean);
 
 export function saveSource({ repo, paths, token, writeToken, shareTimes }) {
@@ -53,10 +56,10 @@ export function removeSource() {
   remove(KEY);
 }
 
-async function download(source, path, { force, fetchImpl }) {
+async function download(source, path, { force, fetchImpl, keys = keysToRead(source) }) {
   const url = `${API}/repos/${source.repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
   const headers = {
-    Authorization: `Bearer ${source.token}`,
+    Authorization: `Bearer ${keys[0]}`,
     Accept: "application/vnd.github.raw+json",
     "X-GitHub-Api-Version": "2022-11-28",
   };
@@ -69,6 +72,7 @@ async function download(source, path, { force, fetchImpl }) {
     throw new Error(t("Impossibile raggiungere GitHub: controlla la connessione."));
   }
   if (response.status === 304) return { unchanged: true };
+  if (response.status === 401 && keys.length > 1) return download(source, path, { force, fetchImpl, keys: keys.slice(1) });
   if (response.status === 401 || response.status === 403)
     throw new Error(t("GitHub ha rifiutato la chiave: è scaduta o non può leggere questo repository."));
   if (response.status === 404) throw new Error(t("Repository o file non trovato (o la chiave non lo vede): {path}", { path }));

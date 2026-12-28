@@ -49,6 +49,10 @@ export default {
   "⭐ passaggi preziosi": "⭐ precious steps",
   "Senza andare per tentativi il solver qui si blocca": "Without trying things out the solver gets stuck here",
   "Copia i passaggi del libro per questo caso": "Copy the steps of the book for this case",
+  "GitHub non riconosce questa chiave: ricopiala per intero, col bottone di copia.":
+    "GitHub does not know this key: copy it again in full, with the copy button.",
+  "La chiave è valida, ma non vede il repository {repo}: sceglilo in «Repository access».":
+    "The key is valid, but it cannot see the repository {repo}: choose it under “Repository access”.",
   "GitHub ha rifiutato la chiave: è scaduta o sbagliata.": "GitHub refused the key: it has expired or is wrong.",
   "La chiave non può scrivere in questo repository: serve il permesso «Contents: read and write».":
     "The key cannot write to this repository: it needs the “Contents: read and write” permission.",

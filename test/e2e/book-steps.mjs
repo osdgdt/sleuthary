@@ -59,6 +59,7 @@ async function github(route) {
     files.set(name, { sha: `v${++version}`, content: sent.content });
     return answer(200, { content: { sha: files.get(name).sha } });
   }
+  if (name === "") return answer(200, []); // the repository itself: the key is being tried
   if (files.has(name)) return answer(200, files.get(name));
   const inside = [...files].filter(([n]) => n.startsWith(`${name}/`)).map(([n, { sha }]) => ({ name: n.slice(name.length + 1), sha }));
   return inside.length ? answer(200, inside) : answer(404, {});

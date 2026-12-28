@@ -2,6 +2,7 @@
 // how to make one, and the choice of keeping their own times there too.
 import { el } from "../util/dom.js";
 import { t } from "../i18n/i18n.js";
+import { checkKey } from "../storage/bookStepsSync.js";
 import { DEFAULT_REPO, getSource, saveWriteToken } from "../storage/privateSource.js";
 
 const NEW_KEY_URL = "https://github.com/settings/personal-access-tokens/new";
@@ -18,6 +19,7 @@ export function openKeyDialog(onChange) {
   });
   const times = el("input", { type: "checkbox", checked: !!source?.shareTimes });
   const dialog = el("dialog", { class: "steps-key", "aria-label": t("Salvare i passaggi su GitHub") });
+  const wrong = el("p", { class: "steps-key-wrong", role: "alert" });
   const done = () => (dialog.close(), onChange());
   dialog.append(
     el("h2", {}, t("Salvare i passaggi su GitHub")),
@@ -38,15 +40,27 @@ export function openKeyDialog(onChange) {
       { class: "muted" },
       t("La chiave resta in questo browser e va solo a GitHub. Chi usa questo browser può modificare quel repository.")
     ),
+    wrong,
     el("div", { class: "field-row" }, [
       el(
         "button",
         {
           type: "button",
           class: "primary",
-          onClick: () => {
+          onClick: async (e) => {
             const token = key.value.trim() || getSource()?.writeToken;
             if (!token) return key.focus();
+            const save = e.currentTarget;
+            save.disabled = true;
+            wrong.textContent = t("Controllo la chiave…");
+            try {
+              await checkKey(repo, token);
+            } catch (err) {
+              wrong.textContent = err.message;
+              save.disabled = false;
+              return key.focus();
+            }
+            if (!dialog.isConnected) return; // closed in the meantime
             saveWriteToken(token, { shareTimes: times.checked });
             done();
           },

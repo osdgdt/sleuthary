@@ -84,6 +84,8 @@
 .steps-key h2 { margin-top: 0; }
 .steps-key li { margin: 0.35rem 0; }
 .steps-key-field { display: grid; gap: 0.3rem; font-weight: 700; }
+.steps-key-wrong { margin: 0.6rem 0 0; font-weight: 700; }
+.steps-key-wrong:empty { display: none; }
 .steps-key-times { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.7rem; }
 
 /* the photo stands beside the map */

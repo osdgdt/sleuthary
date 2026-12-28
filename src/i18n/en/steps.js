@@ -75,6 +75,7 @@ export default {
   "Salva lì anche i miei tempi, gli aiuti e le verifiche dei casi delle raccolte":
     "Keep my times, hints and checks on the cases of the collections there too",
   "Salva ora": "Save now",
+  "Controllo la chiave…": "Checking the key…",
   "Salvare i passaggi su GitHub": "Saving the steps on GitHub",
   "Salvato solo su questo dispositivo": "Saved on this device only",
   "Segue dagli indizi e dai passi di prima": "It follows from the clues and the steps before",

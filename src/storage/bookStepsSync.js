@@ -3,7 +3,7 @@
 // that can write (typed once, kept in this browser, sent only to api.github.com, in a header); read with either key.
 //
 // Two devices that changed the SAME case: the one edited last wins, whole (the other version stays in the history of the repository).
-import { getSource } from "./privateSource.js";
+import { getSource, keysToRead } from "./privateSource.js";
 import { caseAt, getBookSteps, pendingBookSteps, placeOfCase, putBookSteps, setStuckCases } from "./bookStepsStore.js";
 import { recentSolves } from "./solveHistoryStore.js";
 import * as store from "./puzzleStore.js";
@@ -34,13 +34,15 @@ class GitHubError extends Error {
   }
 }
 
+// `token`: a key, or a list of keys to try in turn when GitHub refuses one.
 async function call(source, path, { token, method = "GET", body, fetchImpl }) {
   const url = `${API}/repos/${source.repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const [key, ...others] = [token].flat();
   let response;
   try {
     response = await fetchImpl(url, {
       method,
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
       body: body && JSON.stringify(body),
       cache: "no-store",
       credentials: "omit",
@@ -51,10 +53,24 @@ async function call(source, path, { token, method = "GET", body, fetchImpl }) {
   }
   if (response.ok) return response.json();
   const { status } = response;
+  if (status === 401 && others.length > 0) return call(source, path, { token: others, method, body, fetchImpl });
   if (status === 401) throw new GitHubError(status, t("GitHub ha rifiutato la chiave: è scaduta o sbagliata."));
   if (status === 403)
     throw new GitHubError(status, t("La chiave non può scrivere in questo repository: serve il permesso «Contents: read and write»."));
   throw new GitHubError(status, t("GitHub ha risposto con un errore ({n}).", { n: status }));
+}
+
+// A key just typed in the window: does GitHub know it, and does it see the repository? Throws a sentence for the person when not.
+// (Whether it can write is only known by writing: `call` says it then.)
+export async function checkKey(repo, key, { fetchImpl = globalThis.fetch } = {}) {
+  try {
+    await call({ repo }, "", { token: key, fetchImpl });
+  } catch (err) {
+    if (err.status === 404)
+      throw new Error(t("La chiave è valida, ma non vede il repository {repo}: sceglilo in «Repository access».", { repo }));
+    if (err.status === 401) throw new Error(t("GitHub non riconosce questa chiave: ricopiala per intero, col bottone di copia."));
+    throw err;
+  }
 }
 
 // A file with its version: { data, sha }, or null when there is none (or it is not one of ours).
@@ -133,7 +149,7 @@ export async function savePendingBookSteps(options = {}) {
 export async function fetchBookSteps(keys, { fetchImpl = globalThis.fetch } = {}) {
   const source = getSource();
   if (!source) return 0;
-  const options = { token: source.token, fetchImpl };
+  const options = { token: keysToRead(source), fetchImpl };
   let changed = 0;
   for (const key of keys) {
     let files;
