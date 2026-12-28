@@ -4,7 +4,19 @@
 import { readRepoFile } from "./helpers/read-file.js";
 import { assert, assertEqual } from "./assert.js";
 
-const PAGES = ["achievements", "campaign-editor", "campaign", "daily", "editor", "glossary", "index", "player", "privacy", "tutorial"];
+const PAGES = [
+  "achievements",
+  "campaign-editor",
+  "campaign",
+  "daily",
+  "editor",
+  "glossary",
+  "index",
+  "player",
+  "privacy",
+  "steps",
+  "tutorial",
+];
 
 const inlineThemeScript = (html) =>
   html.match(/<script>\s*try \{\s*var t = localStorage\.getItem\("murdoku:theme"\);[\s\S]*?<\/script>/)?.[0] ?? null;

@@ -5,6 +5,8 @@ import { formatElapsed } from "../util/time.js";
 import * as store from "../storage/puzzleStore.js";
 import { getCollections, importCollection, removeCollection, resetCase, resetCollection } from "../storage/collectionStore.js";
 import { DEFAULT_PATHS, DEFAULT_REPO, getSource, removeSource, saveSource, syncPrivateCollection } from "../storage/privateSource.js";
+import { fetchBookSteps } from "../storage/bookStepsSync.js";
+import { bookStepsIndex, isStuckCase } from "../storage/bookStepsStore.js";
 import { t } from "../i18n/i18n.js";
 
 export function renderCollectionSection(onChange, openKey = null) {
@@ -41,6 +43,8 @@ export function renderCollectionSection(onChange, openKey = null) {
             ? t("La raccolta privata è già aggiornata.")
             : "";
       if (result.status === "imported") onChange();
+      // the steps of the books other devices wrote (bookStepsSync.js): the marks in the list change
+      if (result.status !== "recent" && (await fetchBookSteps(getCollections().map((c) => c.key))) > 0) onChange();
     } catch (err) {
       status.textContent = "";
       message.textContent = err.message;
@@ -84,6 +88,16 @@ export function renderCollectionSection(onChange, openKey = null) {
     source ? el("button", { type: "button", onClick: () => sync(true) }, t("↻ Aggiorna")) : null,
   ]);
   const rows = (collections.length ? store.list() : []).reduce((map, entry) => map.set(entry.id, entry), new Map());
+  // the steps of the book copied for each case (steps.html): how far they are, and where they are worth the most
+  const steps = bookStepsIndex();
+  const stepsMark = (id) => {
+    const progress = steps[id]?.progress;
+    if (progress === "done") return el("span", { class: "steps-mark done" }, t("📖 passaggi scritti"));
+    if (progress === "partial") return el("span", { class: "steps-mark partial" }, t("📖 passaggi a metà"));
+    return isStuckCase(id)
+      ? el("span", { class: "steps-mark stuck", title: t("Senza andare per tentativi il solver qui si blocca") }, t("⭐ passaggi preziosi"))
+      : null;
+  };
   const listOf = (collection) => {
     const panel = el("div", { class: "panel library-list" });
     for (const id of collection.ids) {
@@ -102,6 +116,7 @@ export function renderCollectionSection(onChange, openKey = null) {
             entry.bestTimeSeconds != null
               ? el("span", { class: "best-time-badge", title: t("Miglior tempo") }, `⏱ ${formatElapsed(entry.bestTimeSeconds)}`)
               : null,
+            stepsMark(id),
           ]),
           el("div", { class: "actions" }, [
             entry.completed || entry.bestTimeSeconds != null || store.getProgress(id)
@@ -124,6 +139,15 @@ export function renderCollectionSection(onChange, openKey = null) {
                   t("↺ Da capo")
                 )
               : null,
+            el(
+              "a",
+              {
+                class: "steps-link",
+                href: `steps.html?id=${encodeURIComponent(id)}`,
+                title: t("Copia i passaggi del libro per questo caso"),
+              },
+              t("📖 Passaggi")
+            ),
             el("a", { class: "play", href: `player.html?id=${encodeURIComponent(id)}` }, entry.completed ? t("Rigioca") : t("Gioca")),
           ]),
         ])

@@ -108,4 +108,12 @@ export default {
   "Cancellare tutto il percorso di soluzione?": "Delete the whole solution path?",
   "🗑 Cancella il percorso": "🗑 Delete the path",
   "Il percorso non ha ancora passi.": "The path has no steps yet.",
+  "Nessuno è in {cells} ({why}).": "Nobody is in {cells} ({why}).",
+  "{name}: «{text}» ({why}).": "{name}: “{text}” ({why}).",
+  "«{text}» ({why}).": "“{text}” ({why}).",
+  "Un fatto su {name}": "A fact about {name}",
+  "Un fatto sulla scena": "A fact about the scene",
+  "Aggiungi il fatto": "Add the fact",
+  "{n} caselle": "{n} cells",
+  "da {n} indizi": "from {n} clues",
 };

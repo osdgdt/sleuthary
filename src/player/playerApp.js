@@ -18,6 +18,8 @@ import { formatElapsed } from "../util/time.js";
 import { renderLibrarySection, isLibraryPuzzleId } from "./libraryPanel.js";
 import { renderCollectionSection } from "./collectionPanel.js";
 import { getCollections, isCollectionPuzzleId } from "../storage/collectionStore.js";
+import { bookStepsFor } from "../storage/bookStepsStore.js";
+import { bookProgress } from "../model/bookSteps.js";
 import * as recentActivity from "../storage/recentActivityStore.js";
 import { t, intlLocale } from "../i18n/i18n.js";
 
@@ -86,6 +88,12 @@ if (!puzzleId && privateCode) {
 const pickerEl = qs("#puzzle-picker");
 const gameEl = qs("#game");
 const titleEl = qs("#player-title");
+
+// The steps of the book copied for a case of a collection (steps.html), once they place everybody.
+function bookOpener(of) {
+  const book = isCollectionPuzzleId(of.id) ? bookStepsFor(of)?.book : null;
+  return book && bookProgress(of, book) === "done" ? () => import("./bookSolution.js").then((m) => m.openBookSolution(of, book)) : null;
+}
 
 let puzzle = puzzleId ? store.get(puzzleId) : null;
 let state = puzzle ? deserializeBoardState(store.getProgress(puzzle.id)) : createBoardState();
@@ -306,6 +314,7 @@ if (!puzzle) {
     state,
     persistProgress,
     achievementKey: `puzzle:${puzzle.id}`,
+    openBook: bookOpener(puzzle),
     onSolved: (elapsedSeconds) => {
       if (isSharedPuzzleId(puzzle.id)) countPlay(puzzle.id.slice(SHARED_PREFIX.length), "solved");
       puzzle.completed = true;
@@ -313,6 +322,9 @@ if (!puzzle) {
         puzzle.bestTimeSeconds = elapsedSeconds;
       }
       store.save(puzzle);
+      // the times go with the steps copied from the books, if the player asked for it (after the solve is in the history)
+      if (isCollectionPuzzleId(puzzle.id))
+        setTimeout(() => import("../storage/bookStepsSync.js").then((m) => m.saveTimes()).catch(() => {}), 1000);
     },
   });
   screen.start();

@@ -39,7 +39,11 @@ const COMMON = ["ui", "clues", "medieval"];
 // page -> [areas it must load, Italian phrases that must NOT be visible]
 const PAGES = {
   "index.html": [COMMON, ["Crea e gioca i tuoi casi Sleuthary"]],
-  "player.html": [[...COMMON, "community", "reasoning", "glossary", "tutorial", "lessons", "options"], ["Scegli un caso da giocare"]],
+  "player.html": [
+    [...COMMON, "community", "reasoning", "deductions", "glossary", "tutorial", "lessons", "options"],
+    ["Scegli un caso da giocare"],
+  ],
+  "steps.html": [[...COMMON, "steps", "glossary", "tutorial", "reasoning", "deductions", "options"], ["Questo caso non è"]],
   "glossary.html": [[...COMMON, "glossary", "tutorial", "reasoning"], ["Glossario degli indizi"]],
   "tutorial.html": [[...COMMON, "tutorial"], ["Come si gioca"]],
   "privacy.html": [[...COMMON, "privacy"], ["Cancella i dati di questo dispositivo"]],

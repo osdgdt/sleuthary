@@ -143,6 +143,7 @@ export function validatePuzzleForPublish(puzzle) {
   const errors = [];
   if (!puzzle || typeof puzzle !== "object") return { ok: false, errors: [{ code: "not-an-object" }] };
   const copy = JSON.parse(JSON.stringify(puzzle));
+  delete copy.walkthrough; // words copied from a book are not published
   migratePuzzle(copy);
   const shape = validatePuzzleShape(copy);
   if (!shape.valid) errors.push({ code: "shape", detail: shape.errors });
@@ -168,6 +169,7 @@ export function validatePuzzleForPublish(puzzle) {
 // (their progress, their clock, their save time). The id is the same for every revision and every reader.
 export function preparePuzzleForPublish(puzzle, code, { author = "", title, difficulty } = {}) {
   const copy = JSON.parse(JSON.stringify(puzzle));
+  delete copy.walkthrough; // words copied from a book are not published
   copy.id = sharedPuzzleId(code);
   copy.author = author;
   if (title !== undefined) copy.title = title;

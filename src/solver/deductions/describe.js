@@ -4,6 +4,8 @@
 //   Line = { id, label, rule, text, proof?: [Line] }
 //     label  the number the reader sees: 1, 2, 3 for the steps of the path, 4.1, 4.2 for the steps inside the hypothesis 4
 //     rule   the name of the reasoning (names.js), text the sentence
+//   Options: `maxCells`, `maxClues`: more cells or clues than this are only counted; `quiet`: the ids of the steps whose premises are
+//   not known yet (nothing is said of them).
 //
 // What a person can still be is followed along the path: when the cells left are fewer than the ones a step rules out, the
 // sentence says where the person can still be («Anna può stare solo in R2 C3 o R4 C5») instead of listing every cell ruled out.
@@ -18,7 +20,9 @@ const key = ({ row, col }) => `${row}:${col}`;
 
 export { cellName };
 
-function cellList(puzzle, cells) {
+// (more cells than `max` are only counted: a sentence with a hundred of them says nothing, the map does)
+function cellList(puzzle, cells, max = Infinity) {
+  if (cells.length > max) return t("{n} caselle", { n: cells.length });
   const names = cells.map((cell) => cellName(puzzle, cell));
   return names.length <= 1 ? (names[0] ?? "") : t("{first} o {last}", { first: names.slice(0, -1).join(", "), last: names.at(-1) });
 }
@@ -35,7 +39,11 @@ function clueLabel(puzzle, clueId) {
     : t("dall'indizio generale «{text}»", { text });
 }
 
-export function describeDeductions(puzzle, deductions = puzzle.deductions) {
+export function describeDeductions(
+  puzzle,
+  deductions = puzzle.deductions,
+  { maxCells = Infinity, maxClues = Infinity, quiet = null } = {}
+) {
   if (!deductions?.steps) return [];
   const cells = [];
   for (let r = 0; r < puzzle.grid.size.rows; r++)
@@ -47,13 +55,20 @@ export function describeDeductions(puzzle, deductions = puzzle.deductions) {
       labelOf.set(step.id, label);
       if (step.proof) assign(step.proof, label);
     });
-  assign(deductions.steps, "");
+  if (deductions.groups) {
+    // copied from a book: the reader sees the numbers of the book's steps
+    deductions.groups.forEach((group, i) => group.steps.forEach((id) => labelOf.set(id, `${i + 1}`)));
+  } else assign(deductions.steps, "");
 
   // what the premises are, in words (each with its own «from»: dall'indizio…, dal passo…)
   function why(step, enclosing) {
-    const parts = step.premises.clues.map((id) => clueLabel(puzzle, id));
+    const { clues } = step.premises;
+    const parts = clues.length > maxClues ? [t("da {n} indizi", { n: clues.length })] : clues.map((id) => clueLabel(puzzle, id));
     const assumed = step.premises.steps.filter((id) => enclosing.includes(id));
-    const earlier = step.premises.steps.filter((id) => !enclosing.includes(id)).map((id) => labelOf.get(id) ?? "?");
+    const own = deductions.groups ? labelOf.get(step.id) : null; // (what the same step of the book has just said needs no number)
+    const earlier = [...new Set(step.premises.steps.filter((id) => !enclosing.includes(id)).map((id) => labelOf.get(id) ?? "?"))].filter(
+      (label) => label !== own
+    );
     if (earlier.length === 1) parts.push(t("dal passo {n}", { n: earlier[0] }));
     if (earlier.length > 1) parts.push(t("dai passi {list}", { list: earlier.join(", ") }));
     for (const id of assumed) parts.push(t("dall'ipotesi {n}", { n: labelOf.get(id) }));
@@ -66,6 +81,7 @@ export function describeDeductions(puzzle, deductions = puzzle.deductions) {
     for (const step of steps) {
       const c = step.conclusion;
       const rule = step.rule === FREE_RULE ? t("Ragionamento libero") : techniqueName(step.rule);
+      const said = (text) => (quiet?.has(step.id) ? text.replace(` (${why(step, enclosing)})`, "") : text);
       const line = { id: step.id, label: labelOf.get(step.id), rule, text: "" };
       if (step.proof) {
         const h = step.hypothesis;
@@ -90,8 +106,15 @@ export function describeDeductions(puzzle, deductions = puzzle.deductions) {
         const name = nameOf(puzzle, c.characterId);
         line.text =
           left.length > 0 && left.length < c.cells.length
-            ? t("{name} può stare solo in {cells} ({why}).", { name, cells: cellList(puzzle, left), why: why(step, enclosing) })
-            : t("{name} non è in {cells} ({why}).", { name, cells: cellList(puzzle, c.cells), why: why(step, enclosing) });
+            ? t("{name} può stare solo in {cells} ({why}).", { name, cells: cellList(puzzle, left, maxCells), why: why(step, enclosing) })
+            : t("{name} non è in {cells} ({why}).", { name, cells: cellList(puzzle, c.cells, maxCells), why: why(step, enclosing) });
+      } else if (c.type === "empty") {
+        line.text = t("Nessuno è in {cells} ({why}).", { cells: cellList(puzzle, c.cells, maxCells), why: why(step, enclosing) });
+      } else if (c.type === "clue") {
+        const words = describeClue({ id: "fact", ...c.clue }, puzzle).replace(/\.$/, "");
+        line.text = c.clue.characterId
+          ? t("{name}: «{text}» ({why}).", { name: nameOf(puzzle, c.clue.characterId), text: words, why: why(step, enclosing) })
+          : t("«{text}» ({why}).", { text: words, why: why(step, enclosing) });
       } else if (c.type === "solution") {
         const list = c.placements
           .map((p) => t("{name} in {cell}", { name: nameOf(puzzle, p.characterId), cell: cellName(puzzle, p.cell) }))
@@ -100,10 +123,12 @@ export function describeDeductions(puzzle, deductions = puzzle.deductions) {
       } else {
         line.text = t("Contraddizione ({why}).", { why: why(step, enclosing) });
       }
+      line.text = said(line.text);
       lines.push(line);
       // what the path knows from now on
       if (c.type === "at") domains.set(c.characterId, new Set([key(c.cell)]));
       if (c.type === "not") for (const cell of c.cells) domains.get(c.characterId)?.delete(key(cell));
+      if (c.type === "empty") for (const set of domains.values()) for (const cell of c.cells) set.delete(key(cell));
       if (c.type === "solution") for (const p of c.placements) domains.set(p.characterId, new Set([key(p.cell)]));
     }
     return lines;

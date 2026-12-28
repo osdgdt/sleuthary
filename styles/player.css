@@ -850,3 +850,7 @@
 .setting select { flex: none; max-width: 45%; }
 .setting:has(:disabled) { opacity: 0.55; }
 .settings-reset { margin-top: 1rem; }
+/* The steps of the book of a case of a collection (player/collectionPanel.js) */
+.steps-mark { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
+.steps-mark.done { color: var(--success); }
+.steps-mark.stuck { color: var(--ink); }

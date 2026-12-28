@@ -35,6 +35,7 @@ const PAGES = [
   "daily.html",
   "community.html",
   "moderation.html",
+  "steps.html",
 ];
 
 export const tests = [

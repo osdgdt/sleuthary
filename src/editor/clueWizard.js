@@ -65,7 +65,9 @@ export function setupClueWizard(options) {
 }
 
 // mode: "new" (a draft of a clue for `ownerId`, null = a general clue), "edit" (`clueId`).
-export function openClueWizard({ ownerId = null, clueId = null } = {}) {
+// `onDone(clue)`: the clue is not added to the case but handed over ({ characterId, type, params, negate? }): a fact of a solution
+// path said as a clue (bookStepsApp.js).
+export function openClueWizard({ ownerId = null, clueId = null, onDone = null } = {}) {
   const puzzle = ctx.getPuzzle();
   stopPicking();
   if (clueId) {
@@ -82,7 +84,7 @@ export function openClueWizard({ ownerId = null, clueId = null } = {}) {
       notice: "",
     };
   } else {
-    session = { mode: "new", clueId: null, ownerId, step: 1, draft: null, search: "", open: new Set(), notice: "" };
+    session = { mode: "new", clueId: null, ownerId, step: 1, draft: null, search: "", open: new Set(), notice: "", onDone };
   }
   show();
 }
@@ -198,9 +200,13 @@ function render() {
         ? t("Proponi un set di indizi")
         : session.mode === "edit"
           ? t("Modifica indizio")
-          : owner
-            ? t("Nuovo indizio per {name}", { name: owner.name })
-            : t("Nuovo indizio generale");
+          : session.onDone
+            ? owner
+              ? t("Un fatto su {name}", { name: owner.name })
+              : t("Un fatto sulla scena")
+            : owner
+              ? t("Nuovo indizio per {name}", { name: owner.name })
+              : t("Nuovo indizio generale");
   host.appendChild(
     el("div", { class: "clue-wizard-header" }, [
       el("h2", { id: "clue-wizard-title" }, title),
@@ -381,7 +387,7 @@ function renderSentenceStep(body, footer, puzzle) {
     ])
   );
 
-  // The author's own words for this clue (empty = the automatic sentence, shown as the suggestion).
+  // The author's own words for this clue (empty = the automatic sentence, shown as the suggestion). A fact has none.
   const wordsInput = el("input", {
     type: "text",
     class: "clue-text-input",
@@ -393,17 +399,18 @@ function renderSentenceStep(body, footer, puzzle) {
       draft.text = e.target.value;
     },
   });
-  body.appendChild(
-    el("div", { class: "clue-slot", role: "group", "aria-label": t("Parole dell'indizio") }, [
-      el("span", { class: "clue-slot-label" }, t("Parole dell'indizio")),
-      wordsInput,
-      el(
-        "p",
-        { class: "muted" },
-        t("Vuoto: la frase la scrive il programma. Scrivi qui se vuoi dirlo con parole tue: la frase intera, così com'è.")
-      ),
-    ])
-  );
+  if (!session.onDone)
+    body.appendChild(
+      el("div", { class: "clue-slot", role: "group", "aria-label": t("Parole dell'indizio") }, [
+        el("span", { class: "clue-slot-label" }, t("Parole dell'indizio")),
+        wordsInput,
+        el(
+          "p",
+          { class: "muted" },
+          t("Vuoto: la frase la scrive il programma. Scrivi qui se vuoi dirlo con parole tue: la frase intera, così com'è.")
+        ),
+      ])
+    );
 
   if (session.notice) body.appendChild(el("p", { class: "violation", role: "alert" }, session.notice));
 
@@ -411,7 +418,7 @@ function renderSentenceStep(body, footer, puzzle) {
   const editing = session.mode === "edit";
   footer.append(
     el("button", { type: "button", onClick: closeClueWizard }, t("Annulla")),
-    editing
+    editing || session.onDone
       ? null
       : el(
           "button",
@@ -427,7 +434,7 @@ function renderSentenceStep(body, footer, puzzle) {
         "data-key": "save",
         onClick: () => save({ another: false }),
       },
-      editing ? t("Salva") : t("Aggiungi indizio")
+      editing ? t("Salva") : session.onDone ? t("Aggiungi il fatto") : t("Aggiungi indizio")
     )
   );
 }
@@ -436,6 +443,17 @@ function save({ another }) {
   const puzzle = ctx.getPuzzle();
   const draft = session.draft;
   if (missingParams(draft).length > 0 || hasDuplicateTargets(draft)) return;
+  if (session.onDone) {
+    const { onDone } = session;
+    closeClueWizard();
+    onDone({
+      characterId: draft.characterId ?? null,
+      type: draft.type,
+      params: JSON.parse(JSON.stringify(draft.params)),
+      ...(draft.negate ? { negate: true } : {}),
+    });
+    return;
+  }
   if (session.mode === "edit") {
     replaceClue(puzzle, session.clueId, draft);
     closeClueWizard();

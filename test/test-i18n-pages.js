@@ -13,8 +13,8 @@ export const tests = [
       assertEqual(areasForPage("/x/editor.html").includes("glossary"), true, "il wizard degli indizi mostra i testi del glossario");
       assertEqual(
         areasForPage("/x/player.html").join(),
-        "ui,clues,medieval,community,reasoning,glossary,tutorial,lessons,options",
-        "il giocatore apre i casi condivisi con un codice"
+        "ui,clues,medieval,community,reasoning,deductions,glossary,tutorial,lessons,options",
+        "il giocatore apre i casi condivisi con un codice, e racconta i passaggi del libro"
       );
       assertEqual(areasForPage("/x/editor.html").includes("community"), true, "l'editor pubblica nel database dei casi");
       assertEqual(areasForPage("/x/").join(), "ui,clues,medieval", "la home servita come cartella");

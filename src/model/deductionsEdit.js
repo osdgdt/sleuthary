@@ -151,6 +151,7 @@ export function domainsFrom(characters, cells, facts) {
   for (const fact of facts) {
     if (fact.type === "at") out.set(fact.characterId, new Set([key(fact.cell)]));
     if (fact.type === "not") for (const cell of fact.cells) out.get(fact.characterId)?.delete(key(cell));
+    if (fact.type === "empty") for (const set of out.values()) for (const cell of fact.cells) set.delete(key(cell));
     if (fact.type === "solution") for (const p of fact.placements) out.set(p.characterId, new Set([key(p.cell)]));
   }
   return out;

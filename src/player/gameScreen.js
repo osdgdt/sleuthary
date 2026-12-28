@@ -108,6 +108,7 @@ export function createGameScreen({
   achievementKey,
   winExtras,
   challenge = null,
+  openBook = null, // opens the solution made of the steps of the book the player copied for this case, when there is one
 }) {
   const toolbarEl = qs("#player-toolbar");
   const boardEl = qs("#board");
@@ -849,23 +850,25 @@ export function createGameScreen({
   // The solution told step by step, for the cases that carry it (not in the daily challenge).
   // (a guided case, the prologue of a campaign, opens in the window of the lessons, with the rules before it)
   function addWalkthroughButton() {
-    if (challenge || !walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".walkthrough-button")) return;
-    const open = () =>
-      puzzle.walkthrough.guide
-        ? import("./lessonView.js").then((m) => m.openGuide(puzzle))
-        : import("./walkthroughView.js").then((m) => m.openWalkthrough(puzzle));
+    if (challenge || !(openBook || walkthroughSteps(puzzle)) || cluesEl.parentElement?.querySelector(".walkthrough-button")) return;
+    const open =
+      openBook ??
+      (() =>
+        puzzle.walkthrough.guide
+          ? import("./lessonView.js").then((m) => m.openGuide(puzzle))
+          : import("./walkthroughView.js").then((m) => m.openWalkthrough(puzzle)));
     cluesEl.before(
       el(
         "button",
         { type: "button", class: "btn walkthrough-button", onClick: open },
-        puzzle.walkthrough.title ? `🧩 ${puzzle.walkthrough.title}` : t("🧩 Soluzione del libro")
+        !openBook && puzzle.walkthrough.title ? `🧩 ${puzzle.walkthrough.title}` : t("🧩 Soluzione del libro")
       )
     );
   }
 
   // The solution of any other case, worked out when it is asked for (solver/solutionPath.js) and told on a board of its own.
   function addSolutionButton() {
-    if (challenge || walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".solution-button")) return;
+    if (challenge || openBook || walkthroughSteps(puzzle) || cluesEl.parentElement?.querySelector(".solution-button")) return;
     const button = el("button", { type: "button", class: "btn solution-button" }, t("🧩 Soluzione passo passo"));
     button.addEventListener("click", async () => {
       button.disabled = true;

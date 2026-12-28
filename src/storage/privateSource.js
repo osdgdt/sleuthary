@@ -14,7 +14,8 @@ export const DEFAULT_PATHS = ["Murdoku1-raccolta.json", "Murdoku2-raccolta.json"
 // A source is looked at again on opening the page, but not more often than this (ms).
 const MIN_GAP = 5 * 60 * 1000;
 
-// What is saved: { repo, paths: [file, …], token, etags: { file: ETag }, checkedAt }. The first version kept a single `path`.
+// What is saved: { repo, paths: [file, …], token, etags: { file: ETag }, checkedAt, writeToken?, shareTimes? }. `writeToken`: a second
+// key, that can also write, only for the steps copied from the books (bookStepsSync.js). The first version kept a single `path`.
 export function getSource() {
   const found = readJson(KEY, null);
   if (!found || typeof found.token !== "string" || !REPO_FORMAT.test(found.repo || "")) return null;
@@ -24,7 +25,7 @@ export function getSource() {
 
 const listOf = (paths) => (Array.isArray(paths) ? paths : String(paths || "").split(/[\n,;]/)).map((p) => String(p).trim()).filter(Boolean);
 
-export function saveSource({ repo, paths, token }) {
+export function saveSource({ repo, paths, token, writeToken, shareTimes }) {
   repo = String(repo || "").trim();
   paths = listOf(paths);
   token = String(token || "").trim();
@@ -32,7 +33,20 @@ export function saveSource({ repo, paths, token }) {
   if (paths.length === 0 || paths.some((p) => !PATH_FORMAT.test(p) || p.includes("..")))
     throw new Error(t("I file devono essere dei .json dentro il repository."));
   if (!token) throw new Error(t("Manca la chiave di accesso."));
-  writeJson(KEY, { repo, paths, token });
+  const before = getSource();
+  const kept = before && before.repo === repo ? { writeToken: before.writeToken, shareTimes: before.shareTimes } : {};
+  if (writeToken !== undefined) kept.writeToken = String(writeToken).trim() || undefined;
+  if (shareTimes !== undefined) kept.shareTimes = !!shareTimes;
+  writeJson(KEY, { repo, paths, token, ...kept });
+}
+
+// The key that can write: added to the source there is, or a source of its own (the same key reads too). "" takes it away.
+export function saveWriteToken(writeToken, { shareTimes } = {}) {
+  const source = getSource();
+  const clean = String(writeToken || "").trim();
+  if (!source && !clean) return;
+  const next = source ?? { repo: DEFAULT_REPO, paths: DEFAULT_PATHS, token: clean };
+  writeJson(KEY, { ...next, writeToken: clean || undefined, shareTimes: clean ? (shareTimes ?? !!next.shareTimes) : false });
 }
 
 export function removeSource() {
@@ -84,6 +98,6 @@ export async function syncPrivateCollection({ force = false, fetchImpl = globalT
     writeJson(KEY, { ...source, etags }); // what was downloaded before the failure is kept, and it is tried again next time
     throw err;
   }
-  writeJson(KEY, { ...source, etags, checkedAt: now });
+  writeJson(KEY, { ...getSource(), etags, checkedAt: now });
   return changed ? { status: "imported", count } : { status: "unchanged" };
 }

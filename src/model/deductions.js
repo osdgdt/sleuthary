@@ -17,6 +17,12 @@
 //        | { type: "not", characterId, cells: [{ row, col }] }      the person is in none of those cells
 //        | { type: "false" }                                       a contradiction (only as the last step of a proof)
 //        | { type: "solution", placements: [{ characterId, cell }] } the people are there (one step of exhaustive search)
+//        | { type: "empty", cells: [{ row, col }] }                  nobody is in any of those cells        (version 2)
+//        | { type: "clue", clue: { characterId, type, params, negate? } }  what a clue would say is true: «A or B is in column
+//                                                                    11», «Betty is an outlaw»              (version 2)
+//
+// Version 2 is a path copied from a book (source "libro"): `groups` = [{ steps: [step id], text? }] says which steps make each
+// step of the book, in order (every step of the path is in one group), with the author's own words when there are any.
 //
 // Which steps a step may cite (its scope): the steps before it in its own list, the steps before the hypothesis it is in
 // (and before that hypothesis's own enclosing ones), and the hypotheses it is inside of — citing one of those means its
@@ -29,7 +35,9 @@
 import { TECHNIQUES } from "../solver/techniques/catalog.js";
 
 export const DEDUCTIONS_VERSION = 1;
-export const DEDUCTION_SOURCES = ["solver", "autore"];
+export const BOOK_VERSION = 2;
+export const DEDUCTION_SOURCES = ["solver", "autore", "libro"];
+export const MAX_GROUP_TEXT = 1500;
 export const FREE_RULE = "libera";
 export const DEDUCTION_RULES = [...TECHNIQUES.map((t) => t.id), FREE_RULE];
 const RULES = new Set(DEDUCTION_RULES);
@@ -57,6 +65,15 @@ export function factProblem(fact, size = null, characterIds = null) {
       if (!person(fact.characterId)) return "persona sconosciuta";
       if (!Array.isArray(fact.cells) || fact.cells.length === 0) return "nessuna casella";
       return fact.cells.every((cell) => isCell(cell, size)) ? "" : "casella non valida";
+    case "empty":
+      if (!Array.isArray(fact.cells) || fact.cells.length === 0) return "nessuna casella";
+      return fact.cells.every((cell) => isCell(cell, size)) ? "" : "casella non valida";
+    case "clue": {
+      const clue = fact.clue;
+      if (!clue || typeof clue !== "object" || typeof clue.type !== "string" || !clue.params || typeof clue.params !== "object")
+        return "indizio non valido";
+      return clue.characterId === null || person(clue.characterId) ? "" : "persona sconosciuta";
+    }
     case "false":
       return "";
     case "solution":
@@ -92,6 +109,17 @@ export function walkDeductions(steps, visit) {
   walk(steps, 0, null);
 }
 
+// The groups of a path copied from a book: every step of the path in one of them, in the order of the path.
+function groupProblems({ groups, steps }) {
+  if (!Array.isArray(groups)) return ["mancano i gruppi"];
+  const fine = (g) =>
+    g && Array.isArray(g.steps) && (g.text === undefined || (typeof g.text === "string" && g.text.length <= MAX_GROUP_TEXT));
+  if (!groups.every(fine)) return ["gruppo non valido"];
+  return JSON.stringify(groups.flatMap((g) => g.steps)) === JSON.stringify(steps.map((s) => s.id))
+    ? []
+    : ["i gruppi non tornano coi passi"];
+}
+
 // Everything wrong with the shape of `puzzle.deductions` (an empty list when it is absent or well formed). Messages are short
 // technical notes in Italian (the step id and what is wrong): validatePuzzleShape wraps them in a sentence.
 export function deductionsProblems(puzzle) {
@@ -99,7 +127,7 @@ export function deductionsProblems(puzzle) {
   if (d === undefined) return [];
   if (!d || typeof d !== "object" || Array.isArray(d)) return ["non è un oggetto"];
   const problems = [];
-  if (d.version !== DEDUCTIONS_VERSION) problems.push(`versione ${d.version}`);
+  if (d.version !== DEDUCTIONS_VERSION && d.version !== BOOK_VERSION) problems.push(`versione ${d.version}`);
   if (!DEDUCTION_SOURCES.includes(d.source)) problems.push("origine sconosciuta");
   if (!Array.isArray(d.steps)) return [...problems, "mancano i passi"];
   const size = puzzle.grid?.size ?? null;
@@ -131,7 +159,10 @@ export function deductionsProblems(puzzle) {
       if (clueIds && premises.clues.some((id) => !clueIds.has(id))) problems.push(`${at}: indizio inesistente tra le premesse`);
       if (premises.steps.some((id) => !scope.has(id))) problems.push(`${at}: cita un passo che non può usare`);
     }
-    const bad = factProblem(step.conclusion, size, characterIds);
+    const bad =
+      d.version === DEDUCTIONS_VERSION && ["empty", "clue"].includes(step.conclusion?.type)
+        ? "tipo di fatto sconosciuto"
+        : factProblem(step.conclusion, size, characterIds);
     if (bad) problems.push(`${at}: conclusione, ${bad}`);
     if (step.proof !== undefined || step.hypothesis !== undefined) {
       const h = step.hypothesis;
@@ -149,6 +180,7 @@ export function deductionsProblems(puzzle) {
     }
   });
   if (malformed) problems.push("troppi passi");
+  if (d.version === BOOK_VERSION) problems.push(...groupProblems(d));
   // «false» only as the last step of a proof
   const lastOfProof = new Set();
   walkDeductions(d.steps, (step) => {

@@ -19,6 +19,7 @@ export const AREA_LOADERS = {
   deductions: () => import("./en/deductions.js"),
   lessons: () => import("./en/lessons.js"),
   options: () => import("./en/options.js"),
+  steps: () => import("./en/steps.js"),
 };
 
 const COMMON = ["ui", "clues", "medieval"];
@@ -30,7 +31,10 @@ const EXTRA = {
   // (the printed solution: its steps in words name the reasonings)
   "print.html": ["reasoning", "deductions"],
   // (publishing and opening a case by its code)
-  "player.html": ["community", "reasoning", "glossary", "tutorial", "lessons", "options"],
+  // (and the solution of the book, told from the steps the player copied)
+  "player.html": ["community", "reasoning", "deductions", "glossary", "tutorial", "lessons", "options"],
+  // (the steps of the book, copied by hand: with the window of the clues)
+  "steps.html": ["steps", "glossary", "tutorial", "reasoning", "deductions", "options"],
   // (the list of the cases published by other players)
   "community.html": ["community"],
   // (the administrators' page: reports and what to do with them)

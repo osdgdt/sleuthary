@@ -55,7 +55,9 @@ export function isShareLinkSupported() {
 }
 
 export async function encodePuzzleToFragment(puzzle) {
-  const json = new TextEncoder().encode(JSON.stringify(puzzle));
+  const shared = { ...puzzle };
+  delete shared.walkthrough; // the steps copied from a book never leave this browser with a case
+  const json = new TextEncoder().encode(JSON.stringify(shared));
   const packed = await pipeThrough(json, new CompressionStream("deflate-raw"));
   return PREFIX + toBase64Url(packed);
 }

@@ -2,7 +2,7 @@
 //
 //   entails(puzzle, { facts, clueIds, conclusion, maxWork }) -> "yes" | "no" | "unknown"
 //
-// `facts` are the facts the premises state (type "at", "not" or "solution"), `clueIds` the clues they cite; the rules of the
+// `facts` are the facts the premises state (any type of model/deductions.js but "false"), `clueIds` the clues they cite; the rules of the
 // game always hold (one person per row and per column, people only where one can stand, the victim's room, the seals, the
 // roles…): they are what the exact solver (solver.js) never breaks. The answer is "yes" when NO complete placement of the
 // people keeps the cited clues and the facts and breaks the conclusion — a counterexample is looked for with the exact search,
@@ -13,7 +13,7 @@
 // [{ characterId, row, col }], everybody placed, the premises kept and the conclusion broken (what the path editor shows).
 import { solvePuzzle, unaryDomains } from "../solver.js";
 import { humanSolve } from "../techniques/engine.js";
-import { buildPredicates } from "../predicates/index.js";
+import { buildPredicate, buildPredicates } from "../predicates/index.js";
 import { isOccupiable } from "../../model/grid.js";
 import { hasRoles } from "../../model/roles.js";
 import { lineKeyFns } from "../../model/sectors.js";
@@ -45,6 +45,11 @@ function domainsFrom(puzzle, facts, cells) {
     } else if (fact.type === "not") {
       if (!out.has(fact.characterId)) out.set(fact.characterId, new Set());
       for (const cell of fact.cells) out.get(fact.characterId).add(key(cell));
+    } else if (fact.type === "empty") {
+      for (const { id } of puzzle.characters) {
+        if (!out.has(id)) out.set(id, new Set());
+        for (const cell of fact.cells) out.get(id).add(key(cell));
+      }
     } else if (fact.type === "false") {
       return null;
     }
@@ -196,13 +201,41 @@ export function entails(
     }
     return answer;
   }
+  // «nobody is in these cells»: each person is in none of them, one by one
+  if (conclusion.type === "empty") {
+    let answer = "yes";
+    for (const { id } of puzzle.characters) {
+      const one = entails(puzzle, {
+        facts,
+        clueIds,
+        conclusion: { type: "not", characterId: id, cells: conclusion.cells },
+        maxWork,
+        stats,
+        context,
+        witness,
+      });
+      if (one === "no") return "no";
+      if (one === "unknown") answer = "unknown";
+    }
+    return answer;
+  }
   const ctx = context?.puzzle === puzzle ? context : entailmentContext(puzzle);
   const { cells } = ctx;
   const domains = domainsFrom(puzzle, facts, cells);
   if (!domains) return "yes";
+  // facts said as clues count as cited clues; a conclusion said as a clue is broken when its contrary holds
+  const said = facts.filter((fact) => fact.type === "clue").map((fact) => fact.clue);
+  if (conclusion.type === "clue") said.push({ ...conclusion.clue, negate: !conclusion.clue.negate });
+  const extra = said.map((clue, i) => ({ ...clue, id: `fact_${i}` }));
   const sub = withClues(puzzle, clueIds);
+  sub.clues.push(...extra);
   const cited = new Set(clueIds);
-  const predicates = ctx.plain ? ctx.predicates.filter(({ clue }) => clue.id === null || cited.has(clue.id)) : null;
+  const predicates = ctx.plain
+    ? [
+        ...ctx.predicates.filter(({ clue }) => clue.id === null || cited.has(clue.id)),
+        ...extra.map((clue) => ({ clue, predicate: buildPredicate(clue, puzzle) })),
+      ]
+    : null;
   // the cells each person keeps under the cited clues alone (sound: a clue only says «false» when nothing can make it true);
   // with roles or names to deduce the clues are judged on each assignment, by the search itself
   if (ctx.plain) {
@@ -231,6 +264,7 @@ export function entails(
       break;
     }
     case "false":
+    case "clue":
       break;
     default:
       throw new Error(`unknown fact type ${conclusion.type}`);

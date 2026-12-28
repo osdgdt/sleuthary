@@ -41,4 +41,14 @@ export default {
   "{name} non può stare su nessuna di queste caselle": "{name} cannot be on any of these cells",
   "È una persona sola": "Just one person",
   "Sono in {n}": "{n} people",
+  "📖 Passaggi": "📖 Steps",
+  "📖 passaggi scritti": "📖 steps written",
+  "📖 passaggi a metà": "📖 steps half written",
+  "⭐ passaggi preziosi": "⭐ precious steps",
+  "Senza andare per tentativi il solver qui si blocca": "Without trying things out the solver gets stuck here",
+  "Copia i passaggi del libro per questo caso": "Copy the steps of the book for this case",
+  "GitHub ha rifiutato la chiave: è scaduta o sbagliata.": "GitHub refused the key: it has expired or is wrong.",
+  "La chiave non può scrivere in questo repository: serve il permesso «Contents: read and write».":
+    "The key cannot write to this repository: it needs the “Contents: read and write” permission.",
+  "Il file su GitHub continua a cambiare: riprova tra poco.": "The file on GitHub keeps changing: try again soon.",
 };

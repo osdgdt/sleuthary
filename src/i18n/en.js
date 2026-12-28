@@ -13,6 +13,7 @@ import reasoning from "./en/reasoning.js";
 import deductions from "./en/deductions.js";
 import lessons from "./en/lessons.js";
 import options from "./en/options.js";
+import steps from "./en/steps.js";
 
 export default {
   ...campaign,
@@ -27,4 +28,5 @@ export default {
   ...deductions,
   ...lessons,
   ...options,
+  ...steps,
 };
