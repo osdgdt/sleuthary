@@ -2,6 +2,7 @@
 import { clueSchema } from "../tools/lib/clue-schema.mjs";
 import { synthCase, bookLikePool } from "../tools/lib/synth/case.mjs";
 import { buildMap, chooseShape, unknownThemeObjects } from "../tools/lib/synth/map.mjs";
+import { drillCase } from "../tools/lib/synth/drill.mjs";
 import { castAndSolve } from "../tools/lib/synth/cast.mjs";
 import { THEME_IDS } from "../tools/lib/synth/themes.mjs";
 import { CLUE_TYPES, characterClueTypeIds, genericClueTypeIds } from "../src/model/clueTypes.js";
@@ -9,6 +10,9 @@ import { OBJECT_TYPES } from "../src/model/icons.js";
 import { capacityOf, hasSectors, hasFloors } from "../src/model/sectors.js";
 import { validateSolution, checkUniqueness } from "../src/solver/validator.js";
 import { humanSolve } from "../src/solver/techniques/engine.js";
+import { buildPredicate } from "../src/solver/predicates/index.js";
+import { verifyDeductions } from "../src/solver/deductions/verify.js";
+import { withDeclared } from "../src/model/declared.js";
 import { rng } from "../src/solver/composer.js";
 import { validatePuzzleShape } from "../src/model/puzzle.js";
 import { assert, assertEqual } from "./assert.js";
@@ -135,6 +139,35 @@ export const tests = [
       const count = (type) => shaped.filter((c) => c.type === type).length;
       assert(!shaped.some((c) => c.params.targetId === "obj_x"), "nessun oggetto preciso");
       assert(count("adjacent") > count("sharesWith"), `accanto (${count("adjacent")}) più di condivide (${count("sharesWith")})`);
+    },
+  },
+  {
+    name: "esercizi per la rete: indizi veri, passi veri e dimostrati, ruoli compresi, uguali a parità di seme",
+    fn: () => {
+      let withRoles = 0;
+      let steps = 0;
+      for (let seed = 1; seed <= 8; seed++) {
+        const { puzzle, meta, failed } = drillCase({ seed, maxSteps: 8 });
+        if (failed) continue;
+        withRoles += Boolean(puzzle.roles);
+        const at = new Map(puzzle.solution.placements.map((p) => [p.characterId, p]));
+        const seen = withDeclared(puzzle);
+        for (const clue of puzzle.clues) assert(buildPredicate(clue, seen)(at, true) === true, `${seed}: ${clue.type} è vero`);
+        for (const { conclusion: c } of puzzle.deductions.steps) {
+          const here = (cell) => at.get(c.characterId).row === cell.row && at.get(c.characterId).col === cell.col;
+          assert(c.type === "at" ? here(c.cell) : c.type === "not" && !c.cells.some(here), `${seed}: un passo vero`);
+        }
+        const check = verifyDeductions(puzzle, puzzle.deductions);
+        assert(
+          check.steps.every((s) => s.status === "proved"),
+          `${seed}: ogni passo segue dalle sue premesse`
+        );
+        assertEqual(meta.deductions.steps, puzzle.deductions.steps.length);
+        assert(meta.deductions.steps <= 8);
+        steps += meta.deductions.steps;
+        if (seed <= 2) assertEqual(JSON.stringify(drillCase({ seed, maxSteps: 8 }).puzzle), JSON.stringify(puzzle), "stesso seme");
+      }
+      assert(withRoles > 0 && steps > 30, `${withRoles} coi ruoli, ${steps} passi`);
     },
   },
 ];

@@ -38,6 +38,28 @@ const SKIP_TYPES = new Set([
   "sameRole",
 ]);
 
+// Is this type of clue worth suggesting on this map?
+export function fitsPuzzle(type, def, puzzle) {
+  const grid = puzzle.grid;
+  // «Nella sua stanza…» and «Quante persone…» are suggested through their internal forms (the same suggestions as before the
+  // merge, each one then said as the merged type): enumerating the merged type itself would give far too many
+  if ((def.internal && !INTERNAL_FORMS.has(type)) || MERGED_INTO.has(type) || SKIP_TYPES.has(type)) return false;
+  // the clues about floors only on a skyscraper
+  if (!hasFloors(grid) && def.floors) return false;
+  // the clues about lights only in the dark
+  if (!hasLights(grid) && def.lights) return false;
+  if (!hasGems(grid) && def.gems) return false;
+  if (!hasRings(grid) && def.rings) return false;
+  if (!hasTides(grid) && def.tides) return false;
+  if (!hasMate(grid) && def.mate) return false;
+  if (!hasClay(grid) && def.clay) return false;
+  if (!hasTimeline(grid) && def.timeline) return false;
+  // «È in un'auto…» only where there is a car: elsewhere it is always false (and its denial always true, so useless)
+  if (type === "carNeighbours" && !grid.objects.some((o) => carPartOf(o.typeId))) return false;
+  // the clues about chess pieces only when some role is one
+  return hasPieces(puzzle) || !def.pieces;
+}
+
 // Every parameter combination of a clue type that makes sense on this map, for one owner.
 export function enumerateParams(def, puzzle, ownerId) {
   const presentObjectTypes = [...new Set(puzzle.grid.objects.map((o) => o.typeId))];
@@ -136,23 +158,7 @@ export function suggestClues(puzzle, placementMap, { ownerId, limit = 3000, maxE
   let truncated = false;
   const view = withDeclared(puzzle); // the author's roles and place names, so that clues about them can be judged
   outer: for (const [type, def] of Object.entries(CLUE_TYPES)) {
-    // «Nella sua stanza…» and «Quante persone…» are suggested through their internal forms (the same suggestions as before the
-    // merge, each one then said as the merged type): enumerating the merged type itself would give far too many
-    if ((def.internal && !INTERNAL_FORMS.has(type)) || MERGED_INTO.has(type) || SKIP_TYPES.has(type)) continue;
-    // the clues about floors only on a skyscraper
-    if (!hasFloors(puzzle.grid) && def.floors) continue;
-    // the clues about lights only in the dark
-    if (!hasLights(puzzle.grid) && def.lights) continue;
-    if (!hasGems(puzzle.grid) && def.gems) continue;
-    if (!hasRings(puzzle.grid) && def.rings) continue;
-    if (!hasTides(puzzle.grid) && def.tides) continue;
-    if (!hasMate(puzzle.grid) && def.mate) continue;
-    if (!hasClay(puzzle.grid) && def.clay) continue;
-    if (!hasTimeline(puzzle.grid) && def.timeline) continue;
-    // «È in un'auto…» only where there is a car: elsewhere it is always false (and its denial always true, so useless)
-    if (type === "carNeighbours" && !puzzle.grid.objects.some((o) => carPartOf(o.typeId))) continue;
-    // the clues about chess pieces only when some role is one
-    if (!hasPieces(puzzle) && def.pieces) continue;
+    if (!fitsPuzzle(type, def, puzzle)) continue;
     const owners = def.scope === "generic" ? [null] : puzzle.characters.map((c) => c.id);
     for (const owner of owners) {
       if (ownerId !== undefined && owner !== ownerId) continue;

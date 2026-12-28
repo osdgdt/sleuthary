@@ -17,7 +17,7 @@ import { HOUSE_RULES } from "./houseRules.mjs";
 export const SYNTH_VERSION = 1;
 
 // Seeds next to each other (1, 2, 3…) would start the generator almost the same way: they are scrambled first.
-function mix(seed) {
+export function mix(seed) {
   let h = (seed ^ 0x9e3779b9) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
@@ -46,6 +46,7 @@ const BOOK_TYPES = {
   someoneAtOffset: 4,
 };
 const OTHER_TYPE = 3; // the weight of every type the book does not use
+export const bookTypeWeight = (type) => BOOK_TYPES[type] ?? OTHER_TYPE;
 const POOL_SIZE = 900;
 const ONE_OBJECT = /"obj_/;
 
@@ -53,18 +54,18 @@ export function bookLikePool(pool, random) {
   const usable = pool.filter((c) => !ONE_OBJECT.test(JSON.stringify(c.params ?? {})));
   const byType = new Map();
   for (const c of usable) byType.set(c.type, (byType.get(c.type) ?? 0) + 1);
-  const weightOf = (type) => BOOK_TYPES[type] ?? OTHER_TYPE;
-  const total = [...byType.keys()].reduce((sum, type) => sum + weightOf(type), 0);
-  return usable.filter((c) => random() < Math.min(1, (POOL_SIZE * weightOf(c.type)) / total / byType.get(c.type)));
+  const total = [...byType.keys()].reduce((sum, type) => sum + bookTypeWeight(type), 0);
+  return usable.filter((c) => random() < Math.min(1, (POOL_SIZE * bookTypeWeight(c.type)) / total / byType.get(c.type)));
 }
 
-// The ids the model makes are random: they become stable ones (c1…, z1…, o1…, s1…), so a seed always gives the same file.
-function stableIds(puzzle, seed) {
+// The ids the model makes are random: they become stable ones (c1…, z1…, o1…, s1…, r1…), so a seed always gives the same file.
+export function stableIds(puzzle, seed) {
   const map = new Map();
   puzzle.characters.forEach((c, i) => map.set(c.id, `c${i + 1}`));
   puzzle.grid.zones.forEach((z, i) => map.set(z.id, `z${i + 1}`));
   puzzle.grid.objects.forEach((o, i) => map.set(o.id, `o${i + 1}`));
   (puzzle.grid.sectors ?? []).forEach((s, i) => map.set(s.id, `s${i + 1}`));
+  (puzzle.roles?.defs ?? []).forEach((d, i) => map.set(d.id, `r${i + 1}`));
   map.set(puzzle.id, `synth_${seed}`);
   let json = JSON.stringify(puzzle);
   for (const [from, to] of map) json = json.split(`"${from}"`).join(`"${to}"`);

@@ -1,7 +1,8 @@
 // `node tools/synth-cases.mjs --count 100 --seed 1 [--theme house] [--level expert] [--rows 9 --cols 9] [--layout train]
-//   [--workers 4] [--out cases.jsonl]` — synthetic cases for the network that generates cases (tools/lib/synth/). One JSON line per
+//   [--workers 4] [--out cases.jsonl] [--drill]` — synthetic cases for the network that generates cases (tools/lib/synth/). One JSON line per
 // case kept: { puzzle, meta }. Seeds run from --seed to --seed + count - 1, so a run can be split and resumed: a case is a
 // function of its seed (and of SYNTH_VERSION). A seed that gives no case (no level match, not unique) is reported on stderr.
+// With --drill they are exercises instead (lib/synth/drill.mjs): a scene, some true clues and the first steps from them. Many more a minute.
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -17,8 +18,9 @@ function parseArgs(argv) {
 }
 
 if (!isMainThread) {
-  const { synthCase } = await import("./lib/synth/case.mjs");
-  for (const seed of workerData.seeds) parentPort.postMessage(synthCase({ ...workerData.options, seed }));
+  const { drill, seeds, options } = workerData;
+  const make = drill ? (await import("./lib/synth/drill.mjs")).drillCase : (await import("./lib/synth/case.mjs")).synthCase;
+  for (const seed of seeds) parentPort.postMessage(make({ ...options, seed }));
   parentPort.postMessage(null);
 } else {
   const args = parseArgs(process.argv.slice(2));
@@ -40,7 +42,7 @@ if (!isMainThread) {
   let running = workers;
   for (let w = 0; w < workers; w++) {
     const mine = seeds.filter((_, i) => i % workers === w);
-    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { seeds: mine, options } });
+    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { seeds: mine, options, drill: Boolean(args.drill) } });
     worker.on("message", (result) => {
       if (result === null) {
         if (--running === 0) {

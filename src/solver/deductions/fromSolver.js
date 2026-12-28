@@ -13,7 +13,9 @@
 //    first all the facts at once, then the facts about one person at a time, then single facts, then single clues.
 //    The result is a set from which nothing more can be taken out (not always the smallest one there is).
 //
-// Options: `maxWork` the budget of the check that proves a step, `trialWork` that of a try at taking a premise out (see
+// Options: `partial` accepts a case the solver does not finish and `maxSteps` stops after that many steps: what was found so far is
+// written all the same (`status` says how it went). The exercises for the network are made this way (tools/drill-cases.mjs).
+// `maxWork` the budget of the check that proves a step, `trialWork` that of a try at taking a premise out (see
 // TRIAL_MAX_WORK), `solveOptions` passed to humanSolve, `onProgress(done, total)`, `onCheck(info)` after every check.
 // `report`: how many steps, how many checks, and the steps whose conclusion could not be proved within the budget (they keep
 // all the clues and all the facts as premises, and are listed in `report.unproved`).
@@ -144,12 +146,22 @@ export function findPremises(puzzle, { conclusion, scope = [], clueIds = [], max
 
 export function deductionsFromSolver(
   puzzle,
-  { maxWork = ENTAILS_MAX_WORK, trialWork = TRIAL_MAX_WORK, solveOptions = {}, onProgress = null, onCheck = null } = {}
+  {
+    maxWork = ENTAILS_MAX_WORK,
+    trialWork = TRIAL_MAX_WORK,
+    solveOptions = {},
+    onProgress = null,
+    onCheck = null,
+    partial = false,
+    maxSteps = Infinity,
+  } = {}
 ) {
   const solved = humanSolve(puzzle, { ...solveOptions, proofs: true });
-  if (solved.status !== "solved") return { status: solved.status, report: { level: solved.level } };
+  if (solved.status !== "solved" && !partial) return { status: solved.status, report: { level: solved.level } };
   const allClues = puzzle.clues.map((c) => c.id);
-  const tree = treeOf(solved.steps);
+  const whole = treeOf(solved.steps);
+  const tree = whole.slice(0, maxSteps);
+  const status = solved.status === "solved" && tree.length < whole.length ? "cut" : solved.status;
   let total = 0;
   const count = (list) => list.forEach((s) => (total++, s.proof && count(s.proof)));
   count(tree);
@@ -221,5 +233,5 @@ export function deductionsFromSolver(
   }
 
   const steps = build(tree, []);
-  return { status: "solved", deductions: { version: DEDUCTIONS_VERSION, source: "solver", steps }, report };
+  return { status, deductions: { version: DEDUCTIONS_VERSION, source: "solver", steps }, report };
 }
