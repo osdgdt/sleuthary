@@ -30,7 +30,7 @@
 //   - torn notebook (`grid.notebook: true`, `forged?: true`): each suspect gets exactly one page (a clue about themselves,
 //     drawn at random among the true ones; with `forged` the murderer's page is false), then clues about nobody are added
 //     until the case has one solution; `pageNaming` (0.7): how often what is added to a page names somebody else (the fewer,
-//     the more people can have written it);
+//     the more people can have written it); `tightPages: true`: no phrase that says nothing on its page (page-phrases.mjs);
 //   - clay court (`grid.clay: true` or `clay: { wet: [[r, c]], murderer: key }` in the case): the trails are drawn here from
 //     the solution, each from an edge to where the suspect stopped; the murderer's goes over the victim's cell (it takes the
 //     place of the room rule), the others never do; a suspect on a wet cell walked into it straight from the last footprint.
@@ -38,6 +38,7 @@
 import { buildBase, trueClues, composeClues, measure, verify, rng, addClue, withoutVictim, holdsIn, victimCellOptions } from "./author.mjs";
 import { houseRuleProblems } from "./case-report.mjs";
 import { contrastFloors } from "./floor-contrast.mjs";
+import { phraseJudge } from "./page-phrases.mjs";
 import { bookAllows, bookDraw, BOOK_CLUES_PER_SUSPECT } from "./book-style.mjs";
 import { clumsy, distill, giveEveryoneAClue, notEssential, ESSENTIAL_CLUES } from "./essential.mjs";
 const { setTense } = await import("../../src/model/puzzle.js");
@@ -54,6 +55,15 @@ const { checkers } = await import("../../src/model/mate.js");
 const { idolCellsFor } = await import("../../src/solver/predicates/idol.js");
 const { buildPredicate } = await import("../../src/solver/predicates/index.js");
 const { names } = await import("../../src/model/notebook.js");
+const { OBJECT_TYPES } = await import("../../src/model/icons.js");
+
+// A piece of furniture the site doesn't know has no picture and no name, and its clues read «era accanto a un oggetto».
+function knownObjects({ key, objects = [] }) {
+  const unknown = [...new Set(objects.map((o) => o.type).filter((type) => !Object.hasOwn(OBJECT_TYPES, type)))];
+  if (unknown.length)
+    throw new Error(`${key}: mobili che non esistono: ${unknown.join(", ")} (i nomi giusti sono in OBJECT_TYPES, src/model/icons.js)`);
+  return objects;
+}
 
 export const CAMPAIGN_GENERATOR_VERSION = 1;
 const BANNED_TYPES = new Set(["closerTo"]);
@@ -264,7 +274,7 @@ export function baseOf(spec, c) {
         .filter(([, z]) => z?.texture)
         .map(([letter, z]) => [letter, z.texture])
     ),
-    objects: c.objects ?? [],
+    objects: knownObjects(c),
     cast: c.cast.map((m) => ({
       key: m.key,
       names: { it: m.name },
@@ -475,6 +485,7 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
       characterId: null,
     }));
     for (const k of given) if (!holdsIn(k, base, fullPlacements)) throw new Error(`${c.key}: l'indizio fisso ${k.type} è falso`);
+    const phrases = notebook && c.tightPages ? phraseJudge(base) : null;
     let chosen = null;
     const why = {};
     const skip = (reason) => (why[reason] = (why[reason] ?? 0) + 1);
@@ -509,9 +520,26 @@ export async function buildCampaign(spec, { io, only = [], log = console.log }) 
           );
           const naming = left.filter(others);
           const from = naming.length > 0 && pick() < (c.pageNaming ?? 0.7) ? naming : left;
-          return from.length > 0 ? from[Math.floor(pick() * from.length)] : null;
+          const draw = () => (from.length > 0 ? from[Math.floor(pick() * from.length)] : null);
+          if (!phrases) return draw();
+          for (let i = 0; i < 25; i++) {
+            const k = draw();
+            if (k && idleOn(key, [...partsBy[key], k]).length === 0) return k;
+          }
+          return null;
         };
+        // (as the page is read: the forger's one says the opposite)
+        const idleOn = (key, parts) => phrases.idle(forged && key === murdererKey ? parts.map(flip) : parts);
+        if (phrases)
+          for (const key of Object.keys(partsBy)) {
+            const idle = idleOn(key, partsBy[key]);
+            partsBy[key] = partsBy[key].filter((_, i) => !idle.includes(i));
+          }
         for (const key of Object.keys(partsBy)) if (partsBy[key].length === 0) partsBy[key].push(more(key));
+        if (Object.values(partsBy).some((parts) => parts.includes(null))) {
+          skip("pagina senza niente da dire");
+          continue;
+        }
         const pagesNow = () =>
           Object.entries(partsBy).map(([key, parts]) => pageOf(forged && key === murdererKey ? parts.map(flip) : parts));
         let ok = false;
