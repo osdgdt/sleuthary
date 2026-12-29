@@ -19,7 +19,8 @@ import { chooseShape, buildMap, pick, shuffle } from "./map.mjs";
 import { castAndSolve } from "./cast.mjs";
 import { bookTypeWeight, mix, stableIds } from "./case.mjs";
 
-export const DRILL_VERSION = 1;
+export const DRILL_VERSION = 2;
+const TRIAL_WORK = 8_000; // to see whether a premise is needed: a quarter of the usual, for the same premises at twice the speed
 const UNUSED = new Set(["closerTo", "zoneOrder"]); // not in the house rules; not in the network's vocabulary
 const ONE_OBJECT = /"obj_/;
 const ROLE_CASES = 0.35; // how many exercises have hidden roles (the second book: more than half)
@@ -144,7 +145,12 @@ export function drillCase({ seed = 1, theme = null, rows = null, cols = null, la
   });
   puzzle.clues.forEach((c, i) => (c.id = `k${i + 1}`));
   if (puzzle.clues.length < 3) return { failed: "clues", meta };
-  const made = deductionsFromSolver(puzzle, { partial: true, maxSteps, solveOptions: { maxLevel: "hard", maxWork } });
+  const made = deductionsFromSolver(puzzle, {
+    partial: true,
+    maxSteps,
+    trialWork: TRIAL_WORK,
+    solveOptions: { maxLevel: "hard", maxWork },
+  });
   if (made.status === "contradiction") return { failed: "contradiction", meta };
   const steps = made.deductions.steps;
   if (steps.length === 0 || made.report.unproved.length > 0) return { failed: steps.length === 0 ? "steps" : "unproved", meta };
