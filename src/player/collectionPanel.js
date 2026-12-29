@@ -99,6 +99,15 @@ export function renderCollectionSection(onChange, openKey = null) {
       ? el("span", { class: "steps-mark stuck", title: t("Senza andare per tentativi il solver qui si blocca") }, t("⭐ passaggi preziosi"))
       : null;
   };
+  // `player.html?raccolta=<key>&passaggi=mancanti`: only the cases whose steps are still to be copied
+  const onlyMissing = () => new URLSearchParams(location.search).get("passaggi") === "mancanti";
+  const showMissing = (on) => {
+    const url = new URL(location.href);
+    if (on) url.searchParams.set("passaggi", "mancanti");
+    else url.searchParams.delete("passaggi");
+    history.replaceState(history.state, "", url);
+    onChange();
+  };
   const stepsSummary = (ids) => {
     const done = ids.filter((id) => steps[id]?.progress === "done").length;
     const next = nextToWrite(ids);
@@ -111,6 +120,10 @@ export function renderCollectionSection(onChange, openKey = null) {
             t("Scrivi il prossimo: {title}", { title: rows.get(next)?.title ?? "" })
           )
         : null,
+      el("label", { class: "steps-only" }, [
+        el("input", { type: "checkbox", checked: onlyMissing(), onChange: (e) => showMissing(e.target.checked) }),
+        t("Solo i casi da scrivere"),
+      ]),
     ]);
   };
   const listOf = (collection) => {
@@ -118,7 +131,7 @@ export function renderCollectionSection(onChange, openKey = null) {
     panel.appendChild(stepsSummary(collection.ids.filter((id) => rows.has(id))));
     for (const id of collection.ids) {
       const entry = rows.get(id);
-      if (!entry) continue;
+      if (!entry || (onlyMissing() && steps[id]?.progress === "done")) continue;
       panel.appendChild(
         el("div", { class: "saved-row" }, [
           el("div", {}, [

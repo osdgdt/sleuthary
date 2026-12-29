@@ -247,6 +247,16 @@ try {
   await bring();
   await page.goto(`${base}/player.html?raccolta=made-up`);
   check("list: the case is marked as written", (await page.locator(".steps-mark.done").count()) === 1);
+  await page.locator(".steps-only input").check();
+  await page.waitForFunction(() => document.querySelectorAll(".saved-row").length === 1);
+  check("list: only the cases still to write", /^2\./.test(await page.locator(".saved-row .title").innerText()));
+  await page.reload();
+  check(
+    "list: the choice stays in the address",
+    (await page.locator(".saved-row").count()) === 1 && page.url().includes("passaggi=mancanti")
+  );
+  await page.locator(".steps-only input").uncheck();
+  await page.waitForFunction(() => document.querySelectorAll(".saved-row").length === 2);
   await page.goto(`${base}/player.html?id=${ID}`);
   await page.click(".walkthrough-button");
   await page.waitForSelector("dialog.walkthrough");

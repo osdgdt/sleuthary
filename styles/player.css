@@ -852,6 +852,7 @@
 .settings-reset { margin-top: 1rem; }
 /* The steps of the book of a case of a collection (player/collectionPanel.js) */
 .steps-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin: 0 0 0.6rem; font-size: 0.85rem; }
+.steps-only { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 1.5rem; }
 .steps-mark { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
 .steps-mark.done { color: var(--success); }
 .steps-mark.stuck { color: var(--ink); }
